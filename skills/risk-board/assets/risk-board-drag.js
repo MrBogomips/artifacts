@@ -60,11 +60,31 @@
     function drop(g) {
       const cell = cellAt(g), key = g.key;
       g.end();
-      if (cell && set(key, valuesOf(cell))) follows(key);
+      if (cell) put(key, valuesOf(cell));
     }
 
+    /* a scale over five scrolls in its own box, which a drawing replaces: it keeps its place, and the mark
+       just moved is brought into sight */
+    const places = {};
+    let moved = null;
+    const boxOf = (matrix) => matrix.querySelector(".rk-cell").dataset.cell.split("|")[0];
+    document.addEventListener("scroll", (ev) => {
+      const matrix = ev.target.querySelector && ev.target.matches(".rk-box > .scroll") && ev.target.querySelector(".rk-matrix");
+      if (matrix) places[boxOf(matrix)] = ev.target.scrollLeft;
+    }, true);
+    A.on("drawn", () => {
+      document.querySelectorAll("#drawing .rk-matrix").forEach((matrix) => { matrix.parentElement.scrollLeft = places[boxOf(matrix)] || 0; });
+      const mark = moved && document.querySelector(`#drawing .rk-matrix [data-pick="${window.CSS.escape(moved)}"]`);
+      moved = null;
+      if (mark) mark.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
     /* an open card is that of the risk just moved */
     const follows = (key) => { if (A.panel.isOpen()) A.hl.pick(key); };
+    function put(key, patch, arrows) {
+      moved = key;
+      if (set(key, patch, arrows)) follows(key);
+      else moved = null;
+    }
 
     const side = (g) => g.matrix.closest(".scroll");
     function area(g) {
@@ -87,7 +107,7 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || A.board.locked() || document.querySelector(".rk-float")) return;
       ev.preventDefault();
       const key = el.getAttribute("data-pick"), [field, by] = arrow, next = risk(key)[field] + by;
-      if (next >= 1 && next <= window.RB.scale(A.model) && set(key, { [field]: next }, true)) follows(key);
+      if (next >= 1 && next <= window.RB.scale(A.model)) put(key, { [field]: next }, true);
     });
     document.addEventListener("pointerdown", () => A.steps.endRun(), true);
   };
