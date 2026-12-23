@@ -51,4 +51,7 @@ There are no dependencies, working days, float, critical path, baselines or peop
 `python3` (3.8 or later, standard library only). No library is loaded by the page.
 
 <!-- performance:start -->
+## Performance
+
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.2.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->

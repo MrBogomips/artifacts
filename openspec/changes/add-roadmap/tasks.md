@@ -8,7 +8,7 @@
 - [x] 2.2 The type passes the simulated board; the existing types are unchanged
 
 ## 3. Checks
-- [ ] 3.1 Visual review of the sample, one pass
-- [ ] 3.2 Code review and skill review
-- [ ] 3.3 The person validates the sample page; `evals/roadmap/RESULTS.md`; `python3 evals/kpi.py doc`
-- [ ] 3.4 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge
+- [x] 3.1 Visual review of the sample, one pass
+- [x] 3.2 Code review and skill review
+- [x] 3.3 The person validates the sample page; `evals/roadmap/RESULTS.md`; `python3 evals/kpi.py doc`
+- [x] 3.4 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge
