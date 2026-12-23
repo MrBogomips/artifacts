@@ -56,5 +56,5 @@ The page's controls, the review in AskStage and the themes are in the plugin's R
 <!-- performance:start -->
 ## Performance
 
-Not measured. A person validated a sample page on 2026-12-23 (plugin 1.1.0). **Decision:** adopt (validated, not measured).
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.4.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->
