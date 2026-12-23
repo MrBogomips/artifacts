@@ -39,17 +39,30 @@
   /* Put `content` (an HTML string or a node) into `box` and leave the control in use alone: a text field,
      a number or a range being edited makes the call a no-op (false); any other control that held the focus
      gets it back, found by its id or its data-pick. With A.fill.untouched (edit.js, after Tab) a text field
-     is drawn again as well. */
+     is drawn again as well, unless something was typed in it meanwhile. A date is drawn again with what was
+     typed in it, unless it is half typed. */
+  var filling = false;
+  /* a field that is replaced loses the focus: that is no one leaving it, and no type may take its value */
+  ['focusout', 'change'].forEach(function (name) {
+    window.addEventListener(name, function (ev) { if (filling) ev.stopImmediatePropagation(); }, true);
+  });
   A.fill = function (box, content) {
     var a = document.activeElement, inside = !!a && a !== box && box.contains(a);
+    var date = inside && a.matches('input[type=date]'), half = date && a.validity.badInput;
+    var typed = inside && a.matches('textarea, input') && (half || a.value !== a.defaultValue), value = a && a.value;
+    if (half || (typed && A.fill.untouched && a.matches('textarea, input[type=text], input[type=number], input[type=search], input[type=date]'))) return false;
     if (inside && !A.fill.untouched && a.matches('textarea, input[type=range], input[type=search], input[type=number]')) return false;
     var id = inside && a.id, key = inside && a.getAttribute('data-pick');
     /* the same text as last time: leave what is there (a press, a scroll position, a typed value stay put) */
     if (typeof content === 'string' && box.__filled === content) return true;
     box.__filled = typeof content === 'string' ? content : null;
-    if (typeof content === 'string') box.innerHTML = content;
-    else { box.textContent = ''; if (content) box.appendChild(content); }
+    filling = true;
+    try {
+      if (typeof content === 'string') box.innerHTML = content;
+      else { box.textContent = ''; if (content) box.appendChild(content); }
+    } finally { filling = false; }
     var back = (id && byId(id)) || (key && box.querySelector('[data-pick="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]'));
+    if (back && date && typed) back.value = value;
     if (back) back.focus({ preventScroll: true });
     if (back && A.fill.untouched && back.matches('input[type=text], input[type=number], input[type=search]')) back.select(); /* as Tab does */
     return true;

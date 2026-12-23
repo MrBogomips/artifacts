@@ -146,7 +146,7 @@ def _risk(r: Dict[str, Any], loc: str, scale: int, categories: Optional[set], er
     mc.field_enum(r, "type", TYPES, loc, errors)
     mc.field_enum(r, "status", STATUSES, loc, errors)
     mc.field_texts(r, ("title", "category", "response", "owner"), loc, errors)
-    for field in ("response", "owner"):
+    for field in ("risk", "title", "category", "response", "owner"):
         value = r.get(field)
         if isinstance(value, str) and len(value.encode("utf-16-le", "surrogatepass")) > 2 * MAX_TEXT:
             errors.append("%s: \"%s\" is longer than %d characters" % (loc, field, MAX_TEXT))
@@ -178,7 +178,9 @@ def validate(model: Any) -> List[str]:
         categories = mc.element_ids("categories", rows, errors)
         for i, c in enumerate(rows):
             mc.field_text(c, "name", mc.locate("categories", c, i), errors, required=True)
-    risks = mc.collection(model, "risks", errors, required=True)
+    if model.get("risks") is None:   # an empty register is one: the page adds the first risk
+        errors.append("\"risks\" is required and must be a list")
+    risks = mc.collection(model, "risks", errors)
     mc.element_ids("risks", risks, errors)
     for i, r in enumerate(risks):
         _risk(r, mc.locate("risks", r, i), scale, categories, errors)

@@ -1,9 +1,10 @@
 /* roadmap.js: the roadmap's page. It describes the views, the strip, the panel and the edits to
    shared/page/views.js and edit.js. A drag (roadmap-drag.js), the arrows and the card's fields all set
-   their fields through A.edit.change, and each step can be taken back (roadmap-steps.js). */
+   their fields through A.edit.change, and each step can be taken back (shared/page/steps.js). */
 (function () {
   "use strict";
   const A = window.Artifact, RM = (window.RM = window.RM || {}), t = (k, v) => A.t(k, v);
+  RM.steps = A.steps;
   const st = { zoom: "", snap: "", layout: null, first: null, width: 0, opened: false, said: "" };
   let now = null, picked = null, follow = null, live = null;
 

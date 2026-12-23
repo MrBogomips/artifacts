@@ -123,6 +123,15 @@ async def tabbed(context, base, errors):
     await page.wait_for_timeout(150)
     got = await page.evaluate("() => Artifact.edit.current()['activity:A14'] || {}")
     check(got.get("duration") == 9 and got.get("progress") == 50, "duration, Tab, progress landed as %r" % got)
+    # typing on without a pause, while the page is still drawing after Tab
+    await page.focus("#sch-f-duration")
+    await page.keyboard.press("ControlOrMeta+A")
+    await page.keyboard.type("11")
+    await page.keyboard.press("Tab")
+    await page.keyboard.type("65", delay=4)
+    await page.wait_for_timeout(200)
+    got = await page.evaluate("() => document.activeElement.value")
+    check(got == "65", "typing right after Tab gave %r in place of 65" % got)
     await page.close()
 
 

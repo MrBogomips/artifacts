@@ -17,7 +17,7 @@
            border-radius: min(var(--radius), 4px); background: var(--node); }
 .rk-cell.rk-medium { background: color-mix(in oklab, var(--status-risk) calc(var(--zone-mix) * 2.5), var(--node)); }
 .rk-cell.rk-high { background: color-mix(in oklab, var(--status-late) calc(var(--zone-mix) * 2.5), var(--node)); }
-.rk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; color: var(--ink-2); font-size: 11px; }
+.rk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; color: var(--ink); font-size: 11px; }
 .rk-ids { display: flex; flex-wrap: wrap; gap: 3px; }
 .rk-chip { position: relative; z-index: 1; padding: 1px 4px; white-space: nowrap; color: var(--ink); background: var(--node);
            border: var(--stroke) solid var(--line); border-radius: min(var(--radius), 4px); font-size: 11px; line-height: 1.5; cursor: pointer; }
@@ -40,6 +40,37 @@
 .rk-group td:first-child { width: 96px; white-space: nowrap; }
 .rk-card textarea { min-width: 0; resize: vertical; }
 .rk-card select, .rk-card input { width: 100%; }
-.rk-error { margin: 0; font-size: 12px; font-weight: 600; }
+.rk-error { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+.rk-error:empty { display: none; }
 .rk-error:not(:empty)::before { content: "! "; }
+.rk-cell:focus-visible { outline: 2px solid var(--mark); outline-offset: 1px; }
+.rk-cell { user-select: none; }
+.rk-empty { margin: 0 0 8px; color: var(--ink-2); }
+/* the card's head: the shared line of the kind is empty, Remove stands beside this one */
+.rk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.rk-head .card-kind { margin: 0; }
+#pick-body > .card-kind:empty { display: none; }
+.rk-remove { margin: 4px 0 8px; }
+
+/* the strip in two rows: the counts with what happened last, then the buttons and filters. The first row
+   keeps its height, so that the matrix does not move when there is something to say */
+.strip:has(.rk-add) { flex-wrap: wrap; }
+.strip > #strip-figures:has(~ #strip-filters .rk-add) { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; min-height: 20px; }
+.strip > #strip-filters:has(.rk-add) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+.rk-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rk-say { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 13px; }
+.rk-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rk-narrow { display: none; }
+#rk-undo:disabled { opacity: .45; cursor: default; }
+
+/* narrow, as on the roadmap: no counts, short controls in two rows */
+@media (max-width: 620px) {
+  .strip > #strip-figures:has(~ #strip-filters .rk-add) .muted { display: none; }
+  .strip > #strip-filters:has(.rk-add) { gap: 4px; width: 100%; }
+  .rk-add { flex-wrap: nowrap; gap: 4px; }
+  #strip-filters .tool { padding-left: 6px; padding-right: 6px; }
+  #strip-filters :is(select.field, input.field) { width: 84px; min-width: 0; padding-left: 2px; padding-right: 0; }
+  .rk-wide { display: none; }
+  .rk-narrow { display: inline; }
+}
 @media (max-width: 480px) { .rk-box { padding: 8px; } }

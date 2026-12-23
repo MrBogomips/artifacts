@@ -1,6 +1,6 @@
 ---
 name: risk-board
-description: "Build a project risk board as one self-contained HTML page: threats and opportunities on a probability and impact matrix, the risk register, the reviews due and the findings to decide on (high risks with no response or owner, overdue reviews). The reader can change assessment, response, owner and status on the page. Use when the user asks for a risk board, a risk matrix or heat map, a visual risk register, or wants to see, assess or review a project's risks on a page. Also use to change a board made earlier (a .risks.json file) or to read back what a person changed on its page. Not for sprints and people (agile-board), dates and the critical path (schedule), a report to a sponsor (status-report), or a risk register kept as a written document or Markdown file."
+description: "Build a project risk board as one self-contained HTML page: threats and opportunities on a probability and impact matrix, the risk register, the reviews due and the findings to decide on (high risks with no response or owner, overdue reviews). The reader can add, remove and change risks on the page. Use when the user asks for a risk board, a risk matrix or heat map, a visual risk register, or wants to see, assess or review a project's risks on a page. Also use to change a board made earlier (a .risks.json file) or to read back what a person changed on its page. Not for sprints and people (agile-board), dates and the critical path (schedule), a report to a sponsor (status-report), or a risk register kept as a written document or Markdown file."
 ---
 
 # Risk board
@@ -29,8 +29,8 @@ You write one JSON model; one command validates it and writes the page. Never wr
   ```
   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/read_back.py" <source> <model>
   ```
-  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. Then apply the user's request and run steps 3 and 4.
+  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. A risk the reader added may still have the placeholder "New threat" or "New opportunity" ("Nuova minaccia", "Nuova opportunità") as title or statement: ask what it is rather than keep it. Then apply the user's request and run steps 3 and 4.
 
 ## Review in AskStage
 
-Write the page with `--out .askstage/pages/<name>.html` and list it for one question. The reader can edit before deciding, and both decisions carry the edits. The answer's value is `{decision: "approve" | "changes", comments: [{key, element, text}], edits: {"risk:<id>": {field: value}}}`; `key` names the risk (`risk:<id>`). Save the value to a file and apply it with `read_back.py`, which checks it; then apply the comments to the model, produce the page again and declare it again.
+Write the page with `--out .askstage/pages/<name>.html` and list it for one question. The reader can change, add and remove risks before deciding, and both decisions carry the edits. The answer's value is `{decision: "approve" | "changes", comments: [{key, element, text}], edits: {"risk:<id>": {field: value}}}`; `key` names the risk (`risk:<id>`). An edit that is `null` removes the risk, one with `"+": true` adds it. Save the value to a file and apply it with `read_back.py`, which checks and prints every edit; then settle the placeholders as above and apply the comments to the model (one may be about a risk the reader then removed: do not bring it back), produce the page again and declare it again.

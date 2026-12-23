@@ -1,15 +1,18 @@
-/* roadmap-steps.js: the steps a drag or the keyboard took, so that the last one can be taken back. A step is
-   {key, before, after} by field; a run of arrow keys on one element is one step. A step whose element no
-   longer holds what it set (undone in the Changes tab, a held answer adopted) is dropped. */
+/* The steps the viewer took, so that the last one can be taken back, for a type that lists this file in the
+   "shared" list of its metadata after shared/page/edit.js. A step is {key, before, after} by field; a run of
+   arrow keys on one element is one step. A step whose element no longer holds what it set (undone in the
+   Changes tab, a held answer adopted) is dropped. Elements are found through the type's "edits" lists. */
 (function () {
   "use strict";
-  const RM = (window.RM = window.RM || {});
+  const A = window.Artifact;
   const steps = [];
   let run = null; /* the key of the element the last step is a run of arrows on */
 
   const element = (model, key) => {
-    const list = key.startsWith("item:") ? model.items : model.milestones || [];
-    return list.find((x) => x.id === key.slice(key.indexOf(":") + 1));
+    const kind = key.slice(0, key.indexOf(":")), edits = A.typeMeta.edits || {};
+    const path = Object.prototype.hasOwnProperty.call(edits, kind) ? edits[kind].list.split(".") : [];
+    const list = path.length ? path.reduce((o, k) => (o || {})[k], model) || [] : [];
+    return list.find((x) => x.id === key.slice(kind.length + 1));
   };
   /* `after` null is an element removed; the "+" of one added is not a field */
   const holds = (x, after) => (after === null ? !x
@@ -82,5 +85,5 @@
     return step.key;
   }
 
-  RM.steps = { take, record, rebase, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
+  A.steps = { take, record, rebase, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
 })();

@@ -15,7 +15,17 @@ Score and level are computed from probability and impact. A level is said by a m
 
 ## Editing and saving
 
-The card of a risk changes its probability, impact, target, strategy, response, owner, status and review date; the matrix, score, level and findings follow at once. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. A response or an owner holds at most 2000 characters.
+The card of a risk changes its title, statement, category, probability, impact, target, strategy, response, owner, status and review date; the matrix, score, level and findings follow at once. Undo in the strip, or Ctrl/Cmd Z outside a field, takes back the last change, one at a time, until a Save. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. Each text holds at most 2000 characters.
+
+The reader also adds and removes risks:
+
+| The reader | The board |
+|---|---|
+| Presses + Threat or + Opportunity | Adds an open risk in the middle of the scale, taking the category and owner the filters are set to |
+| Double clicks an empty part of a matrix cell, or presses Enter on a focused one | Adds one of that matrix's type with the cell's probability and impact |
+| Presses Delete or Backspace on a focused mark or row, or Remove in the card | Removes it at once |
+
+A closed risk stays in the register, so closing is the usual way to retire one.
 
 In AskStage the reader edits and then approves or asks for changes: both decisions carry the edits.
 
@@ -46,5 +56,5 @@ The page's controls, the review in AskStage and the themes are in the plugin's R
 <!-- performance:start -->
 ## Performance
 
-Not measured. A person validated a sample page on 2026-12-23 (plugin 1.1.0). **Decision:** adopt (validated, not measured).
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.4.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->

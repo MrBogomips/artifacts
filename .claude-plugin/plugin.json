@@ -1,6 +1,6 @@
 {
   "name": "artifacts",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Skills that turn a request, code, a schema or a backlog into a diagram (ERD, thirteen UML types), an agile board, a roadmap, a risk board, a schedule or a status report, as one self-contained page: one shared look, light and dark, replaceable themes, ready for review with comments in AskStage.",
   "author": {
     "name": "MrBogomips",

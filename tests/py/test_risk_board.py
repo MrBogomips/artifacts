@@ -86,7 +86,7 @@ class PageAndReadBack(unittest.TestCase):
         self.assertIn("decision: changes", report)
 
     def test_a_bad_edit_changes_nothing(self):
-        for bad in ({"risk:R-004": {"impact": 9}}, {"risk:R-004": {"strategy": "exploit"}}, {"risk:R-004": {"title": "x"}},
+        for bad in ({"risk:R-004": {"impact": 9}}, {"risk:R-004": {"strategy": "exploit"}}, {"risk:R-004": {"id": "x"}},
                     {"risk:R-004": {"status": None}}):
             with self.assertRaises(read_back.ReadBackError, msg=str(bad)):
                 read_back.read_back(ROOT, self.answer(bad), self.model, None)

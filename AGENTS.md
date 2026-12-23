@@ -19,7 +19,7 @@ The visual design is decided. The role vocabulary and drawing rules (`design.md`
 
 ## State
 
-Version 1.3.0, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace. `plugin.json` is the source of truth for the version.
+Version 1.4.0, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace. `plugin.json` is the source of truth for the version.
 
 ```
 .claude-plugin/          plugin.json (shipped)
