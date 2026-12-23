@@ -13,6 +13,7 @@ import threading
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as B  # noqa: E402
+from roadmap_edit import adding, double_click, handed_over, mixed, removing, saved  # noqa: E402
 
 from roadmap_pointer import FAILS, bar, box, check, data, drag, dropping, edits, following, ppd, scrolling  # noqa: E402
 
@@ -121,6 +122,24 @@ async def as_seen(browser, base):
                                 "const l = bar.querySelector('.rm-label').getBoundingClientRect(), names = document.querySelector('.rm-names').getBoundingClientRect(); "
                                 "return [l.left, names.right, l.width, bar.getBoundingClientRect().right]; })()")
     check("zoomed in, the name stays at the visible left edge of its bar", seen[0] >= seen[1] - 1 and seen[0] < seen[1] + 12 and seen[2] > 60, seen)
+    await page.close()
+
+
+async def added_and_removed(browser, base, out, sample):
+    page, frame = await board_page(browser, base)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    p = Framed(page, frame)
+    other, frame2 = await board_page(browser, base)
+    other.on("pageerror", lambda e: errors.append(str(e)))
+    await mixed(other, Framed(other, frame2))
+    await other.close()
+    await adding(page, p)
+    await double_click(page, p)
+    await removing(page, p)
+    await page.screenshot(path=str(out / "added-980.png"))
+    await handed_over(browser, base, page, p, out, sample, board_page, Framed, B)
+    check("adding and removing: no script error", not errors, errors)
     await page.close()
 
 
@@ -294,6 +313,8 @@ async def alone(browser, html, out, lang, width):
 async def touch(browser, html, out):
     context = await browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True)
     page = await context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(html.as_uri())
     await page.locator("#drawing .rm").wait_for()
     await page.wait_for_timeout(300)
@@ -328,6 +349,14 @@ async def touch(browser, html, out):
     await swipe(b["x"] + 30, b["y"] + 11, days)
     got = await data(page, "item:R-11")
     check("touch: a picked bar is dragged by the finger", got["start"] > before["start"], (before, got, await edits(page)))
+    await page.locator('[data-add="item"]').tap()
+    await page.wait_for_timeout(500)
+    check("touch: Add gives an initiative with its card", "item:R-17" in await edits(page) and await page.locator("#rm-f-name").is_visible(), await edits(page))
+    await page.screenshot(path=str(out / "touch-added.png"))
+    await page.locator("[data-rm-remove]").tap()
+    await page.wait_for_timeout(300)
+    check("touch: the card's button removes it", "item:R-17" not in await edits(page), await edits(page))
+    check("touch: no script error", not errors, errors)
     await context.close()
 
 
@@ -352,7 +381,7 @@ async def run(out):
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", args=B.LAUNCH_FLAGS)
         steps = [alone(browser, en, out, "en", 1280), alone(browser, it, out, "it", 390), touch(browser, en, out),
-                 on_board(browser, base, out, sample), keeps_scale(browser, base), pointers(browser, base), as_seen(browser, base)]
+                 on_board(browser, base, out, sample), keeps_scale(browser, base), pointers(browser, base), as_seen(browser, base), added_and_removed(browser, base, out, sample), saved(browser, en)]
         for result in await asyncio.gather(*steps, return_exceptions=True):
             if isinstance(result, BaseException):
                 check("step", False, str(result)[:400])

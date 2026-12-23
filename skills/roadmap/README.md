@@ -23,6 +23,8 @@ The page opens in Italian unless the model says `"lang": "en"`.
 | Uses the arrows on a focused bar or milestone | Moves it by one unit, up and down change lane; on a bar Shift moves the end, Alt the start |
 | Presses Undo, or Ctrl/Cmd Z | Takes back the last step |
 | Uses the card's fields | Sets name, lane, dates and status; a milestone's name, lane and date |
+| Presses Add in the strip, or double clicks an empty place of a lane | A new initiative (or milestone) appears, its name ready to be typed: four weeks from today or from what is in sight, two months when snapping by month |
+| Presses Delete or Backspace on a focused bar or diamond, or Remove in its card | It is removed at once; Undo brings it back |
 
 By touch a bar is picked first and then dragged, so that a swipe still scrolls. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. A closed AskStage session or a locked page takes no drag.
 
@@ -44,7 +46,7 @@ The model format, with a complete example, is in [references/model.md](reference
 python3 shared/scripts/artifact_page.py plan.roadmap.json
 ```
 
-There are no dependencies, working days, float, critical path, baselines or people's load, and no initiative is added or removed on the page. The page's controls, the review in AskStage and the themes are in the plugin's README: [Pages](../../README.md#pages).
+There are no dependencies, working days, float, critical path, baselines or people's load, and lanes are not added or removed on the page. The page's controls, the review in AskStage and the themes are in the plugin's README: [Pages](../../README.md#pages).
 
 ## Requirements
 

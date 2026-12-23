@@ -90,3 +90,43 @@ test("a run of arrows that returns to where it began leaves no step", () => {
   RM.steps.take(m, key, { end: "2027-01-31" }, change, true);
   assert.equal(RM.steps.count(), 2);
 });
+
+test("an element being added is checked field by field without being in the model", () => {
+  const ok = (key, field, v) => RM.accepts(model(), key, field, v, true);
+  assert.ok(ok("item:R-9", "name", "N") && ok("item:R-9", "lane", "a") && ok("item:R-9", "status", null) && ok("milestone:M9", "lane", null));
+  for (const [key, field, v] of [["item:R-9", "name", null], ["item:R-9", "lane", null], ["item:R-9", "start", null], ["milestone:M9", "date", null], ["lane:z", "name", "Z"]])
+    assert.ok(!ok(key, field, v), `${key} ${field}`);
+});
+
+test("a plan with nothing on it still has a period", () => {
+  const p = RM.period({ meta: { title: "P", today: "2026-12-18" }, lanes: [], items: [] });
+  assert.deepEqual([RM.isoOf(p.first), RM.isoOf(p.last)], ["2026-10-01", "2026-12-31"]);
+  assert.ok(Number.isFinite(RM.period({ meta: { title: "P" }, lanes: [], items: [] }).first));
+});
+
+test("a new bar starts on the unit of its day: four weeks, or two months", () => {
+  const span = (day, snap) => { const b = RM.fresh(RM.dayOf(day), snap); return [RM.isoOf(b.start), RM.isoOf(b.end)]; };
+  assert.deepEqual(span("2026-12-18", "week"), ["2026-12-14", "2027-01-10"]);
+  assert.deepEqual(span("2026-12-18", "day"), ["2026-12-18", "2027-01-14"]);
+  assert.deepEqual(span("2026-12-18", "month"), ["2026-12-01", "2027-01-31"]);
+});
+
+test("adding and removing are steps: taken back, and dropped when undone elsewhere", () => {
+  const m = model(), calls = [];
+  const change = (p) => { calls.push(plain(p)); const [key] = Object.keys(p); m.items = m.items.filter((x) => "item:" + x.id !== key);
+    if (p[key]) m.items = m.items.concat({ id: key.slice(5), name: "X", lane: "a", start: "2027-01-04", end: "2027-01-17" }); return true; };
+  RM.steps.prune({ items: [], milestones: [] });
+  const key = "item:constructor";
+  change({ [key]: null });
+  RM.steps.record(key, {}, null);
+  assert.equal(RM.steps.prune(m), 1);
+  assert.equal(RM.steps.back(m, change), key);
+  assert.deepEqual(calls.at(-1), { [key]: {} });
+  RM.steps.record(key, null, { "+": true, name: "X" });
+  assert.equal(RM.steps.prune(m), 1);
+  RM.steps.back(m, change);
+  assert.deepEqual(calls.at(-1), { [key]: null });
+  RM.steps.record(key, {}, null); /* removed, then put back from the list of changes */
+  m.items = model().items;
+  assert.equal(RM.steps.prune(m), 0);
+});

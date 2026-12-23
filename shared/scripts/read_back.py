@@ -8,7 +8,8 @@
   local one.
 - an answer (.json, or - for standard input): what an AskStage board returned as the question's
   `value`, or what "Copy the changes" gave: {decision?, edits: {"item:1.2": {field: value}},
-  comments?: [{key, element, text}]}. Only the differences are applied; null clears a field.
+  comments?: [{key, element, text}]}. Only the differences are applied; a null value clears a field, a
+  null element removes it and {"+": true, ...} adds one, where the type declares it.
 
 The result is validated before it is written: on any problem the model file stays as it is and the
 exit status is 1. Prints what changed, the decision and the comments, so neither the page's HTML nor
@@ -55,28 +56,71 @@ def elements(model, path):
     return [x for x in model if isinstance(x, dict)] if isinstance(model, list) else []
 
 
+def list_at(model, path):
+    """The list itself at a dotted path, made where the model has none; None where something else is there."""
+    *parents, last = path.split(".")
+    for key in parents:
+        model = model.setdefault(key, {}) if isinstance(model, dict) else None
+    found = model.setdefault(last, []) if isinstance(model, dict) else None
+    return found if isinstance(found, list) else None
+
+
+def change_one(key, target, patch, fields, problems):
+    for field, value in patch.items():
+        if field not in fields:
+            problems.append("edits: %s: \"%s\" cannot be changed on the page" % (key, field))
+        elif value is None:
+            target.pop(field, None)
+        else:
+            target[field] = value
+
+
+def add_one(key, ident, patch, entry, taken, items, problems):
+    """Append the element an answer adds; `taken` are the ids of the model as it was."""
+    if patch["+"] is not True or not entry.get("add"):
+        problems.append("edits: \"%s\" cannot be added on the page" % key)
+    elif not model_checks.ELEMENT_ID.fullmatch(ident):
+        problems.append("edits: \"%s\": \"%s\" is not an id the model can hold" % (key, ident))
+    elif ident in taken:
+        problems.append("edits: \"%s\" adds an element whose id is already in the model" % key)
+    else:
+        element = {"id": ident}
+        change_one(key, element, {f: v for f, v in patch.items() if f != "+"}, entry["fields"], problems)
+        items.append(element)
+
+
 def apply_edits(model, edits, spec):
-    """A new model with the edits applied; raises on what the type does not declare editable."""
+    """A new model with the edits applied: {field: value} changes, null removes, {"+": true, ...} adds.
+    Raises on what the type does not declare."""
     if not isinstance(edits, dict):
         raise ReadBackError(["\"edits\" must be an object of {key: {field: value}}"])
+    was = model
     model = json.loads(json.dumps(model))
     problems = []
     for key, patch in edits.items():
         kind, _, ident = key.partition(":")
-        target = next((x for x in elements(model, spec[kind]["list"]) if x.get("id") == ident), None) if kind in spec else None
-        if target is None or not isinstance(patch, dict):
+        entry = spec.get(kind)
+        adds = isinstance(patch, dict) and "+" in patch
+        items = list_at(model, entry["list"]) if entry and (adds or elements(model, entry["list"])) else None
+        target = next((x for x in items or [] if isinstance(x, dict) and x.get("id") == ident), None)
+        if items is not None and adds:
+            add_one(key, ident, patch, entry, {x.get("id") for x in elements(was, entry["list"])}, items, problems)
+        elif target is None or not (patch is None or isinstance(patch, dict)):
             problems.append("edits: \"%s\" names nothing in the model that can be changed" % key)
-            continue
-        for field, value in patch.items():
-            if field not in spec[kind]["fields"]:
-                problems.append("edits: %s: \"%s\" cannot be changed on the page" % (key, field))
-            elif value is None:
-                target.pop(field, None)
-            else:
-                target[field] = value
+        elif patch is not None:
+            change_one(key, target, patch, entry["fields"], problems)
+        elif entry.get("remove"):
+            items.remove(target)
+        else:
+            problems.append("edits: \"%s\" cannot be removed on the page" % key)
     if problems:
         raise ReadBackError(problems)
     return model
+
+
+def named(kind, ident, element):
+    name = element.get("name") or element.get("title")
+    return "%s:%s (%s)" % (kind, ident, name) if isinstance(name, str) else "%s:%s" % (kind, ident)
 
 
 def differences(old, new, spec):
@@ -88,12 +132,12 @@ def differences(old, new, spec):
         after = {x.get("id"): x for x in elements(new, entry["list"])}
         for ident, x in after.items():
             if ident not in before:
-                out.append("+ %s:%s" % (kind, ident))
+                out.append("+ " + named(kind, ident, x))
                 continue
             for field in sorted(set(before[ident]) | set(x)):
                 if before[ident].get(field) != x.get(field):
                     out.append("%s:%s %s: %s -> %s" % (kind, ident, field, before[ident].get(field), x.get(field)))
-        out.extend("- %s:%s" % (kind, i) for i in before if i not in after)
+        out.extend("- " + named(kind, i, x) for i, x in before.items() if i not in after)
     out.extend("%s changed" % k for k in sorted(set(old) | set(new)) if k not in seen and old.get(k) != new.get(k))
     return out
 

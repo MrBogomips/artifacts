@@ -12,6 +12,8 @@
     options.map(([v, text]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(text)}</option>`).join("") + "</select>";
   const lanes = (d) => d.lanes.map((l) => [l.id, l.name]);
 
+  const removal = (key) => `<p><button type="button" class="tool" data-rm-remove="${esc(key)}"${off()}>${esc(t("remove"))}</button></p>`;
+
   function card(key, d) {
     const id = key.slice(key.indexOf(":") + 1);
     if (key.startsWith("item:")) {
@@ -23,13 +25,13 @@
         [t("start"), input("date", "start", i.start)], [t("end"), input("date", "end", i.end)],
         [t("length"), esc(t("wk", { n: RM.weeks({ start: RM.dayOf(i.start), end: RM.dayOf(i.end) }) }))],
         [t("status"), `<span class="status-line">${RM.mark(status)}</span> ` + select("status", RM.STATUSES.map((s) => [s, t("st_" + s)]), status)],
-        i.owner && [t("owner"), esc(i.owner)]]) + (i.desc ? `<div class="rm-desc">${esc(i.desc)}</div>` : "") };
+        i.owner && [t("owner"), esc(i.owner)]]) + (i.desc ? `<div class="rm-desc">${esc(i.desc)}</div>` : "") + removal(key) };
     }
     const m = d.milestone.get(id);
     if (!m) return null;
     return { kind: `${t("milestone")} · ${id}`, title: m.name, html: dl([
       [t("name"), input("text", "name", m.name)], [t("lane"), select("lane", [["", t("wholePlan")]].concat(lanes(d)), m.lane || "")],
-      [t("date"), input("date", "date", m.date)]]) };
+      [t("date"), input("date", "date", m.date)]]) + removal(key) };
   }
 
   function labels(now) {
@@ -38,7 +40,7 @@
       return (d && (key.startsWith("item:") ? d.item : d.milestone).get(id)) || null;
     };
     return { named,
-      element: (key) => (named(key) ? named(key).name : key),
+      element: (key, x) => (x || named(key) || {}).name || key,
       field: (f) => t(f),
       value: (f, v) => {
         if (f === "lane") return v === null ? t("wholePlan") : (now().lane.get(v) || { name: v }).name;

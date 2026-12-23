@@ -103,3 +103,94 @@ test("a type can refuse a whole model (A.edit.refusal): a change, an undo and a 
   A.edit.adopt(others);
   assert.equal(A.edit.count(), 0);
 });
+
+/* ---------- elements added and removed: the cases tests/py/test_edits.py runs on read_back.py ---------- */
+
+const shared = JSON.parse(read("tests/fixtures/edits/cases.json"));
+const copy = (x) => JSON.parse(JSON.stringify(x));
+
+function page({ locked = false, kinds = shared.kinds, base = shared.base } = {}) {
+  const A = load(locked);
+  A.typeMeta = { edits: copy(kinds) };
+  A.base = A.model = copy(base);
+  return A;
+}
+
+for (const c of shared.cases) {
+  test(`shared case: ${c.name}`, () => {
+    const A = page();
+    if (c.held) A.edit.adopt(copy(c.held));
+    for (const step of c.steps || []) {
+      if (step.undo) A.edit.undo(step.undo);
+      else A.edit.change(copy(step.change));
+    }
+    assert.deepEqual(plain(A.edit.current()), c.edits);
+    assert.deepEqual(plain(A.model), c.model);
+    assert.equal(A.edit.count(), Object.keys(c.edits).length);
+    /* held by the board, taken again after a reload and handed over: nothing is lost, to the letter */
+    const handed = JSON.stringify(A.edit.current()), again = page();
+    again.edit.adopt(JSON.parse(handed));
+    assert.equal(JSON.stringify(again.edit.current()), handed);
+    assert.deepEqual(plain(again.model), c.model);
+    assert.equal(JSON.stringify(again.edit.clean(JSON.parse(handed))), handed);
+  });
+}
+
+test("a type that declares neither adds nor removes nothing", () => {
+  const A = page({ kinds: { item: { list: "items", fields: ["name"] } } });
+  assert.equal(A.edit.add("item", { name: "N" }), false);
+  assert.equal(A.edit.remove("item:R-01"), false);
+  A.edit.change({ "item:R-01": null, "item:R-09": { "+": true, name: "N" } });
+  A.edit.adopt({ "item:R-01": null, "item:R-09": { "+": true, name: "N" } });
+  assert.deepEqual(plain(A.model), shared.base);
+});
+
+test("a new id goes on the model's own series and is never one given before", () => {
+  const A = page();
+  const values = { name: "N", lane: "x", start: "2026-01-01", end: "2026-01-02" };
+  A.edit.remove("item:R-03");
+  assert.equal(A.edit.add("item", values), "R-04");
+  assert.equal(A.edit.remove("item:R-04"), true);
+  assert.equal(A.edit.add("item", values), "R-05");
+  assert.equal(A.edit.add("milestone", { name: "M", date: "2026-01-01" }), "milestone-1");
+  assert.equal(A.edit.add("milestone", { name: "M", date: "2026-01-01" }), "milestone-2");
+  assert.equal(A.edit.remove("item:nope"), false);
+  const B = page({ base: { ...shared.base, items: [{ id: "A-009", name: "n" }] } });
+  assert.equal(B.edit.add("item", values), "A-010");
+});
+
+test("a locked page and a refused model add and remove nothing", () => {
+  const locked = page({ locked: true });
+  assert.equal(locked.edit.add("item", { name: "N" }), false);
+  assert.equal(locked.edit.remove("item:R-01"), false);
+  const A = page();
+  A.edit.refusal = (m) => (m.items.length === 3 ? "" : "three");
+  assert.equal(A.edit.add("item", { name: "N" }), false);
+  assert.equal(A.edit.remove("item:R-01"), false);
+  assert.equal(A.edit.refused(), "three");
+});
+
+test("a held addition the type would not take is dropped whole", () => {
+  const A = page();
+  A.edit.accepts = (key, field, v, added) => !(added && field === "name" && v === null) && v !== "bad";
+  const good = { "+": true, name: "N", lane: "x", start: "2026-01-01", end: "2026-01-02" };
+  A.edit.adopt({ "item:R-04": { ...good, name: null }, "item:R-05": { ...good, lane: "bad" }, "item:R-06": good });
+  assert.deepEqual(Object.keys(A.edit.current()), ["item:R-06"]);
+});
+
+test("the list of changes names what was added and removed, each with its Undo", () => {
+  let tab = null;
+  const model = copy(shared.base);
+  const A = { base: model, model, t: (k) => k, esc: String, redraw() {}, on(n, f) { if (n === "init") this.init = f; }, save: null,
+    h: () => ({ setAttribute() {}, firstChild: { setAttribute() {} }, lastChild: {} }), typeMeta: { edits: shared.kinds },
+    board: { locked: () => false, register() {} }, panel: { tabs(list) { tab = list[0]; }, refresh() {} } };
+  vm.runInContext(read("shared/page/edit.js"), vm.createContext({ window: { Artifact: A },
+    document: { addEventListener() {}, getElementById: () => null, querySelector: () => ({ insertBefore() {}, querySelector: () => null }) } }));
+  A.init();
+  A.edit.labels.element = (key, x) => (x ? x.name : key);
+  A.edit.remove("item:R-02");
+  A.edit.add("item", { name: "Fresh" });
+  const html = tab.draw();
+  assert.match(html, /<b>Two<\/b><div>Removed<\/div>.*data-undo="item:R-02"/);
+  assert.match(html, /<b>Fresh<\/b><div>Added<\/div>.*data-undo="item:R-04"/);
+});

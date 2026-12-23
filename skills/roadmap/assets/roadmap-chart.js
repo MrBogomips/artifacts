@@ -35,7 +35,8 @@
   function layout(d, st, width) {
     const { first, last } = d.period, days = last - first + 1, ppd = scaleOf(days, width - 2 * MARGIN, st.zoom);
     const x = (day) => MARGIN + Math.round((day - first) * ppd * 10) / 10; /* room for a handle at either end */
-    const rows = [], total = Math.max(width, x(last + 1) + MARGIN);
+    const named = d.milestones.map((m) => x(RM.dayOf(m.date)) + ppd / 2 + nameWidth(m.name)); /* room for a milestone's name at the end */
+    const rows = [], total = Math.max(width, x(last + 1) + MARGIN, ...named);
     if (d.milestones.some((m) => !m.lane)) rows.push(laneRow(d, null, x, ppd, total));
     d.lanes.forEach((l) => rows.push(laneRow(d, d.lane.get(l.id), x, ppd, total)));
     let top = 0;
@@ -108,8 +109,8 @@
     const things = l.rows.map((r) => r.bars.map((b) => bar(r, b)).join("") + r.marks.map((m) => milestone(r, m)).join("")).join("");
     const today = d.meta.today ? `<i class="rm-today" style="left:${l.x(RM.dayOf(d.meta.today) + 1)}px" title="${esc(t("today") + " " + A.date(d.meta.today))}"></i>` : "";
     return `<div class="rm-view"><div class="rm${A.board.locked() ? " locked" : ""}"><div class="rm-head"><div class="rm-corner">${esc(t("lane"))}</div><div class="rm-axis" style="width:${l.width}px">${ax.labels}</div></div>` +
-      `<div class="rm-body"><div class="rm-names">${names}</div><div class="rm-chart" style="width:${l.width}px;height:${l.height}px">${lanes}${ax.grid}${today}${things}</div></div></div>${legend(d)}</div>`;
+      `<div class="rm-body"><div class="rm-names">${names}</div><div class="rm-chart" style="width:${l.width}px;height:${l.height}px">${lanes}${ax.grid}${today}${things}</div></div></div>${d.items.length ? "" : `<p class="rm-empty">${esc(t("empty"))}</p>`}${legend(d)}</div>`;
   }
 
-  Object.assign(RM, { LINE, PAD, layout, chartView: view, mark, range });
+  Object.assign(RM, { LINE, PAD, MARGIN, layout, chartView: view, mark, range });
 })();

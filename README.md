@@ -82,7 +82,7 @@ The same page works as a question on an AskStage board, with nothing to set. It 
 
 ### Pages you can edit
 
-On a roadmap the reader drags the bars to move, lengthen or shorten them. On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
+On a roadmap the reader drags the bars to move, lengthen or shorten them, and adds or removes them. On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
 
 ### Themes
 

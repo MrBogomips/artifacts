@@ -11,7 +11,9 @@
     const list = key.startsWith("item:") ? model.items : model.milestones || [];
     return list.find((x) => x.id === key.slice(key.indexOf(":") + 1));
   };
-  const holds = (x, after) => !!x && Object.keys(after).every((f) => (x[f] === undefined ? null : x[f]) === after[f]);
+  /* `after` null is an element removed; the "+" of one added is not a field */
+  const holds = (x, after) => (after === null ? !x
+    : !!x && Object.keys(after).every((f) => f === "+" || (x[f] === undefined ? null : x[f]) === after[f]));
 
   /* forget every step of an element: its change was undone in the list of changes */
   function forget(key) {
@@ -23,7 +25,7 @@
      undone elsewhere) */
   function prune(model) {
     const latest = new Map();
-    steps.forEach((s) => latest.set(s.key, Object.assign(latest.get(s.key) || {}, s.after)));
+    steps.forEach((s) => latest.set(s.key, s.after && Object.assign({}, latest.get(s.key), s.after)));
     latest.forEach((after, key) => { if (!holds(element(model, key), after)) forget(key); });
     return steps.length;
   }
@@ -55,6 +57,12 @@
     return true;
   }
 
+  /* an element added (`before` null) or removed (`after` null); `before` is what change() takes to undo it */
+  function record(key, before, after) {
+    steps.push({ key, before, after });
+    run = null;
+  }
+
   function back(model, change) {
     if (!prune(model)) return null;
     const step = steps[steps.length - 1];
@@ -64,5 +72,5 @@
     return step.key;
   }
 
-  RM.steps = { take, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
+  RM.steps = { take, record, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
 })();

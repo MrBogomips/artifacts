@@ -25,10 +25,15 @@
       (line ? `<span class="rm-say" id="rm-say">${esc(line)}</span>` : "");
   }
 
+  function adds() {
+    const button = (kind, label) => `<button type="button" class="tool" data-add="${kind}"${A.board.locked() ? " disabled" : ""}>${esc(label)}</button>`;
+    return `<span class="rm-add" role="group" aria-label="${esc(t("add"))}"><span>${esc(t("add"))}</span>${button("item", t("initiative"))}${button("milestone", t("milestone"))}</span>`;
+  }
+
   function filters(d, st, steps) {
     const select = (id, label, values, cur) => `<select class="field" id="${id}" aria-label="${esc(label)}" title="${esc(label)}">` +
       values.map(([v, text]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(text)}</option>`).join("") + "</select>";
-    return select("rm-zoom", t("zoom"), [["", t("zoomAll")], ["year", t("year")], ["quarter", t("quarter")], ["month", t("month")]], st.zoom) +
+    return adds() + select("rm-zoom", t("zoom"), [["", t("zoomAll")], ["year", t("year")], ["quarter", t("quarter")], ["month", t("month")]], st.zoom) +
       select("rm-snap", t("snap"), ["day", "week", "month"].map((s) => [s, t("snap_" + s)]), st.snap) +
       `<button type="button" class="tool" id="rm-undo"${steps && !A.board.locked() ? "" : " disabled"}>${esc(t("Undo"))}</button>`;
   }

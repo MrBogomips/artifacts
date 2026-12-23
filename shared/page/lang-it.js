@@ -31,7 +31,7 @@
     'Pin an element to comment on it, then decide.': 'Fissa un elemento per commentarlo, poi decidi.',
     'Change what is wrong, then approve or ask for changes.': 'Modifica ci\u00f2 che non va, poi approva o chiedi modifiche.',
     /* editing and saving */
-    'Changes': 'Modifiche', 'Undo': 'Annulla', 'Copy the changes': 'Copia le modifiche', 'Copied: paste them in the chat.': 'Copiate: incollale nella chat.',
+    'Changes': 'Modifiche', 'Added': 'Aggiunto', 'Removed': 'Rimosso', 'Undo': 'Annulla', 'Copy the changes': 'Copia le modifiche', 'Copied: paste them in the chat.': 'Copiate: incollale nella chat.',
     'No changes yet: what you change is listed here, each with its Undo.': 'Nessuna modifica: ci\u00f2 che cambi compare qui, ognuna con il suo Annulla.',
     '1 edit not saved': '1 modifica non salvata', '{n} edits not saved': '{n} modifiche non salvate',
     '1 edit: not saved here, this is a simulation': '1 modifica: qui non si salva, \u00e8 una simulazione',

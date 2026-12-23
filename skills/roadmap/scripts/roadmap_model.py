@@ -43,7 +43,10 @@ def _meta(model, errors):
 
 
 def _items(model, lanes, errors):
-    items = mc.collection(model, "items", errors, required=True)
+    if not isinstance(model.get("items"), list):  # empty is a plan with nothing on it yet
+        errors.append("\"items\" is required and must be a list")
+        return
+    items = mc.collection(model, "items", errors)
     mc.element_ids("items", items, errors)
     for i, item in enumerate(items):
         loc = mc.locate("items", item, i)

@@ -16,6 +16,7 @@
            color: var(--ink); font-size: 12px; font-weight: 700; }
 .rm-lane { position: absolute; left: 0; right: 0; box-sizing: border-box; border-bottom: 1px solid var(--grid); }
 .rm-lane.is-target { background: color-mix(in oklab, var(--accent) var(--lane-mix), var(--surface)); }
+.rm-lane { touch-action: manipulation; } /* a double tap adds: it is not a zoom */
 .rm-rule { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); pointer-events: none; }
 .rm-rule.week { opacity: .5; }
 .rm-today, .rm-key-today { width: var(--stroke); background: repeating-linear-gradient(to bottom, var(--ink) 0 4px, transparent 4px 7px); } /* the schedule's dashes */
@@ -68,13 +69,15 @@
 .rm-key-today { display: inline-block; height: 11px; }
 .rm-say { color: var(--ink-2); font-size: 13px; }
 /* on a narrow page the shared strip scrolls sideways: the line wraps under the figures instead */
-#strip-figures:has(.rm-say) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+#strip-filters:has(.rm-add), #strip-figures:has(.rm-say) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
 .rm-table { padding: 10px 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
 .rm-table .details { min-width: 620px; }
 .rm-date { white-space: nowrap; }
 .details th.rm-group { border-left: 4px solid var(--c, var(--accent)); padding-left: 8px; color: var(--ink); text-align: left; }
 #rm-undo:disabled { opacity: .45; cursor: default; }
 .rm-fig { font-size: 13px; }
+.rm-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rm-empty { margin: 0; padding: 8px 0 0; color: var(--ink-2); }
 .rm-desc { padding: 10px; border: 1px solid var(--grid); border-radius: min(var(--radius), 8px); white-space: pre-wrap; font-size: 13px; }
 .rm-error { margin: 8px 0 0; font-weight: 700; }
 .rm-error:empty { display: none; }

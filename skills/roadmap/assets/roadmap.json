@@ -6,7 +6,7 @@
   "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
   "styles": ["page/views.css"],
   "edits": {
-    "item": {"list": "items", "fields": ["name", "lane", "start", "end", "status"]},
-    "milestone": {"list": "milestones", "fields": ["name", "date", "lane"]}
+    "item": {"list": "items", "fields": ["name", "lane", "start", "end", "status"], "add": true, "remove": true},
+    "milestone": {"list": "milestones", "fields": ["name", "date", "lane"], "add": true, "remove": true}
   }
 }

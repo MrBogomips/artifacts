@@ -27,6 +27,10 @@ example_is_valid skills/agile-board/references/model.md
 out=$(cd "$ROOT" && python3 -I -m unittest discover -s tests/py -p 'test_agile*.py' 2>&1) \
     || fail "tests/py" "the Python tests of the agile board failed: $out"
 
+# the shared editing: the cases of tests/fixtures/edits on read_back.py (tests/js/test-edit.mjs runs them on the page)
+out=$(cd "$ROOT" && python3 -I -m unittest discover -s tests/py -p 'test_edits.py' 2>&1) \
+    || fail "tests/py" "the Python tests of the shared editing failed: $out"
+
 if command -v node >/dev/null 2>&1; then
     out=$(cd "$ROOT" && node --test tests/js/test-agile-board*.mjs tests/js/test-edit.mjs 2>&1) || fail "tests/js" "the JavaScript tests failed: $out"
 else
