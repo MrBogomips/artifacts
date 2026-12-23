@@ -1,0 +1,6 @@
+{
+  "summary": "UML composite structure diagram of the internal structure of one class or component: its parts, ports, connectors, interfaces (balls and sockets) and collaborations, from code, a design description or a component model",
+  "models": ".composite.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-structure.js", "uml/uml-diagram.js"]
+}

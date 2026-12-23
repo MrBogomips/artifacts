@@ -1,0 +1,50 @@
+{
+  "title": "Reserved words as ids",
+  "states": [
+    {
+      "id": "constructor",
+      "kind": "initial"
+    },
+    {
+      "id": "toString",
+      "name": "toString",
+      "entry": "valueOf"
+    },
+    {
+      "id": "hasOwnProperty",
+      "name": "Composite"
+    },
+    {
+      "id": "__proto__",
+      "name": "Proto",
+      "parent": "hasOwnProperty",
+      "region": "a"
+    },
+    {
+      "id": "prototype",
+      "name": "Prototype",
+      "parent": "hasOwnProperty",
+      "region": "b"
+    },
+    {
+      "id": "valueOf",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "constructor",
+      "to": "toString"
+    },
+    {
+      "from": "toString",
+      "to": "hasOwnProperty",
+      "trigger": "go"
+    },
+    {
+      "from": "hasOwnProperty",
+      "to": "valueOf",
+      "trigger": "done"
+    }
+  ]
+}

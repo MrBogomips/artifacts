@@ -1,0 +1,6 @@
+{
+  "summary": "UML communication diagram of lifelines, links and numbered messages, from a description, code or a sequence model",
+  "models": ".communication.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-diagram.js"]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Greeting",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "r",
+      "kind": "ref",
+      "name": "Say hello"
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "r"
+    },
+    {
+      "from": "r",
+      "to": "e"
+    },
+    {
+      "from": "r",
+      "to": "r"
+    }
+  ]
+}

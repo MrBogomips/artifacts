@@ -1,0 +1,36 @@
+{
+  "title": "A door",
+  "states": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "closed",
+      "name": "Closed"
+    },
+    {
+      "id": "open",
+      "name": "Open"
+    },
+    {
+      "id": "c",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "closed",
+      "guard": "locked"
+    },
+    {
+      "from": "c",
+      "to": "open"
+    }
+  ]
+}

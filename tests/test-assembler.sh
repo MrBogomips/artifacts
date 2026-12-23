@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Page assembly: every valid ERD, UML class, object, package, sequence and use case diagram fixture builds under the default, the alternate and a project theme;
-# an incomplete theme is rejected listing every missing token; invalid models write no file; every
-# external script URL in a produced page is on an allowed CDN and pinned to an exact version.
+# Page assembly. Every valid fixture of every type (skills/*/assets/<type>.json) builds under the default,
+# the alternate and a project theme, and every invalid one writes nothing. The command infers the type from
+# the model's file name, names the page after the model, takes the project's recorded theme (exit 3 when
+# there is none) and never writes over the model. An incomplete theme is rejected listing every missing
+# token; every external script URL in a produced page is on an allowed CDN and pinned to an exact version.
 set -u
 . "$(dirname "$0")/lib.sh"
 need python3
+need git
 
 ASM="$ROOT/shared/scripts/artifact_page.py"
 FIX="$ROOT/tests/fixtures/erd"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/artifacts-asm.XXXXXX")
+TMP=$(cd "$TMP" && pwd -P)
 trap 'rm -rf "$TMP"' EXIT
 
 # a project theme: a complete copy of the default (system fonts, no import) with a few values changed
@@ -18,6 +22,12 @@ import sys
 t = open(sys.argv[1]).read().replace("#2563eb", "#2a8f4d").replace("--radius: 8px", "--radius: 6px")
 open(sys.argv[2], "w").write(t)
 PY
+
+# the command prints the page and the theme, then, for a type whose validator has findings, one `warning:` line each
+reported() { # reported <output> <page> <theme>
+    [ "$(printf '%s\n' "$1" | sed -n '1,2p')" = "$(printf '%s\ntheme: %s' "$2" "$3")" ] || return 1
+    ! printf '%s\n' "$1" | sed -n '3,$p' | grep -qv '^warning: '
+}
 
 check_page() { # check_page <page> <label>
     local page="$1" label="$2" url
@@ -37,10 +47,16 @@ PY
     # the Dark mode toggle replaces the three-button switch; the page head carries zoom and the cards exist
     grep -q 'type="checkbox" id="mode-toggle" role="switch"' "$page" || fail "$label" "the page has no Dark mode toggle"
     grep -q '<span class="mode-label">Dark mode</span>' "$page" || fail "$label" "the toggle is not labelled Dark mode"
-    grep -qE 'mode-switch|data-mode=|aria-pressed="' "$page" && fail "$label" "the page still carries the System / Light / Dark switch"
+    # the markup alone: the page's own styles and scripts may use aria-pressed for other buttons
+    python3 -I - "$page" <<'PY' || fail "$label" "the page still carries the System / Light / Dark switch"
+import re, sys
+markup = re.sub(r"<(style|script)\b.*?</\1>", "", open(sys.argv[1]).read(), flags=re.S)
+sys.exit(1 if re.search(r'mode-switch|data-mode=|aria-pressed="', markup) else 0)
+PY
     for id in zoom-out zoom-in zoom-fit zoom-actual legend-card details-card; do
         grep -q "id=\"$id\"" "$page" || fail "$label" "the page lacks #$id"
     done
+    grep -q '<script id="board">' "$page" || fail "$label" "the question page bridge is not inlined"
     # every external script is on an allowed CDN with an exact version
     for url in $(grep -oE '<script[^>]* src="[^"]+"' "$page" | grep -oE 'src="[^"]+"' | sed 's/^src="//; s/"$//'); do
         printf '%s' "$url" | grep -qE '^https://(cdn\.jsdelivr\.net/npm/[^/@]+@[0-9]+\.[0-9]+\.[0-9]+/|cdnjs\.cloudflare\.com/ajax/libs/[^/]+/[0-9]+\.[0-9]+\.[0-9]+/|unpkg\.com/[^/@]+@[0-9]+\.[0-9]+\.[0-9]+/)' \
@@ -52,183 +68,90 @@ PY
     fi
 }
 
-for f in "$FIX"/valid/*.erd.json; do
-    name=$(basename "$f" .erd.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/$name-$tname.html"
-        label="assembler:$name/$tname"
-        msg=$(python3 -I "$ASM" --type erd --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        [ "$(basename "$msg")" = "$(basename "$out")" ] || fail "$label" "did not report the output path (got: $msg)"
-        check_page "$out" "$label"
-    done
-done
-
-# every valid UML class diagram fixture builds under the same three themes, through the hyphenated
-# type name (its validator is scripts/uml_class_diagram_model.py)
-for f in "$ROOT"/tests/fixtures/uml-class-diagram/valid/*.uml.json; do
-    name=$(basename "$f" .uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/uml-$name-$tname.html"
-        label="assembler:uml-class-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-class-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-class-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-    done
-done
-
-# every valid UML object diagram fixture builds under the same three themes (its validator is
-# scripts/uml_object_diagram_model.py); the shared UML scripts are inlined once, before the renderer
-for f in "$ROOT"/tests/fixtures/uml-object-diagram/valid/*.object.uml.json; do
-    name=$(basename "$f" .object.uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/object-$name-$tname.html"
-        label="assembler:uml-object-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-object-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-object-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawNode = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
-    done
-done
-
-# invalid UML object diagram models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-object-diagram/invalid/*.object.uml.json; do
-    name=$(basename "$f" .object.uml.json)
-    out="$TMP/object-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-object-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-object-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-object-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.object.uml.json: " || fail "assembler:uml-object-diagram/invalid/$name" "no error naming the model: $msg"
-done
-
-# every valid UML package diagram fixture builds under the same three themes (its validator is
-# scripts/uml_package_diagram_model.py), with the shared UML scripts inlined once
-for f in "$ROOT"/tests/fixtures/uml-package-diagram/valid/*.package.uml.json; do
-    name=$(basename "$f" .package.uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/package-$name-$tname.html"
-        label="assembler:uml-package-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-package-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-package-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawFolder = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
-    done
-done
-
-# invalid UML package diagram models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-package-diagram/invalid/*.package.uml.json; do
-    name=$(basename "$f" .package.uml.json)
-    out="$TMP/package-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-package-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-package-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-package-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.package.uml.json: " || fail "assembler:uml-package-diagram/invalid/$name" "no error naming the model: $msg"
-done
-
-# every valid UML sequence diagram fixture builds under the same three themes (its validator is
-# scripts/uml_sequence_diagram_model.py): no external script, the shared UML scripts inlined once, the
-# layout helper before the renderer
-for f in "$ROOT"/tests/fixtures/uml-sequence-diagram/valid/*.sequence.uml.json; do
-    name=$(basename "$f" .sequence.uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/sequence-$name-$tname.html"
-        label="assembler:uml-sequence-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-sequence-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-sequence-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawNode = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
-        grep -qE '<script[^>]* src=' "$out" && fail "$label" "the page loads an external script, which the sequence diagram does not need"
-        python3 -I - "$out" <<'PY' || fail "$label" "the layout helper is not inlined once, before the renderer"
-import sys
-t = open(sys.argv[1]).read()
-lay, rend = t.find("S.layout = "), t.find("A.register('uml-sequence-diagram'")
-sys.exit(0 if t.count("S.layout = ") == 1 and 0 < lay < rend else 1)
+# one line per type: name, skill folder, model suffix, number of external scripts
+types() {
+    python3 -I - "$ROOT" <<'PY'
+import glob, json, os, sys
+for path in sorted(glob.glob(os.path.join(sys.argv[1], "skills", "*", "assets", "*.json"))):
+    art_type = os.path.basename(path)[:-5]
+    data = json.load(open(path))
+    skill = os.path.basename(os.path.dirname(os.path.dirname(path)))
+    print(art_type, skill, data["models"], len(data["scripts"]))
 PY
+}
+
+# every shared script and helper of a type is in the page exactly once, helpers before the renderer
+check_inlined() { # check_inlined <page> <type> <skill> <label>
+    python3 -I - "$ROOT" "$1" "$2" "$3" <<'PY' || fail "$4" "a shared script or helper is not inlined exactly once, before the renderer"
+import glob, json, os, sys
+root, page, art_type, skill = sys.argv[1:]
+assets = os.path.join(root, "skills", skill, "assets")
+text = open(page).read()
+renderer = open(os.path.join(assets, art_type + ".js")).read()
+parts = [os.path.join(root, "shared", n) for n in json.load(open(os.path.join(assets, art_type + ".json"))).get("shared", [])]
+parts += sorted(glob.glob(os.path.join(assets, art_type + "-*.js")))
+ok = text.count(renderer) == 1
+for p in parts:
+    body = open(p).read()
+    ok = ok and text.count(body) == 1 and text.index(body) < text.index(renderer)
+sys.exit(0 if ok else 1)
+PY
+}
+
+# what only one type's page must hold: each marker is defined once
+check_type() { # check_type <page> <type> <label>
+    local page="$1" label="$3" markers="" m
+    case "$2" in
+        uml-object-diagram) markers='U.layoutElk U.drawNode' ;;
+        uml-package-diagram) markers='U.layoutElk U.drawFolder' ;;
+        uml-sequence-diagram) markers='U.layoutElk U.drawNode S.layout' ;;
+        uml-use-case-diagram) markers='U.layoutElk U.actorFigure' ;;
+        uml-communication-diagram) markers='U.layoutElk U.drawActorNode' ;;
+    esac
+    for m in $markers; do
+        [ "$(grep -cF "$m = " "$page")" = 1 ] || fail "$label" "$m is not defined exactly once"
     done
-done
+}
 
-# invalid UML sequence diagram models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-sequence-diagram/invalid/*.sequence.uml.json; do
-    name=$(basename "$f" .sequence.uml.json)
-    out="$TMP/sequence-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-sequence-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-sequence-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-sequence-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.sequence.uml.json: " || fail "assembler:uml-sequence-diagram/invalid/$name" "no error naming the model: $msg"
-done
-
-# every valid UML use case diagram fixture builds under the same three themes (its validator is
-# scripts/uml_use_case_diagram_model.py), with the shared UML scripts inlined once and the actor figure
-# in the shared notation, not in the renderer
-for f in "$ROOT"/tests/fixtures/uml-use-case-diagram/valid/*.usecase.uml.json; do
-    name=$(basename "$f" .usecase.uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/usecase-$name-$tname.html"
-        label="assembler:uml-use-case-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-use-case-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-use-case-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.actorFigure = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
+TYPES=$(types)
+[ "$(printf '%s\n' "$TYPES" | grep -c .)" -ge 7 ] || fail "assembler:types" "fewer than seven types found: $TYPES"
+while read -r type skill suffix external; do
+    valid=0
+    for f in "$ROOT/tests/fixtures/$type"/valid/*"$suffix"; do
+        [ -f "$f" ] || continue
+        valid=$((valid + 1))
+        name=$(basename "$f" "$suffix")
+        for theme in default alt "$PROJECT"; do
+            tname=$(basename "$theme" .css)
+            out="$TMP/$type-$name-$tname.html"
+            label="assembler:$type/$name/$tname"
+            msg=$(python3 -I "$ASM" --type "$type" --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
+            [ -s "$out" ] || { fail "$label" "no page written"; continue; }
+            reported "$msg" "$out" "$theme" || fail "$label" "did not report the page and the theme (got: $msg)"
+            check_page "$out" "$label"
+            grep -q "data-type=\"$type\"" "$out" || fail "$label" "the page does not carry its type"
+            grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
+            check_inlined "$out" "$type" "$skill" "$label"
+            check_type "$out" "$type" "$label"
+            if [ "$external" = 0 ] && grep -qE '<script[^>]* src=' "$out"; then
+                fail "$label" "the page loads an external script, which the type does not need"
+            fi
+        done
     done
-done
-
-# invalid UML use case diagram models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-use-case-diagram/invalid/*.usecase.uml.json; do
-    name=$(basename "$f" .usecase.uml.json)
-    out="$TMP/usecase-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-use-case-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-use-case-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-use-case-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.usecase.uml.json: " || fail "assembler:uml-use-case-diagram/invalid/$name" "no error naming the model: $msg"
-done
-
-# every valid UML communication diagram fixture builds under the same three themes (its validator is
-# scripts/uml_communication_diagram_model.py), with the shared UML scripts inlined once and the actor node
-# in the shared notation, not in the renderer
-for f in "$ROOT"/tests/fixtures/uml-communication-diagram/valid/*.communication.uml.json; do
-    name=$(basename "$f" .communication.uml.json)
-    for theme in default alt "$PROJECT"; do
-        tname=$(basename "$theme" .css)
-        out="$TMP/communication-$name-$tname.html"
-        label="assembler:uml-communication-diagram/$name/$tname"
-        msg=$(python3 -I "$ASM" --type uml-communication-diagram --model "$f" --theme "$theme" --out "$out" 2>&1) || { fail "$label" "build failed: $msg"; continue; }
-        [ -s "$out" ] || { fail "$label" "no page written"; continue; }
-        check_page "$out" "$label"
-        grep -q 'data-type="uml-communication-diagram"' "$out" || fail "$label" "the page does not carry its type"
-        grep -q 'id="view-options"' "$out" || fail "$label" "the page has no view-options slot"
-        [ "$(grep -c 'U.layoutElk = ' "$out")" = 1 ] && [ "$(grep -c 'U.drawActorNode = ' "$out")" = 1 ] || fail "$label" "the shared UML scripts are not inlined exactly once"
+    [ "$valid" -gt 0 ] || fail "assembler:$type" "no valid fixture"
+    # invalid models: exit 1, nothing written, the validator's message shown
+    for f in "$ROOT/tests/fixtures/$type"/invalid/*"$suffix"; do
+        [ -f "$f" ] || continue
+        name=$(basename "$f" "$suffix")
+        out="$TMP/$type-invalid-$name.html"
+        msg=$(python3 -I "$ASM" --type "$type" --model "$f" --theme default --out "$out" 2>&1); rc=$?
+        [ "$rc" = 1 ] || fail "assembler:$type/invalid/$name" "exit status $rc, expected 1"
+        [ ! -e "$out" ] || fail "assembler:$type/invalid/$name" "a page was written"
+        printf '%s' "$msg" | grep -q "error: .*$name$suffix: " || fail "assembler:$type/invalid/$name" "no error naming the model: $msg"
     done
-done
-
-# invalid UML communication diagram models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-communication-diagram/invalid/*.communication.uml.json; do
-    name=$(basename "$f" .communication.uml.json)
-    out="$TMP/communication-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-communication-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-communication-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-communication-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.communication.uml.json: " || fail "assembler:uml-communication-diagram/invalid/$name" "no error naming the model: $msg"
-done
-
-# invalid UML models: nothing written, the validator's message shown
-for f in "$ROOT"/tests/fixtures/uml-class-diagram/invalid/*.uml.json; do
-    name=$(basename "$f" .uml.json)
-    out="$TMP/uml-invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type uml-class-diagram --model "$f" --out "$out" 2>&1) && fail "assembler:uml-class-diagram/invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:uml-class-diagram/invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.uml.json: " || fail "assembler:uml-class-diagram/invalid/$name" "no error naming the model: $msg"
-done
+done <<TYPES
+$TYPES
+TYPES
 
 # a project theme written before the stereotype role existed is rejected, the token named
 python3 - "$ROOT/shared/themes/default.css" "$TMP/no-stereotype.css" <<'PY'
@@ -242,12 +165,12 @@ msg=$(python3 -I "$ASM" --type uml-class-diagram --model "$ROOT/tests/fixtures/u
 printf '%s' "$msg" | grep -qF 'missing token --key-stereotype in the light block' || fail "assembler:theme without --key-stereotype" "message does not name the token: $msg"
 
 # the project theme's values are what the page carries
-grep -q '#2a8f4d' "$TMP/small-project-theme.html" || fail "assembler:project theme" "the page does not use the project theme's values"
-grep -q '#2563eb' "$TMP/small-project-theme.html" && fail "assembler:project theme" "the default theme's accent leaked into the page"
+grep -q '#2a8f4d' "$TMP/erd-small-project-theme.html" || fail "assembler:project theme" "the page does not use the project theme's values"
+grep -q '#2563eb' "$TMP/erd-small-project-theme.html" && fail "assembler:project theme" "the default theme's accent leaked into the page"
 
 # a system-font theme makes no font request; the alternate theme loads its fonts from Google Fonts
-grep -q 'fonts.googleapis.com' "$TMP/small-default.html" && fail "assembler:system fonts" "the default page requests web fonts"
-grep -q 'fonts.googleapis.com' "$TMP/small-alt.html" || fail "assembler:web fonts" "the alternate page does not load its Google Fonts"
+grep -q 'fonts.googleapis.com' "$TMP/erd-small-default.html" && fail "assembler:system fonts" "the default page requests web fonts"
+grep -q 'fonts.googleapis.com' "$TMP/erd-small-alt.html" || fail "assembler:web fonts" "the alternate page does not load its Google Fonts"
 
 # a theme that imports from another host is refused, nothing written
 python3 - "$ROOT/shared/themes/alt.css" "$TMP/foreign.css" <<'PY'
@@ -264,7 +187,7 @@ cat > "$TMP/title.erd.json" <<'JSON'
 { "title": "Orders & \"Payments\"", "description": "Who pays for what",
   "entities": [ { "name": "a", "columns": [ { "name": "id", "type": "int", "pk": true } ] } ] }
 JSON
-python3 -I "$ASM" --type erd --model "$TMP/title.erd.json" --out "$TMP/title.html" >/dev/null 2>&1 || fail "assembler:title" "build failed"
+python3 -I "$ASM" --type erd --model "$TMP/title.erd.json" --theme default --out "$TMP/title.html" >/dev/null 2>&1 || fail "assembler:title" "build failed"
 grep -q '<title>Orders &amp; &quot;Payments&quot;</title>' "$TMP/title.html" || fail "assembler:title" "document title missing or not escaped"
 grep -q '<h1 class="page-title">Orders &amp;' "$TMP/title.html" || fail "assembler:title" "heading missing"
 grep -q 'class="page-desc">Who pays for what</p>' "$TMP/title.html" || fail "assembler:title" "description missing"
@@ -290,18 +213,81 @@ msg=$(python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --theme n
 printf '%s' "$msg" | grep -q 'shipped theme' || fail "assembler:unknown theme" "message does not name the shipped themes: $msg"
 [ ! -e "$TMP/x.html" ] || fail "assembler:unknown theme" "a page was written"
 
-# invalid models: exit non-zero, nothing written, the validator's message shown
-for f in "$FIX"/invalid/*.erd.json; do
-    name=$(basename "$f" .erd.json)
-    out="$TMP/invalid-$name.html"
-    msg=$(python3 -I "$ASM" --type erd --model "$f" --out "$out" 2>&1) && fail "assembler:invalid/$name" "accepted"
-    [ ! -e "$out" ] || fail "assembler:invalid/$name" "a page was written"
-    printf '%s' "$msg" | grep -q "error: .*$name.erd.json: " || fail "assembler:invalid/$name" "no error naming the model: $msg"
+# one command: the type from the file name (the longest suffix wins), the page beside the model
+W="$TMP/one"; mkdir -p "$W"
+build() { # build <dir> <args...>: OUT (stdout), ERR, RC
+    local dir="$1"; shift
+    OUT=$(cd "$dir" && python3 -I "$ASM" "$@" 2>"$TMP/err"); RC=$?; ERR=$(cat "$TMP/err")
+}
+while read -r type skill suffix external; do
+    f=$(ls "$ROOT/tests/fixtures/$type"/valid/*"$suffix" | head -n 1)
+    cp "$f" "$W/shop$suffix"
+    build "$W" "shop$suffix" --theme default
+    page="$W/shop${suffix%.json}.html"
+    [ "$RC" = 0 ] || fail "assembler:infer/$type" "failed ($RC): $ERR"
+    reported "$OUT" "$page" default || fail "assembler:infer/$type" "unexpected output: $OUT"
+    grep -q "data-type=\"$type\"" "$page" 2>/dev/null || fail "assembler:infer/$type" "no $type page at ${page##*/}"
+done <<TYPES
+$TYPES
+TYPES
+# every page above has its own name: two diagrams called alike never write over each other
+[ "$(ls "$W"/*.html | grep -c .)" = "$(printf '%s\n' "$TYPES" | grep -c .)" ] \
+    || fail "assembler:names" "pages of the same base name collide: $(ls "$W")"
+
+cp "$FIX/valid/small.erd.json" "$W/plain.json"
+build "$W" plain.json --theme default
+[ "$RC" = 1 ] && [ ! -e "$W/plain.html" ] || fail "assembler:no suffix" "a model with no known suffix was accepted ($RC)"
+printf '%s' "$ERR" | grep -qF -- '--type' && printf '%s' "$ERR" | grep -qF '.erd.json' \
+    || fail "assembler:no suffix" "the message names neither --type nor the suffixes: $ERR"
+build "$W" plain.json --type erd --theme default
+[ "$RC" = 0 ] && [ -s "$W/plain.html" ] || fail "assembler:--type" "--type did not override the file name ($RC): $ERR"
+cp "$FIX/valid/small.erd.json" "$W/bare"
+build "$W" bare --type erd --theme default
+[ "$RC" = 0 ] && [ -s "$W/bare.html" ] || fail "assembler:no .json" "a model not ending in .json did not get .html added ($RC): $ERR"
+build "$W" --theme default
+[ "$RC" = 2 ] || fail "assembler:no model" "exit status $RC, expected 2"
+build "$W" plain.json --model plain.json --type erd --theme default
+[ "$RC" = 2 ] || fail "assembler:two models" "exit status $RC, expected 2"
+
+# the model is never written over
+cp "$W/plain.json" "$TMP/before.json"
+ln -s plain.json "$W/alias.html"
+for out in plain.json alias.html; do
+    build "$W" plain.json --type erd --theme default --out "$out"
+    [ "$RC" = 1 ] || fail "assembler:over the model ($out)" "exit status $RC, expected 1"
+    cmp -s "$W/plain.json" "$TMP/before.json" || fail "assembler:over the model ($out)" "the model was changed"
 done
 
+# the theme: the one named, else the project's record, else exit 3 and nothing written
+project() { mkdir -p "$TMP/$1/sub" && (cd "$TMP/$1" && git init -q .) && cp "$FIX/valid/small.erd.json" "$TMP/$1/sub/shop.erd.json"; }
+record() { printf '## Artifacts\n\n- artifacts theme: %s\n' "$2" > "$TMP/$1/AGENTS.md"; }
+no_theme() { # no_theme <project> <label>
+    build "$TMP/$1/sub" shop.erd.json
+    [ "$RC" = 3 ] || fail "assembler:$2" "exit status $RC, expected 3: $ERR"
+    [ ! -e "$TMP/$1/sub/shop.erd.html" ] || fail "assembler:$2" "a page was written"
+    printf '%s' "$ERR" | grep -qF "$ROOT/shared/references/theme-choice.md" || fail "assembler:$2" "no pointer to theme-choice.md: $ERR"
+    [ -z "$OUT" ] || fail "assembler:$2" "printed on stdout: $OUT"
+}
+project none; no_theme none "no theme"
+[ ! -e "$TMP/none/AGENTS.md" ] && [ ! -e "$TMP/none/CLAUDE.md" ] || fail "assembler:no theme" "an instructions file was written"
+project gone; record gone docs/gone.css; no_theme gone "recorded theme gone"
+printf '%s' "$ERR" | grep -qF 'docs/gone.css' || fail "assembler:recorded theme gone" "the file is not named: $ERR"
+project recorded; record recorded alt
+build "$TMP/recorded/sub" shop.erd.json
+[ "$RC" = 0 ] && [ "$OUT" = "$(printf '%s\ntheme: alt' "$TMP/recorded/sub/shop.erd.html")" ] || fail "assembler:recorded theme" "($RC) $OUT $ERR"
+grep -q 'fonts.googleapis.com' "$TMP/recorded/sub/shop.erd.html" || fail "assembler:recorded theme" "the page does not use the alt theme"
+build "$TMP/recorded/sub" shop.erd.json --theme default
+[ "$RC" = 0 ] || fail "assembler:named over recorded" "($RC) $ERR"
+grep -q 'fonts.googleapis.com' "$TMP/recorded/sub/shop.erd.html" && fail "assembler:named over recorded" "the recorded theme was used"
+project file; mkdir -p "$TMP/file/docs"; cp "$PROJECT" "$TMP/file/docs/brand.css"; record file docs/brand.css
+build "$TMP/file/sub" shop.erd.json
+[ "$RC" = 0 ] && [ "$OUT" = "$(printf '%s\ntheme: %s' "$TMP/file/sub/shop.erd.html" "$TMP/file/docs/brand.css")" ] \
+    || fail "assembler:recorded theme file" "($RC) $OUT $ERR"
+grep -q '#2a8f4d' "$TMP/file/sub/shop.erd.html" || fail "assembler:recorded theme file" "the page does not use it"
+
 # unknown type, unreadable model
-python3 -I "$ASM" --type nope --model "$FIX/valid/small.erd.json" --out "$TMP/n.html" >/dev/null 2>&1 && fail "assembler:unknown type" "accepted"
-python3 -I "$ASM" --type erd --model "$TMP/missing.json" --out "$TMP/m.html" >/dev/null 2>&1 && fail "assembler:missing model" "accepted"
+python3 -I "$ASM" --type nope --model "$FIX/valid/small.erd.json" --theme default --out "$TMP/n.html" >/dev/null 2>&1; [ $? = 1 ] || fail "assembler:unknown type" "exit status is not 1"
+python3 -I "$ASM" --type erd --model "$TMP/missing.json" --theme default --out "$TMP/m.html" >/dev/null 2>&1; [ $? = 1 ] || fail "assembler:missing model" "exit status is not 1"
 [ ! -e "$TMP/n.html" ] && [ ! -e "$TMP/m.html" ] || fail "assembler:errors" "a page was written"
 
 # an unpinned or off-list external script is refused, nothing written
@@ -309,9 +295,24 @@ CP="$TMP/plugin-copy"; mkdir -p "$CP"; cp -R "$ROOT/shared" "$ROOT/skills" "$CP/
 for bad in 'https://cdn.jsdelivr.net/npm/elkjs/lib/elk.bundled.js' 'https://cdn.jsdelivr.net/npm/elkjs@0/lib/elk.bundled.js' 'https://example.org/elk.js'; do
     printf '{"scripts":[{"src":"%s"}]}\n' "$bad" > "$CP/skills/erd/assets/erd.json"
     rm -f "$TMP/bad.html"
-    python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --out "$TMP/bad.html" >/dev/null 2>&1 && fail "assembler:external script" "accepted $bad"
+    python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/bad.html" >/dev/null 2>&1 && fail "assembler:external script" "accepted $bad"
     [ ! -e "$TMP/bad.html" ] || fail "assembler:external script" "a page was written for $bad"
 done
+
+# external scripts by name: resolved in shared/libraries.json, where the CDN rules apply too
+printf '{"scripts":["nosuch"]}\n' > "$CP/skills/erd/assets/erd.json"
+rm -f "$TMP/lib.html"
+msg=$(python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/lib.html" 2>&1) && fail "assembler:unknown library" "accepted"
+[ ! -e "$TMP/lib.html" ] || fail "assembler:unknown library" "a page was written"
+printf '%s' "$msg" | grep -qF 'type erd' && printf '%s' "$msg" | grep -qF 'nosuch' || fail "assembler:unknown library" "message does not name the type and the script: $msg"
+printf '{"scripts":["elkjs"]}\n' > "$CP/skills/erd/assets/erd.json"
+python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/lib.html" >/dev/null 2>&1 || fail "assembler:library" "build failed"
+grep -q 'src="https://cdn.jsdelivr.net/npm/elkjs@0.11.1/lib/elk.bundled.js" integrity="sha384-' "$TMP/lib.html" || fail "assembler:library" "the named script is not loaded with its digest"
+printf '{"loose":{"src":"https://cdn.jsdelivr.net/npm/elkjs/lib/elk.bundled.js"}}\n' > "$CP/shared/libraries.json"
+printf '{"scripts":["loose"]}\n' > "$CP/skills/erd/assets/erd.json"
+rm -f "$TMP/lib.html"
+python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/lib.html" >/dev/null 2>&1 && fail "assembler:unpinned library" "accepted"
+[ ! -e "$TMP/lib.html" ] || fail "assembler:unpinned library" "a page was written"
 
 # shared scripts (the "shared" list of assets/<type>.json): inlined once, in the order named, after the
 # external scripts and before the type's own renderer; a missing file, a path leaving shared/ and a
@@ -321,7 +322,7 @@ printf '// shared-two\n' > "$CP/shared/two.js"
 printf 'not a script\n' > "$CP/shared/notes.txt"
 printf '// outside\n' > "$CP/outside.js"
 printf '{"scripts":[{"src":"https://cdn.jsdelivr.net/npm/elkjs@0.11.1/lib/elk.bundled.js"}],"shared":["two.js","one.js"]}\n' > "$CP/skills/erd/assets/erd.json"
-python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --out "$TMP/shared.html" >/dev/null 2>&1 || fail "assembler:shared scripts" "build failed"
+python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/shared.html" >/dev/null 2>&1 || fail "assembler:shared scripts" "build failed"
 python3 -I - "$TMP/shared.html" <<'PY' || fail "assembler:shared scripts" "not inlined once, in the order named, between the external scripts and the renderer"
 import sys
 t = open(sys.argv[1]).read()
@@ -331,12 +332,12 @@ PY
 for bad in gone.js ../outside.js notes.txt /etc/passwd; do
     printf '{"shared":["%s"]}\n' "$bad" > "$CP/skills/erd/assets/erd.json"
     rm -f "$TMP/shared-bad.html"
-    msg=$(python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --out "$TMP/shared-bad.html" 2>&1) && fail "assembler:shared script $bad" "accepted"
+    msg=$(python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/shared-bad.html" 2>&1) && fail "assembler:shared script $bad" "accepted"
     [ ! -e "$TMP/shared-bad.html" ] || fail "assembler:shared script $bad" "a page was written"
     printf '%s' "$msg" | grep -qF "type erd: shared script" || fail "assembler:shared script $bad" "message does not name the type: $msg"
     printf '%s' "$msg" | grep -qF "$bad" || fail "assembler:shared script $bad" "message does not name the file: $msg"
 done
 printf '{"shared":"one.js"}\n' > "$CP/skills/erd/assets/erd.json"
-python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --out "$TMP/shared-bad.html" >/dev/null 2>&1 && fail "assembler:shared not a list" "accepted"
+python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --plugin-root "$CP" --theme default --out "$TMP/shared-bad.html" >/dev/null 2>&1 && fail "assembler:shared not a list" "accepted"
 
 finish test-assembler

@@ -7,7 +7,7 @@ Lets the user draw a UML communication diagram (lifelines, the links between the
 ## Requirements
 
 ### Requirement: Skill turns a request into a communication diagram page
-The plugin SHALL provide a UML communication diagram skill that, from a description of an interaction, a use case or scenario text, source code, an existing sequence diagram model or an existing communication diagram model, writes a communication diagram model file named `<name>.communication.uml.json` and produces its artifact page.
+The plugin's `uml` skill SHALL, from a description of an interaction, a use case or scenario text, source code, an existing sequence diagram model or an existing communication diagram model, write a communication diagram model file named `<name>.communication.uml.json` and produce its artifact page.
 
 #### Scenario: From a description
 - **WHEN** the user describes who calls whom, in which order, during a checkout
@@ -119,7 +119,7 @@ Each box SHALL be drawn as a zone holding its lifelines, its label as the zone l
 - **THEN** `payments` lies outside every zone, neutral with a dashed outline
 
 ### Requirement: Communication detail levels
-The page SHALL offer three detail levels, switched by the view options or the keys `1`, `2` and `3`: all messages with their labels; message numbers only (arrows with their numbers, no guard, iteration or message text); links only (no arrows and no labels). A Replies switch (key `r`) SHALL be offered when the model has replies. Changing the level SHALL redraw and lay the diagram out again.
+The page SHALL offer three detail levels, switched by the view options or the keys `1`, `2` and `3`: "All details" (all messages with their labels); message numbers only (arrows with their numbers, no guard, iteration or message text); "Names only" (links drawn, no arrows and no labels). A Replies switch (key `R`) SHALL be offered when the model has replies. Changing the level SHALL redraw and lay the diagram out again.
 
 #### Scenario: Numbers only
 - **WHEN** the viewer chooses message numbers only
@@ -151,7 +151,7 @@ Pointing at or pinning a lifeline SHALL highlight it, its links, their messages 
 - **THEN** messages `1`, `1.1`, `1.1.2` and those nested under `1.1.2` stay highlighted with their arrows, links and lifelines, and the others are dimmed
 
 ### Requirement: Messages table, legend and counts
-A communication diagram page SHALL carry a messages table with one row per message in number order (number, from, message, to, kind, guard or iteration, reply), a legend card that explains only the notation the drawing uses, and a counts line with the number of lifelines, links and boxes and the messages counted per kind.
+A communication diagram page SHALL carry a messages table with one row per message in number order (No., From, Kind and To, then the message, its guard or iteration and its reply), a legend card that explains only the notation the drawing uses, and a counts line with the number of boxes, lifelines and links and the messages counted per kind.
 
 #### Scenario: Legend matches the model
 - **WHEN** a model has instance lifelines, sync messages and no actor, async message, reply, guard, iteration, box or stereotype

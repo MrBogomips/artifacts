@@ -1,0 +1,6 @@
+{
+  "summary": "UML deployment diagram of nodes, devices, execution environments, the artifacts deployed on them and their communication paths, from infrastructure as code, a topology description or a component model",
+  "models": ".deployment.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-structure.js", "uml/uml-diagram.js"]
+}

@@ -14,8 +14,25 @@
   var HM = A.headerMetrics; /* proportions of the header-band node: owned by the shared primitive */
   var CM = A.chipMetrics;
 
-  U.plural = function (n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); };
+  /* "1 box", "2 boxes", "3 dependencies": the plural of a regular English noun */
+  U.plural = function (n, word) {
+    var many = /[^aeiou]y$/.test(word) ? word.slice(0, -1) + 'ies' : /(s|x|ch|sh)$/.test(word) ? word + 'es' : word + 's';
+    return n + ' ' + (n === 1 ? word : many);
+  };
   U.guillemets = function (s) { return '«' + s + '»'; };
+
+  /* a multiplicity in words: "0..*" reads "zero or more" */
+  U.multWords = function (m) {
+    if (m === '1') return 'exactly one';
+    if (m === '0..1') return 'zero or one';
+    if (m === '*' || m === '0..*') return 'zero or more';
+    if (m === '1..*') return 'one or more';
+    var r = /^(\d+)\.\.\*$/.exec(m);
+    if (r) return r[1] + ' or more';
+    r = /^(\d+)\.\.(\d+)$/.exec(m);
+    if (r) return r[1] + ' to ' + r[2];
+    return /^\d+$/.test(m) ? 'exactly ' + m : m;
+  };
 
   /* ---------- connector end shapes ---------- */
 

@@ -6,7 +6,7 @@ UML class diagrams produced from source code, a domain description or a DDD doma
 ## Requirements
 
 ### Requirement: Skill turns a request into a class diagram page
-The plugin SHALL provide a UML class diagram skill that, from source code, a textual domain description or requirements document, a DDD domain model, or an existing model file, writes a class diagram model file and produces its artifact page.
+The plugin's `uml` skill SHALL, from source code, a textual domain description or requirements document, a DDD domain model, or an existing model file, write a class diagram model file and produce its artifact page.
 
 #### Scenario: From source code
 - **WHEN** the user hands over TypeScript classes, interfaces and enums in four folders and asks for their class diagram
@@ -160,19 +160,19 @@ Connectors SHALL be orthogonal, in the line role, with the UML ends: a hollow tr
 - **THEN** it is drawn as a loop on that class with both ends labelled
 
 ### Requirement: Detail levels
-The page SHALL offer three detail levels: all members, public members only, and class names only. Changing the level SHALL redraw and lay the diagram out again for the new sizes, keeping relationships, packages and stereotypes.
+The page SHALL offer three detail levels: "All details" (all members), public members only, and "Names only". Changing the level SHALL redraw and lay the diagram out again for the new sizes, keeping relationships, packages and stereotypes.
 
 #### Scenario: Public members only
 - **WHEN** the viewer chooses public members only
 - **THEN** every class shows only its `+` members, classes shrink, and the layout leaves no gap where hidden members were
 
 #### Scenario: Class names only
-- **WHEN** the viewer chooses class names only
+- **WHEN** the viewer chooses names only
 - **THEN** every classifier shows its band with stereotypes and generic box and no compartment, enumeration literals included
 
 #### Scenario: Level by keyboard
 - **WHEN** the viewer presses `1`, `2` or `3` with no text field focused
-- **THEN** the page switches to all members, public only or names only
+- **THEN** the page switches to all details, public members only or names only
 
 ### Requirement: Dependencies switch
 The page SHALL offer a switch that shows or hides dependency connectors, on by default. Hiding them SHALL redraw the diagram without them and without the room they took.
@@ -200,7 +200,7 @@ A class diagram page SHALL be complete and legible in light and dark under every
 - **THEN** every class, chip, generic box, connector end, label and zone is visible with the alternate theme's dark values, and text reaches the contrast ratios set by the visual design
 
 ### Requirement: Relationships table
-A class diagram page SHALL carry, under the drawing, a relationships table with one row per relationship drawn: the source, the kind, the target, and for associations each end's role and multiplicity in words. Rows SHALL be linked to the drawing by highlighting.
+A class diagram page SHALL carry a relationships table with one row per relationship drawn: From, Kind and To, then for associations each end's role and multiplicity in words. Rows SHALL be linked to the drawing by highlighting.
 
 #### Scenario: Row per relationship
 - **WHEN** a model has 45 relationships and dependencies are shown
@@ -218,7 +218,7 @@ A class diagram page SHALL carry a legend card that explains the relationship ki
 - **THEN** the legend shows those two connector samples, the member notation, multiplicities and the two package samples, and no composition, aggregation, realization, dependency, stereotype chip or generic box
 
 ### Requirement: Counts line
-The page SHALL show under its title the number of packages, classifiers and relationships drawn, with relationships counted per kind.
+The page SHALL show in the page's bar the number of packages, classifiers and relationships drawn, with relationships counted per kind.
 
 #### Scenario: Counts follow the view
 - **WHEN** a model with 17 dependencies among 45 relationships is drawn and the viewer hides dependencies

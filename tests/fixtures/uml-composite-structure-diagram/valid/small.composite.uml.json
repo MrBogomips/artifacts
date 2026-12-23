@@ -1,0 +1,12 @@
+{
+  "title": "Smallest",
+  "classifier": {
+    "name": "Box"
+  },
+  "parts": [
+    {
+      "id": "a",
+      "name": "a"
+    }
+  ]
+}

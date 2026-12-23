@@ -5,7 +5,7 @@ Usage:
     project_theme.py get
     project_theme.py set <theme>
 
-The record is one list item, `- eng-artifacts theme: <theme>`, under a `## Artifacts` heading of
+The record is one list item, `- artifacts theme: <theme>`, under a `## Artifacts` heading of
 `AGENTS.md` (else `CLAUDE.md`, else a new `CLAUDE.md`) at the project root. <theme> is a shipped theme
 name (`default`, `alt`) or the path of a theme file relative to the project root. The project root is the
 root of the working directory's git repository, or the working directory outside a repository.
@@ -25,8 +25,8 @@ import re
 import subprocess
 import sys
 
-KEY = "eng-artifacts theme:"
-LINE_RE = re.compile(r"^\s*[-*+]\s+eng-artifacts theme:[ \t]*(\S.*?)\s*$")
+KEY = "artifacts theme:"
+LINE_RE = re.compile(r"^\s*[-*+]\s+artifacts theme:[ \t]*(\S.*?)\s*$")
 HEADING_RE = re.compile(r"^##[ \t]+Artifacts[ \t]*$")
 ANY_HEADING_RE = re.compile(r"^#{1,2}[ \t]")
 ITEM_RE = re.compile(r"^[-*+][ \t]")
@@ -82,19 +82,27 @@ def find_recorded(root):
     return None
 
 
-def cmd_get(root):
+def recorded_theme(root):
+    """The theme the project records, as artifact_page.py --theme takes it (a shipped name as is, a path
+    made absolute from the root), or None; ThemeError when the record names a file that does not exist."""
     found = find_recorded(root)
     if not found:
-        return EXIT_ABSENT
+        return None
     value = found[2]
     if value in shipped_themes():
-        print(value)
-        return 0
+        return value
     path = value if os.path.isabs(value) else os.path.join(root, value)
     if not os.path.isfile(path):
         raise ThemeError("the project theme line in %s names %s, which does not exist; "
                          "ask the user for a theme" % (found[0], path))
-    print(os.path.abspath(path))
+    return os.path.abspath(path)
+
+
+def cmd_get(root):
+    value = recorded_theme(root)
+    if value is None:
+        return EXIT_ABSENT
+    print(value)
     return 0
 
 

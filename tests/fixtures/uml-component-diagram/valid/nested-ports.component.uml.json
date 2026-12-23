@@ -1,0 +1,28 @@
+{
+  "title": "Delegations between the ports of nested containers",
+  "interfaces": [
+    { "id": "orders", "name": "Orders" },
+    { "id": "audit", "name": "Audit" }
+  ],
+  "components": [
+    { "id": "client", "name": "Client", "requires": ["orders"] },
+    { "id": "outer", "name": "Outer", "ports": [
+      { "id": "p", "name": "p", "provides": ["orders"] },
+      { "id": "u", "name": "u", "requires": ["audit"] } ] },
+    { "id": "middle", "name": "Middle", "parent": "outer", "ports": [
+      { "id": "q", "name": "q", "provides": ["orders"] },
+      { "id": "t", "name": "t", "requires": ["audit"] } ] },
+    { "id": "inner", "name": "Inner", "parent": "middle", "ports": [
+      { "id": "r", "name": "r", "provides": ["orders"] },
+      { "id": "s", "name": "s", "requires": ["audit"] } ] },
+    { "id": "logger", "name": "Logger", "provides": ["audit"] }
+  ],
+  "connectors": [
+    { "kind": "assembly", "from": "client", "to": "outer.p", "interface": "orders" },
+    { "kind": "delegation", "from": "outer.p", "to": "middle.q" },
+    { "kind": "delegation", "from": "middle.q", "to": "inner.r" },
+    { "kind": "delegation", "from": "inner.s", "to": "middle.t" },
+    { "kind": "delegation", "from": "middle.t", "to": "outer.u" },
+    { "kind": "assembly", "from": "outer.u", "to": "logger", "interface": "audit" }
+  ]
+}

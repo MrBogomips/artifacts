@@ -1,0 +1,41 @@
+{
+  "title": "A state with a very long name and long labels everywhere",
+  "states": [
+    {
+      "id": "i",
+      "kind": "initial"
+    },
+    {
+      "id": "a",
+      "name": "A state whose name is long enough to need wrapping on the page",
+      "entry": "an entry activity that goes on and on and on",
+      "do": "a do activity just as long as the entry one",
+      "exit": "an exit activity that also runs long",
+      "internal": [
+        "an internal transition that says what it does at length / and its effect is long too"
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Another long-named state waiting for something"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "i",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "b",
+      "trigger": "a trigger with a long description of the event",
+      "guard": "a guard that is quite a long condition",
+      "effect": "an effect that does a number of things in order"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "trigger": "back"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ In short: structure carries the meaning. A header band (a pale tint of the group
 
 **VC-5: light and dark.** Every theme defines both modes for every color token. Every artifact is complete and legible in both: nothing disappears, nothing keeps the other mode's color, and text against its background reaches a contrast ratio of 4.5:1 (3:1 for large text and for the lines and shapes that carry meaning). The pairs to check are listed at the end of `references/design.md`.
 
-**VC-6: the switch.** An interactive artifact (a page the viewer opens) carries a visible light/dark switch (the "Dark mode" toggle), starts from the viewer's system preference, and applies the choice to the whole artifact. The switch's on, off and keyboard-focused states are told apart in every theme and mode. A static artifact (an image placed in a document) takes the mode as a render parameter, and both modes come from the same source without editing it.
+**VC-6: the switch.** An interactive artifact (a page the viewer opens) opened on its own carries a visible light/dark switch (the "Dark mode" toggle), starts from the viewer's system preference, and applies the choice to the whole artifact. The switch's on, off and keyboard-focused states are told apart in every theme and mode. Inside AskStage, as a question page, the board's mode applies to the whole artifact and the toggle is hidden. A static artifact (an image placed in a document) takes the mode as a render parameter, and both modes come from the same source without editing it.
 
 ## What is defined where
 
@@ -64,7 +64,7 @@ Run both parts. The static scan finds what was written wrong; the render matrix 
 - **Core: eight renders.** Two artifact types (the one the change affects and one it does not touch), each in the default and the alternate theme, each in light and dark, at desktop width. If only one artifact type exists, render it and say that cross-type coherence is not verified.
 - **Narrow width:** one render of the affected type at 400px, default theme, light, only when the change's spec speaks of narrow widths.
 - **Interactions** (highlight, keyboard, links, view switches, sticky parts): each checked once, default theme, light; repeat in dark only when the interaction changes colors.
-- **The mode switch (VC-6):** operate it in the default theme and capture on, off and focused in light and dark; in the alternate theme one capture that the switch changes the mode.
+- **The mode switch (VC-6):** operate it in the default theme and capture on, off and focused in light and dark; in the alternate theme one capture that the switch changes the mode. When the change touches the page or the question mode, one capture inside AskStage (a simulated board) per mode shows the board's mode applied and no toggle.
 - **Types the change does not touch:** when shared code changed, a deterministic comparison (the serialized drawing before and after) is the evidence; no screenshot per fixture.
 
 What each render shows:

@@ -24,6 +24,39 @@
     return n;
   };
 
+  /* ---------- words ----------
+     English is the page's own language: the shell and the shared scripts carry English text, and that text
+     is the key of its translation. A type that offers another language lists it in its metadata
+     (languages), loads a dictionary of the shared words (shared/page/lang-<code>.js) and its own, and the
+     page takes the language of the model (meta.lang). A.t(key, vars) gives the word of the language, else
+     the key; {name} in it is replaced from vars. The text already in the shell is translated once, at boot. */
+  var DICTS = {};
+  A.lang = 'en';
+  A.dict = function (more) {
+    Object.keys(more).forEach(function (code) { DICTS[code] = Object.assign(DICTS[code] || {}, more[code]); });
+  };
+  A.t = function (key, vars) {
+    var d = DICTS[A.lang], s = d && d[key] !== undefined ? d[key] : key;
+    return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] === undefined ? '' : vars[k]; }) : s;
+  };
+  A.localize = function (root) {
+    var d = DICTS[A.lang];
+    if (!d || A.lang === 'en') return; /* English is the text of the shell itself */
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n, todo = [];
+    while ((n = walk.nextNode())) todo.push(n);
+    todo.forEach(function (n) {
+      if (n.nodeType === 3) {
+        var key = n.nodeValue.trim();
+        if (key && d[key] !== undefined && !/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) n.nodeValue = n.nodeValue.replace(key, d[key]);
+      } else {
+        ['title', 'aria-label', 'placeholder'].forEach(function (a) {
+          var v = n.getAttribute(a);
+          if (v && d[v] !== undefined) n.setAttribute(a, d[v]);
+        });
+      }
+    });
+  };
+
   /* ---------- fonts and text measurement ---------- */
 
   var FACES = [
@@ -108,7 +141,7 @@
     var msg = err && err.message ? err.message : String(err);
     var p = document.createElement('p');
     p.className = 'error';
-    p.textContent = 'This diagram could not be drawn: ' + msg;
+    p.textContent = A.t('This diagram could not be drawn: ') + msg;
     area('errors', 'errors').appendChild(p);
     var frame = document.getElementById('frame');
     if (frame) frame.hidden = true; /* the message stands in place of the drawing */
@@ -425,12 +458,29 @@
      `hovering` on the drawing, so page.css highlights the flagged and dims the others. A click (or a
      tap, or Enter or the space bar on a focused node) pins the highlight: while one is pinned, hovering changes
      nothing, and it ends with Esc, a second click on the pinned element, or a click on the drawing's
-     empty part. A click on another element moves the pin. */
+     empty part. A click on another element moves the pin.
+
+     Keys (the API of a renderer). Whoever must name an element outside the drawing (a comment in a
+     question page) uses its key, which is stable and refers to the model:
+       A.hl.node(id, el, { ref, label, title, ring })
+       A.hl.link(id, a, b, { ref, label, title, els, rows, onPin, focusable })
+     id     the registry's own id, unique in one drawing; a and b of a link are node ids.
+     ref    the model's own id or name of the element, for example "Order" or "placeOrder". The key is
+            'node:' + ref or 'link:' + ref. Pass it whenever the model has one: a renderer's own
+            counters (r0, m3) change when the model is edited, a ref does not. Without a ref a node's key
+            uses its id and a connector's is 'link:<from>-><to>' made of the refs of its ends; a key that
+            is already taken gets '#2', '#3'. Pass the same ref on every drawing of the same model.
+     label  the accessible name (as before: it makes a node reachable by keyboard, and with `focusable`
+            a connector).
+     title  what a panel calls the element. Default: the label without a trailing ': pin ...', else the
+            text of the connector's row of the details table, else the ref. Pass a title when the
+            element has no row and no label (a frame of a sequence diagram): the fallback is only
+            'Element <ref>'. */
   A.hl = (function () {
-    var nodes, links, touching, svg, active, pinned, flagged, buttons, aliases, mirrors, pointer = 'mouse';
+    var nodes, links, touching, svg, active, pinned, flagged, buttons, aliases, mirrors, meta, taken, byKey, pointer = 'mouse', ext = null;
     var api = {};
 
-    function init() { nodes = {}; links = {}; touching = {}; svg = null; active = null; pinned = null; flagged = []; buttons = {}; aliases = {}; mirrors = []; }
+    function init() { nodes = Object.create(null); links = Object.create(null); touching = Object.create(null); svg = null; active = null; pinned = null; flagged = []; buttons = Object.create(null); aliases = Object.create(null); mirrors = []; meta = Object.create(null); taken = Object.create(null); byKey = Object.create(null); }
     init();
 
     function flag(el) {
@@ -458,7 +508,43 @@
       Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute('aria-pressed', k === pinned ? 'true' : 'false'); });
     }
 
-    function clear() { unflag(); pinned = null; mark(); }
+    function clear() {
+      var was = pinned;
+      unflag(); pinned = null; mark();
+      if (was) notify(null);
+    }
+
+    /* ---- keys and titles ---- */
+
+    function claim(internal, kind, ref, opts) {
+      var base = kind + ':' + ref, n = (taken[base] = (taken[base] || 0) + 1), key = n > 1 ? base + '#' + n : base;
+      var label = opts && opts.label ? String(opts.label) : '';
+      meta[internal] = { key: key, kind: kind, ref: ref, label: label,
+        title: (opts && opts.title) || label.replace(/: pin [^:]*$/, '') };
+      byKey[key] = internal;
+    }
+
+    function refOfNode(id) {
+      var m = meta['n:' + id];
+      return m ? m.ref : (id === null || id === undefined ? '*' : String(id));
+    }
+
+    function rowText(id) {
+      var tr = links[id] && links[id].tr;
+      if (!tr) return '';
+      return Array.prototype.map.call(tr.cells, function (c) { return c.textContent; }).filter(Boolean).join('  ');
+    }
+
+    function describe(internal) {
+      var m = meta[internal], id = internal.slice(2), title = m.title;
+      if (!title && m.kind === 'link') title = rowText(id);
+      return { key: m.key, kind: m.kind, ref: m.ref, title: title || 'Element ' + m.ref,
+        el: m.kind === 'link' ? (links[id] && links[id].els[0]) : nodes[id] };
+    }
+
+    function notify(via) {
+      if (api.onPin) api.onPin(pinned ? describe(pinned) : null, via || 'api');
+    }
 
     function flagLink(id) {
       var l = links[id];
@@ -479,13 +565,15 @@
       (touching[id] || []).forEach(flagLink);
     }
 
-    function pin(key) {
+    /* via: 'pointer' or 'key', for a host that moves the focus only after the keyboard */
+    function pin(key, via) {
       if (pinned === key) { clear(); return; }
       pinned = key;
       show(key);
       mark();
       var target = key.charAt(0) === 'l' ? links[key.slice(2)] : null;
       if (target && target.onPin) target.onPin();
+      notify(via);
     }
 
     function hover(key) { if (!pinned && pointer === 'mouse') show(key); }
@@ -494,13 +582,19 @@
     function listen(el, key) {
       el.addEventListener('mouseenter', function () { hover(key); });
       el.addEventListener('mouseleave', leave);
-      el.addEventListener('click', function () { pin(key); });
+      el.addEventListener('click', function () { pin(key, 'pointer'); });
     }
 
     document.addEventListener('pointerdown', function (ev) { pointer = ev.pointerType === 'mouse' ? 'mouse' : 'touch'; }, true);
 
     /* forget everything registered: called before a drawing is drawn again */
-    api.reset = function () { clear(); init(); var h = document.getElementById('hint'); if (h) h.hidden = true; };
+    api.reset = function () { if (ext) return; clear(); init(); };
+
+    /* A type whose elements are not drawn through this registry (the HTML views of views.js) takes its place:
+       it supplies the keys, the pin and the infos itself, `provider` having info(key), pinnedInfo(), pick(key),
+       touching(key), clear() and isPinned(), and calls api.onPin when its pin changes. Its pin outlives a
+       redraw. */
+    api.use = function (provider) { ext = provider; };
 
     /* A copy of node `id` drawn outside the drawing (the head strip's heads): it is flagged with the node,
        and, if a highlight is on when it is added, at once. api.mirror(el): an element outside the drawing
@@ -517,8 +611,22 @@
     api.dropAliases = function () { aliases = {}; };
 
     /* end the pinned highlight (Esc, a click on empty space) */
-    api.clear = clear;
-    api.isPinned = function () { return !!pinned; };
+    api.clear = function () { if (ext) ext.clear(); else clear(); };
+    api.isPinned = function () { return ext ? ext.isPinned() : !!pinned; };
+
+    /* A host (board.js) sets api.onPin(info, via): called when the pinned element changes, with
+       info = {key, kind, ref, title, el} or null when the pin ends. The queries below take and return
+       those keys; an element that is not drawn (hidden by a view option) has no info. */
+    api.onPin = null;
+    api.info = function (key) { return ext ? ext.info(key) : byKey[key] ? describe(byKey[key]) : null; };
+    api.pinnedInfo = function () { return ext ? ext.pinnedInfo() : pinned ? describe(pinned) : null; };
+    api.pick = function (key) { if (ext) ext.pick(key); else if (byKey[key] && pinned !== byKey[key]) pin(byKey[key], 'api'); };
+    /* the connectors that touch a node: what the panel lists under the node's title */
+    api.touching = function (key) {
+      if (ext) return ext.touching(key);
+      var i = byKey[key];
+      return i && i.charAt(0) === 'n' ? (touching[i.slice(2)] || []).map(function (id) { return describe('l:' + id); }) : [];
+    };
 
     /* the drawing's <svg>: it carries `hovering`, and a click on its empty part clears the pin */
     api.bind = function (el) {
@@ -535,6 +643,7 @@
        sequence diagram is a head and a lifeline, and its ring is the head's). */
     api.node = function (id, el, opts) {
       nodes[id] = el;
+      claim('n:' + id, 'node', opts && opts.ref !== undefined && opts.ref !== null ? String(opts.ref) : String(id), opts);
       listen(el, 'n:' + id);
       if (!opts || !opts.label) return;
       var key = 'n:' + id, bb = (opts.ring || el).getBBox(), gap = 3, r = A.px('--radius') + gap;
@@ -546,7 +655,7 @@
       el.setAttribute('aria-pressed', 'false');
       buttons[key] = el;
       el.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin(key); }
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin(key, 'key'); }
       });
     };
 
@@ -563,11 +672,11 @@
     api.link = function (id, a, b, opts) {
       opts = opts || {};
       links[id] = { a: a, b: b, els: opts.els || [], rows: opts.rows || [], tr: null, onPin: opts.onPin || null };
+      claim('l:' + id, 'link', opts.ref !== undefined && opts.ref !== null ? String(opts.ref) : refOfNode(a) + '->' + refOfNode(b), opts);
       [a, b].forEach(function (n) { (touching[n] = touching[n] || []).indexOf(id) < 0 && touching[n].push(id); });
       var g = links[id].els[0];
       if (g) listen(g, 'l:' + id);
       if (g && opts.focusable) focusableLink(id, g, links[id].els, opts.label || id);
-      var h = document.getElementById('hint'); if (h) h.hidden = false;
     };
 
     function focusableLink(id, g, els, label) {
@@ -589,7 +698,7 @@
       g.setAttribute('aria-pressed', 'false');
       buttons[key] = g;
       g.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin(key); }
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin(key, 'key'); }
       });
     }
 
@@ -601,7 +710,7 @@
       tr.addEventListener('focus', function () { if (!pinned) show('l:' + id); });
       tr.addEventListener('blur', function () { if (!pinned) unflag(); });
       tr.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin('l:' + id); }
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pin('l:' + id, 'key'); }
       });
     };
 
@@ -612,6 +721,12 @@
 
   A.register = function (type, render) { A.renderers[type] = render; };
 
+  function readJson(id) {
+    var node = document.getElementById(id);
+    if (!node) return null;
+    return JSON.parse(node.textContent);
+  }
+
   function readModel() {
     var node = document.getElementById('model');
     if (!node) throw new Error('the page carries no model');
@@ -619,29 +734,72 @@
     catch (e) { throw new Error('the model in this page is not valid JSON (' + e.message + ')'); }
   }
 
-  /* the page chrome (chrome.js) hooks, called when present */
-  function chrome(name, arg) { return A.chrome && A.chrome[name] ? A.chrome[name](arg) : undefined; }
+  /* the page chrome (chrome.js) hooks, called when present, then the listeners of A.on */
+  function chrome(name, arg) {
+    var out = A.chrome && A.chrome[name] ? A.chrome[name](arg) : undefined;
+    (listeners[name] || []).forEach(function (f) { f(arg); });
+    return out;
+  }
+
+  /* A.on(name, fn): a later script (board.js) follows the boot sequence: 'init' (once, before the first
+     drawing), 'reset' (a drawing is about to be redrawn), 'drawn' (a drawing was mounted, argument: the
+     mount). Called after the chrome's own hook. */
+  var listeners = {};
+  A.on = function (name, fn) { (listeners[name] = listeners[name] || []).push(fn); };
+
+  /* What the page was built from, for a script that edits it (edit.js, save.js):
+       A.base    the model the page was opened with
+       A.model   the model now; a change replaces it with a new object, never edits it in place
+       A.typeMeta  the part of the type's metadata the page needs: {languages, edits}, empty for a drawing
+     The page's language is the model's meta.lang when the type lists it, else the type's first language,
+     else English. A type of views (views.js) sets A.bodyViews: its mount is not cleared by a redraw, so the
+     control in use keeps its place. */
+  A.base = A.model = null;
+  A.typeMeta = {};
+  A.bodyViews = false;
+
+  function chooseLanguage(model) {
+    var langs = A.typeMeta.languages || ['en'], asked = model && model.meta && model.meta.lang;
+    return langs.indexOf(asked) >= 0 ? asked : langs[0];
+  }
 
   A.boot = function () {
-    chrome('init');
     var type = document.body.getAttribute('data-type');
     var mount = document.getElementById('drawing');
-    var model;
+    var model = null, failure = null;
     try {
+      A.typeMeta = readJson('type-meta') || {};
       model = readModel();
       if (!A.renderers[type]) throw new Error('no renderer is loaded for artifact type "' + type + '"');
-    } catch (e) { A.fail(e); return; }
+    } catch (e) { failure = e; }
+    A.base = A.model = model;
+    A.lang = chooseLanguage(model);
+    A.localize(document.body);
+    chrome('init');
+    if (failure) { A.fail(failure); return; }
 
+    var drawing = null, again = false;
+
+    /* one drawing at a time: a request made while one is under way is answered by one more, after it */
     function draw() {
+      if (drawing) { again = true; return drawing; }
+      drawing = drawOnce().then(function () {
+        drawing = null;
+        if (again) { again = false; return draw(); }
+      });
+      return drawing;
+    }
+
+    function drawOnce() {
       A.clearMessages();
       var frame = document.getElementById('frame');
       if (frame) frame.hidden = false;
-      mount.textContent = '';
+      if (!A.bodyViews) mount.textContent = '';
       A.hl.reset();
       chrome('reset');
       A.stats.draws += 1;
       return Promise.resolve()
-        .then(function () { return A.renderers[type](model, mount); })
+        .then(function () { return A.renderers[type](A.model, mount); })
         .then(function () { chrome('drawn', mount); })
         .catch(A.fail);
     }

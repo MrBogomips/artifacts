@@ -1,28 +1,9 @@
 #!/usr/bin/env bash
 # UML class diagram model validation: every valid fixture passes, every invalid fixture fails with
-# its message, and the complete example in references/model.md is a valid model.
+# its message, and the complete example in the type's reference is a valid model.
 set -u
 . "$(dirname "$0")/lib.sh"
-need python3
-
-SKILL="$ROOT/skills/uml-class-diagram"
-VALIDATOR="$SKILL/scripts/uml_class_diagram_model.py"
-FIX="$ROOT/tests/fixtures/uml-class-diagram"
-
-for f in "$FIX"/valid/*.uml.json; do
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1) || fail "${f#"$ROOT"/}" "valid fixture rejected: $out"
-done
-
-expect() { # expect <fixture name> <expected message substring>
-    local f="$FIX/invalid/$1.uml.json" out
-    [ -f "$f" ] || { fail "tests/fixtures/uml-class-diagram/invalid/$1.uml.json" "missing fixture"; return; }
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1)
-    if [ $? -eq 0 ]; then
-        fail "${f#"$ROOT"/}" "invalid fixture accepted"
-    elif ! printf '%s' "$out" | grep -qF -- "$2"; then
-        fail "${f#"$ROOT"/}" "message lacks \"$2\": $out"
-    fi
-}
+model_suite uml uml-class-diagram .uml.json
 
 expect duplicate-classifier 'duplicate classifier name "Order"'
 expect unknown-kind 'classifier "Order": kind "record" is not allowed; use one of: class, interface, enumeration'
@@ -54,12 +35,7 @@ kinds = {r["kind"] for r in m["relationships"]}
 sys.exit(0 if len(m["classifiers"]) == 26 and len(m["packages"]) == 4 and len(kinds) == 6 else 1)
 PY
 
-# the complete example in references/model.md is a valid model
-EX=$(mktemp "${TMPDIR:-/tmp}/uml-example.XXXXXX")
-trap 'rm -f "$EX"' EXIT
-awk '/^## Example/ {s=1} s && /^```json/ {j=1; next} j && /^```/ {exit} j {print}' \
-    "$SKILL/references/model.md" > "$EX"
-[ -s "$EX" ] || fail "skills/uml-class-diagram/references/model.md" "no json example found under \"## Example\""
-out=$(python3 -I "$VALIDATOR" "$EX" 2>&1) || fail "skills/uml-class-diagram/references/model.md" "the example is not valid: $out"
+# the complete example in the type's reference is a valid model
+example_is_valid skills/uml/references/class-diagram.md
 
 finish test-uml-class-diagram-model

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The shared scripts an artifact type names: every "shared" entry of every skills/<type>/assets/<type>.json
+# The shared scripts an artifact type names: every "shared" entry of every skills/<skill>/assets/<type>.json
 # is a relative path of an existing .js file that stays inside shared/ once ".." and links are resolved.
 # A problem names the type and the file, as the assembler does.
 # Usage: validate-shared-scripts.sh [plugin-root]
@@ -15,9 +15,7 @@ import glob, json, os, sys
 root = os.path.realpath(sys.argv[1])
 shared = os.path.join(root, "shared")
 for manifest in sorted(glob.glob(os.path.join(root, "skills", "*", "assets", "*.json"))):
-    art_type = os.path.basename(os.path.dirname(os.path.dirname(manifest)))
-    if os.path.basename(manifest) != art_type + ".json":
-        continue
+    art_type = os.path.basename(manifest)[:-len(".json")]
     rel = os.path.relpath(manifest, root)
     try:
         with open(manifest, encoding="utf-8") as fh:

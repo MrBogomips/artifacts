@@ -1,0 +1,134 @@
+{
+  "title": "Online shop deployment",
+  "description": "What runs where in production.",
+  "nodes": [
+    {
+      "id": "client",
+      "name": "Customer browser",
+      "kind": "device"
+    },
+    {
+      "id": "region",
+      "name": "Cloud region eu-west"
+    },
+    {
+      "id": "lb",
+      "name": "Load balancer",
+      "kind": "device",
+      "parent": "region"
+    },
+    {
+      "id": "web",
+      "name": "Web server",
+      "parent": "region"
+    },
+    {
+      "id": "cluster",
+      "name": "Kubernetes cluster",
+      "kind": "environment",
+      "parent": "region",
+      "stereotypes": [
+        "managed"
+      ]
+    },
+    {
+      "id": "db",
+      "name": "Database server",
+      "parent": "region"
+    },
+    {
+      "id": "psp",
+      "name": "Payment provider"
+    }
+  ],
+  "components": [
+    {
+      "id": "orders",
+      "name": "Order service"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "site",
+      "name": "storefront.zip",
+      "node": [
+        "n"
+      ]
+    },
+    {
+      "id": "jar",
+      "name": "order-service.jar",
+      "node": "cluster",
+      "manifests": [
+        "orders"
+      ],
+      "stereotypes": [
+        "executable"
+      ]
+    },
+    {
+      "id": "schema",
+      "name": "orders-schema.sql",
+      "node": "db"
+    }
+  ],
+  "paths": [
+    {
+      "from": "client",
+      "to": "lb",
+      "protocol": "HTTPS"
+    },
+    {
+      "from": "lb",
+      "to": "web",
+      "protocol": "HTTP"
+    },
+    {
+      "from": "web",
+      "to": "cluster",
+      "protocol": "gRPC",
+      "label": "orders"
+    },
+    {
+      "from": "cluster",
+      "to": "db",
+      "protocol": "JDBC",
+      "fromMultiplicity": "1..*",
+      "toMultiplicity": "1"
+    },
+    {
+      "from": "cluster",
+      "to": "psp",
+      "protocol": "HTTPS",
+      "label": "payments"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "site",
+      "to": "jar",
+      "label": "calls"
+    }
+  ],
+  "specifications": [
+    {
+      "id": "jar-spec",
+      "artifact": "jar",
+      "name": "Order service settings",
+      "properties": [
+        {
+          "name": "replicas",
+          "value": "3"
+        },
+        {
+          "name": "memory",
+          "value": "512Mi"
+        },
+        {
+          "name": "port",
+          "value": "8080"
+        }
+      ]
+    }
+  ]
+}

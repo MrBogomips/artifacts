@@ -6,7 +6,7 @@ UML package diagrams of the packages of a system, nested to any depth, with thei
 ## Requirements
 
 ### Requirement: Skill turns a request into a package diagram page
-The plugin SHALL provide a UML package diagram skill that, from a source tree (modules, namespaces, folders and their imports), an architecture description with layers, an existing class diagram model, or an existing package diagram model, writes a package diagram model file named `<name>.package.uml.json` and produces its artifact page.
+The plugin's `uml` skill SHALL, from a source tree (modules, namespaces, folders and their imports), an architecture description with layers, an existing class diagram model, or an existing package diagram model, write a package diagram model file named `<name>.package.uml.json` and produce its artifact page.
 
 #### Scenario: From a source tree
 - **WHEN** the user hands over a source tree of four top-level folders with subfolders and the imports between them
@@ -83,7 +83,7 @@ Every dependency SHALL be drawn as the class diagram's dependency connector: ort
 - **THEN** a dashed connector runs from `application` to `domain` with an open arrowhead at `domain` and the label `«import»`
 
 ### Requirement: Package detail levels
-The page SHALL offer two detail levels, members shown and names only, switched by the view options or the keys `1` and `2`. Changing the level SHALL redraw and lay the diagram out again, keeping nesting and dependencies.
+The page SHALL offer two detail levels, "All details" (members shown) and "Names only", switched by the view options or the keys `1` and `2`. Changing the level SHALL redraw and lay the diagram out again, keeping nesting and dependencies.
 
 #### Scenario: Names only
 - **WHEN** the viewer chooses names only
@@ -103,8 +103,8 @@ A package diagram page SHALL be complete and legible in light and dark under eve
 - **WHEN** a package diagram page is produced with the alternate theme and viewed in dark mode
 - **THEN** every tab, body, chip, member row, connector end and label is visible with the alternate theme's dark values, and text reaches the contrast ratios set by the visual design
 
-### Requirement: Dependencies table, legend and counts
-A package diagram page SHALL carry a dependencies table with one row per dependency (client, kind, supplier) linked to the drawing by highlighting, a legend card that explains the folder, each dependency kind used, each stereotype used and the member keywords when used, and a counts line with the number of packages, members and dependencies, dependencies counted per kind.
+### Requirement: Relationships table, legend and counts
+A package diagram page SHALL carry a relationships table with one row per dependency (From the client, Kind, To the supplier) linked to the drawing by highlighting, a legend card that explains the folder, each dependency kind used, each stereotype used and the member keywords when used, and a counts line with the number of packages, members and dependencies, dependencies counted per kind.
 
 #### Scenario: Pinned package highlights its rows
 - **WHEN** the viewer clicks `domain`

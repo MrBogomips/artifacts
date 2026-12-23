@@ -1,0 +1,35 @@
+{
+  "title": "A door",
+  "states": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "closed",
+      "name": "Closed",
+      "submachine": "Other"
+    },
+    {
+      "id": "open",
+      "name": "Open",
+      "parent": "closed"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s",
+      "to": "closed"
+    },
+    {
+      "from": "closed",
+      "to": "open",
+      "trigger": "push"
+    },
+    {
+      "from": "open",
+      "to": "closed",
+      "trigger": "pull"
+    }
+  ]
+}

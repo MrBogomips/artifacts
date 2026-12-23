@@ -1,0 +1,114 @@
+{
+  "title": "A connection",
+  "description": "No composite state.",
+  "states": [
+    {
+      "id": "i",
+      "kind": "initial"
+    },
+    {
+      "id": "idle",
+      "name": "Idle",
+      "entry": "open socket",
+      "exit": "close socket"
+    },
+    {
+      "id": "c",
+      "kind": "choice"
+    },
+    {
+      "id": "busy",
+      "name": "Busy",
+      "do": "transfer",
+      "internal": [
+        "timeout / retry"
+      ]
+    },
+    {
+      "id": "j",
+      "kind": "junction"
+    },
+    {
+      "id": "f",
+      "kind": "final"
+    },
+    {
+      "id": "t",
+      "kind": "terminate"
+    },
+    {
+      "id": "fk",
+      "kind": "fork"
+    },
+    {
+      "id": "jn",
+      "kind": "join"
+    },
+    {
+      "id": "a",
+      "name": "A"
+    },
+    {
+      "id": "b",
+      "name": "B"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "i",
+      "to": "idle"
+    },
+    {
+      "from": "idle",
+      "to": "c",
+      "trigger": "request"
+    },
+    {
+      "from": "c",
+      "to": "busy",
+      "guard": "allowed"
+    },
+    {
+      "from": "c",
+      "to": "f",
+      "guard": "denied"
+    },
+    {
+      "from": "busy",
+      "to": "fk",
+      "trigger": "split"
+    },
+    {
+      "from": "fk",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "jn"
+    },
+    {
+      "from": "b",
+      "to": "jn"
+    },
+    {
+      "from": "jn",
+      "to": "j"
+    },
+    {
+      "from": "j",
+      "to": "idle",
+      "effect": "log"
+    },
+    {
+      "from": "idle",
+      "to": "idle",
+      "trigger": "ping",
+      "effect": "pong"
+    },
+    {
+      "from": "idle",
+      "to": "t",
+      "trigger": "crash"
+    }
+  ]
+}

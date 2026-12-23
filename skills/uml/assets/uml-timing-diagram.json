@@ -1,0 +1,6 @@
+{
+  "summary": "UML timing diagram from a protocol or signal specification, timestamped logs or a real-time requirement",
+  "models": ".timing.uml.json",
+  "scripts": [],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js"]
+}

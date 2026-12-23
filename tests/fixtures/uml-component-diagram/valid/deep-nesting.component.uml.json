@@ -1,0 +1,40 @@
+{
+  "title": "Three levels",
+  "components": [
+    {
+      "id": "a",
+      "name": "Outer"
+    },
+    {
+      "id": "b",
+      "name": "Middle",
+      "parent": "a"
+    },
+    {
+      "id": "c",
+      "name": "Inner",
+      "parent": "b"
+    },
+    {
+      "id": "d",
+      "name": "Sibling",
+      "parent": "a"
+    },
+    {
+      "id": "e",
+      "name": "Aside"
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "dependency",
+      "from": "c",
+      "to": "d"
+    },
+    {
+      "kind": "dependency",
+      "from": "e",
+      "to": "a"
+    }
+  ]
+}

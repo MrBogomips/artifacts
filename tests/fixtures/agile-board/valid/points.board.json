@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "title": "Booking",
+  "lang": "en",
+  "unit": "pt",
+  "planning": "manual",
+  "today": "2027-02-03"
+ },
+ "releases": [
+  {
+   "id": "R1",
+   "name": "R1",
+   "date": "2027-02-26"
+  }
+ ],
+ "sprints": [
+  {
+   "id": "S1",
+   "name": "Sprint 1",
+   "start": "2027-02-01",
+   "end": "2027-02-12"
+  },
+  {
+   "id": "S2",
+   "name": "Sprint 2",
+   "start": "2027-02-15",
+   "end": "2027-02-26"
+  }
+ ],
+ "people": [
+  {
+   "id": "a",
+   "name": "Alice",
+   "role": "Dev",
+   "capacity": 8
+  },
+  {
+   "id": "b",
+   "name": "Bruno",
+   "availability": 0.5
+  }
+ ],
+ "areas": [
+  {
+   "id": "core",
+   "name": "Core"
+  }
+ ],
+ "epics": [
+  {
+   "id": "E1",
+   "title": "Rooms",
+   "area": "core",
+   "releases": [
+    "R1"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "1",
+   "epic": "E1",
+   "title": "Register a room",
+   "status": "done",
+   "estimate": 3,
+   "sprint": "S1",
+   "release": "R1",
+   "assignee": "a"
+  },
+  {
+   "id": "2",
+   "epic": "E1",
+   "title": "Book a room",
+   "status": "active",
+   "estimate": 4,
+   "sprint": "S1",
+   "release": "R1",
+   "assignee": "b",
+   "deps": [
+    "1"
+   ]
+  },
+  {
+   "id": "3",
+   "epic": "E1",
+   "title": "Cancel a booking",
+   "estimate": 2,
+   "sprint": "S2",
+   "release": "R1",
+   "assignee": "a",
+   "deps": [
+    "2"
+   ]
+  },
+  {
+   "id": "4",
+   "epic": "E1",
+   "type": "task",
+   "title": "Write the guide"
+  }
+ ]
+}

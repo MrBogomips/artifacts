@@ -2,8 +2,8 @@
 # Documentation of capabilities and performance: `kpi.py doc --check` on the repository (the skills
 # table and every Performance section match the adopted evaluations), the same check failing and
 # naming the file on a temporary copy where a value was edited by hand or a block is missing, the
-# adopted-evaluation rule (a baseline, pending or rework entry never counts), a derived skill validated
-# on a sample page (documented as not measured, its anchor required), and the relative links of the READMEs.
+# adopted-evaluation rule (a baseline, pending or rework entry never counts), a validated type (documented
+# as not measured, its anchor only when it names one), one table for a skill of several types, and the relative links of the READMEs.
 set -u
 . "$(dirname "$0")/lib.sh"
 need python3
@@ -17,12 +17,11 @@ out=$(python3 -I "$KPI" doc --check 2>&1) || fail "docs" "kpi.py doc --check fai
 
 # a scratch repository holding only what the generator reads
 copy_repo() { # copy_repo <dir>
-    mkdir -p "$1/evals" "$1/skills"
+    mkdir -p "$1/evals"
     cp "$ROOT/README.md" "$1/README.md"
-    for skill_dir in "$ROOT"/skills/*/; do
-        skill=$(basename "$skill_dir")
-        cp -R "$ROOT/skills/$skill" "$1/skills/$skill"
-        [ -d "$ROOT/evals/$skill" ] && cp -R "$ROOT/evals/$skill" "$1/evals/$skill"
+    cp -R "$ROOT/skills" "$1/skills"
+    for eval_dir in "$ROOT"/evals/*/; do
+        [ -f "$eval_dir/RESULTS.md" ] && cp -R "${eval_dir%/}" "$1/evals/"
     done
 }
 check_in() { python3 -I "$KPI" doc --check --root "$1" 2>&1; }
@@ -85,47 +84,50 @@ out=$(check_in "$TMP/none"); rc=$?
 [ "$rc" = 1 ] || fail "docs:no-adopted" "exit status $rc, expected 1 (the skills table must lose the row)"
 printf '%s' "$out" | grep -q '^README.md:' || fail "docs:no-adopted" "the skills table is not reported stale: $out"
 
-# a derived skill validated on a sample page, not measured (design decision 3 of add-derived-skill-path)
-add_derived() { # add_derived <dir> [anchor]: a scratch skill with a validation entry and a README with its markers
-    local dir=$1 anchor=${2:-uml-class-diagram}
-    mkdir -p "$dir/skills/uml-object-diagram" "$dir/evals/uml-object-diagram/sample"
-    printf '%s\n' '---' 'summary: UML object diagram of instances and links, drawn like the class diagram' '---' '' \
-        '# uml-object-diagram' '' '<!-- performance:start -->' '<!-- performance:end -->' > "$dir/skills/uml-object-diagram/README.md"
-    cat > "$dir/evals/uml-object-diagram/RESULTS.md" <<RESULTS
-# Evaluation results: uml-object-diagram
+# one README table for a skill of several types, one row per adopted type
+table="$ROOT/skills/uml/README.md"
+for type in class sequence object package use-case communication; do
+    grep -q "^| \`uml-$type-diagram\` |" "$table" || fail "docs:type-table" "no row for uml-$type-diagram in skills/uml/README.md"
+done
+grep -q '^| `uml-class-diagram` |.*→.*| 0\.3\.0 | 2026-11-18 |$' "$table" || fail "docs:type-table" "the measured row lacks its figures, plugin version or date"
+grep -q '^| `uml-object-diagram` | not measured |.*| 0\.5\.0 | validated 2026-11-19, derived from \[`uml-class-diagram`\](\.\./uml/README\.md) |$' "$table" \
+    || fail "docs:type-table" "the validated row is not as expected"
+grep -q '^| \[`uml-object-diagram`\](skills/uml/README\.md) | UML object diagram' "$ROOT/README.md" || fail "docs:row-per-type" "the root table does not link a type to its skill"
+row_summary=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "$ROOT/skills/uml/assets/uml-object-diagram.json")
+grep '^| \[`uml-object-diagram`\]' "$ROOT/README.md" | grep -qF "| $row_summary |" || fail "docs:summary" "the row's summary is not the type's metadata"
 
-## 2026-11-20: validation
-
-- Plugin version: 0.5.0
-- Anchor: \`$anchor\`
-- Sample: \`evals/uml-object-diagram/sample/library.object.uml.json\`
-- Rendered with: default and alt themes, light and dark
-
-Decision: adopt (validated, not measured; derived from $anchor) (2026-11-20). Reads like the class diagram.
-RESULTS
+# a type validated on a sample page, not measured
+add_validated() { # add_validated <dir> <skill> <type> [anchor]: a scratch type with a validation entry; a new skill gets its README
+    local dir=$1 skill=$2 type=$3 anchor=${4:-} why=""
+    mkdir -p "$dir/skills/$skill/assets" "$dir/evals/$type/sample"
+    : > "$dir/skills/$skill/assets/$type.js"
+    printf '{"summary": "A %s of things", "models": ".%s.json", "scripts": []}\n' "$type" "$type" > "$dir/skills/$skill/assets/$type.json"
+    [ -f "$dir/skills/$skill/README.md" ] || printf '%s\n' "# $skill" '' '<!-- performance:start -->' '<!-- performance:end -->' > "$dir/skills/$skill/README.md"
+    [ -n "$anchor" ] && why="; derived from $anchor"
+    {
+        printf '# Evaluation results: %s\n\n## 2026-11-20: validation\n\n- Plugin version: 0.5.0\n' "$type"
+        [ -n "$anchor" ] && printf -- '- Anchor: `%s`\n' "$anchor"
+        printf -- '- Sample: `evals/%s/sample/x.json`\n\nDecision: adopt (validated, not measured%s) (2026-11-20). Fine.\n' "$type" "$why"
+    } > "$dir/evals/$type/RESULTS.md"
 }
+generate() { python3 -I "$KPI" doc --root "$1" >/dev/null 2>&1 || fail "$2" "doc failed"; check_in "$1" >/dev/null || fail "$2" "--check fails right after generating"; }
 
+# a new type of the uml skill: a row in its table and in the skills table
 copy_repo "$TMP/derived"
-add_derived "$TMP/derived"
+add_validated "$TMP/derived" uml uml-timing-diagram uml-class-diagram
 out=$(check_in "$TMP/derived"); rc=$?
 [ "$rc" = 1 ] || fail "docs:derived-stale" "exit status $rc, expected 1 before the section is generated"
-printf '%s' "$out" | grep -q '^skills/uml-object-diagram/README.md:' || fail "docs:derived-stale" "the README is not named: $out"
+printf '%s' "$out" | grep -q '^skills/uml/README.md:' || fail "docs:derived-stale" "the README is not named: $out"
 printf '%s' "$out" | grep -q '^README.md:' || fail "docs:derived-stale" "the skills table is not reported stale: $out"
-python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1 || fail "docs:derived-generate" "doc failed on a validated derived skill"
-check_in "$TMP/derived" >/dev/null || fail "docs:derived-check" "--check fails right after generating"
-perf="$TMP/derived/skills/uml-object-diagram/README.md"
-grep -q '^## Performance$' "$perf" || fail "docs:derived-section" "no Performance heading"
-grep -q '^Not measured\. This skill is derived from \[`uml-class-diagram`\](\.\./uml-class-diagram/README\.md)' "$perf" \
-    || fail "docs:derived-section" "the not-measured paragraph does not link the anchor"
-grep -q 'validated a sample page on 2026-11-20 (plugin 0\.5\.0)' "$perf" || fail "docs:derived-section" "the validation date and plugin version are missing"
-grep -q '\*\*Decision:\*\* adopt (validated, not measured)' "$perf" || fail "docs:derived-section" "the decision is missing"
-row=$(grep '^| \[`uml-object-diagram`\]' "$TMP/derived/README.md")
-[ "$row" = '| [`uml-object-diagram`](skills/uml-object-diagram/README.md) | UML object diagram of instances and links, drawn like the class diagram | not measured | not measured | 2026-11-20, derived from [`uml-class-diagram`](skills/uml-class-diagram/README.md) |' ] \
+generate "$TMP/derived" docs:derived-generate
+perf="$TMP/derived/skills/uml/README.md"
+row=$(grep '^| \[`uml-timing-diagram`\]' "$TMP/derived/README.md")
+[ "$row" = '| [`uml-timing-diagram`](skills/uml/README.md) | A uml-timing-diagram of things | not measured | not measured | 2026-11-20, derived from [`uml-class-diagram`](skills/uml/README.md) |' ] \
     || fail "docs:derived-row" "unexpected row: $row"
+grep -q '^| `uml-timing-diagram` | not measured | not measured | not measured | 0\.5\.0 | validated 2026-11-20, derived from \[`uml-class-diagram`\]' "$perf" \
+    || fail "docs:derived-section" "no row for the validated type"
 [ "$(grep -c '^| \[`erd`\]' "$TMP/derived/README.md")" = 1 ] || fail "docs:derived-row" "the measured rows are lost"
-# the measured path is unchanged by the derived entry
-cmp -s "$ROOT/skills/erd/README.md" "$TMP/derived/skills/erd/README.md" || fail "docs:derived-measured" "the erd README changed"
-cmp -s "$ROOT/skills/uml-class-diagram/README.md" "$TMP/derived/skills/uml-class-diagram/README.md" || fail "docs:derived-measured" "the class diagram README changed"
+cmp -s "$TMP/ok/skills/erd/README.md" "$TMP/derived/skills/erd/README.md" || fail "docs:derived-measured" "the erd README changed"
 # a hand-edited derived row fails and names README.md
 sed 's/2026-11-20, derived from/2026-11-21, derived from/' "$TMP/derived/README.md" > "$TMP/derived/x" && mv "$TMP/derived/x" "$TMP/derived/README.md"
 out=$(check_in "$TMP/derived"); rc=$?
@@ -133,38 +135,53 @@ out=$(check_in "$TMP/derived"); rc=$?
 printf '%s' "$out" | grep -q '^README.md:' || fail "docs:derived-edited-row" "the file is not named: $out"
 # a hand-edited derived Performance section fails and names the skill README
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1
-sed 's/^Not measured\./Measured./' "$perf" > "$TMP/derived/x" && mv "$TMP/derived/x" "$perf"
+sed 's/validated 2026-11-20/validated 2026-11-22/' "$perf" > "$TMP/derived/x" && mv "$TMP/derived/x" "$perf"
 out=$(check_in "$TMP/derived"); rc=$?
 [ "$rc" = 1 ] || fail "docs:derived-edited-section" "exit status $rc, expected 1"
-printf '%s' "$out" | grep -q '^skills/uml-object-diagram/README.md:' || fail "docs:derived-edited-section" "the file is not named: $out"
-# the generator is deterministic on a derived skill
+printf '%s' "$out" | grep -q '^skills/uml/README.md:' || fail "docs:derived-edited-section" "the file is not named: $out"
+# the generator is deterministic on a validated type
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1; cp "$perf" "$TMP/d1.md"
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1
 cmp -s "$TMP/d1.md" "$perf" || fail "docs:derived-determinism" "two runs give different files"
 
-# a validation whose anchor is unknown or has no adopted entry, or names no anchor: exit 2, the RESULTS.md named
+# a skill of one validated type: a paragraph, with the anchor when it names one
+copy_repo "$TMP/single"
+add_validated "$TMP/single" wbs wbs erd
+generate "$TMP/single" docs:single
+perf="$TMP/single/skills/wbs/README.md"
+grep -q '^## Performance$' "$perf" || fail "docs:single" "no Performance heading"
+grep -q '^Not measured\. This skill is derived from \[`erd`\](\.\./erd/README\.md)' "$perf" || fail "docs:single" "the not-measured paragraph does not link the anchor"
+grep -q 'validated a sample page on 2026-11-20 (plugin 0\.5\.0)' "$perf" || fail "docs:single" "the validation date and plugin version are missing"
+grep -q '\*\*Decision:\*\* adopt (validated, not measured)' "$perf" || fail "docs:single" "the decision is missing"
+
+# a validation that names no anchor is accepted and names none
+copy_repo "$TMP/noanchor"
+add_validated "$TMP/noanchor" wbs wbs
+generate "$TMP/noanchor" docs:no-anchor
+grep -q '^Not measured\. A person validated a sample page' "$TMP/noanchor/skills/wbs/README.md" || fail "docs:no-anchor" "unexpected paragraph"
+grep -q '^| \[`wbs`\](skills/wbs/README\.md) | A wbs of things | not measured | not measured | 2026-11-20, validated |$' "$TMP/noanchor/README.md" \
+    || fail "docs:no-anchor" "unexpected row"
+
+# an anchor that is unknown or has no adopted entry, or is derived from without an Anchor line: exit 2
+anchor_error() { # anchor_error <dir> <label>
+    out=$(check_in "$1"); rc=$?
+    [ "$rc" = 2 ] || fail "$2" "exit status $rc, expected 2"
+    printf '%s' "$out" | grep -q 'evals/uml-timing-diagram/RESULTS.md' || fail "$2" "the file is not named: $out"
+    printf '%s' "$out" | grep -qi 'anchor' || fail "$2" "the message does not mention the anchor: $out"
+}
 copy_repo "$TMP/dv-unknown"
-add_derived "$TMP/dv-unknown" no-such-skill
-out=$(check_in "$TMP/dv-unknown"); rc=$?
-[ "$rc" = 2 ] || fail "docs:anchor-unknown" "exit status $rc, expected 2"
-printf '%s' "$out" | grep -q 'evals/uml-object-diagram/RESULTS.md' || fail "docs:anchor-unknown" "the file is not named: $out"
-printf '%s' "$out" | grep -qi 'anchor' || fail "docs:anchor-unknown" "the message does not mention the anchor: $out"
+add_validated "$TMP/dv-unknown" uml uml-timing-diagram no-such-type
+anchor_error "$TMP/dv-unknown" docs:anchor-unknown
 copy_repo "$TMP/dv-unadopted"
-add_derived "$TMP/dv-unadopted" erd
+add_validated "$TMP/dv-unadopted" uml uml-timing-diagram erd
 sed 's/^Decision: adopt.*/Decision: rework (more cases)/' "$TMP/dv-unadopted/evals/erd/RESULTS.md" > "$TMP/dv-unadopted/x" \
     && mv "$TMP/dv-unadopted/x" "$TMP/dv-unadopted/evals/erd/RESULTS.md"
-out=$(check_in "$TMP/dv-unadopted"); rc=$?
-[ "$rc" = 2 ] || fail "docs:anchor-unadopted" "exit status $rc, expected 2"
-printf '%s' "$out" | grep -q 'evals/uml-object-diagram/RESULTS.md' || fail "docs:anchor-unadopted" "the file is not named: $out"
-printf '%s' "$out" | grep -qi 'anchor' || fail "docs:anchor-unadopted" "the message does not mention the anchor: $out"
+anchor_error "$TMP/dv-unadopted" docs:anchor-unadopted
 copy_repo "$TMP/dv-missing"
-add_derived "$TMP/dv-missing"
-grep -v '^- Anchor:' "$TMP/dv-missing/evals/uml-object-diagram/RESULTS.md" > "$TMP/dv-missing/x" \
-    && mv "$TMP/dv-missing/x" "$TMP/dv-missing/evals/uml-object-diagram/RESULTS.md"
-out=$(check_in "$TMP/dv-missing"); rc=$?
-[ "$rc" = 2 ] || fail "docs:anchor-missing" "exit status $rc, expected 2"
-printf '%s' "$out" | grep -q 'evals/uml-object-diagram/RESULTS.md' || fail "docs:anchor-missing" "the file is not named: $out"
-printf '%s' "$out" | grep -qi 'anchor' || fail "docs:anchor-missing" "the message does not mention the anchor: $out"
+add_validated "$TMP/dv-missing" uml uml-timing-diagram uml-class-diagram
+grep -v '^- Anchor:' "$TMP/dv-missing/evals/uml-timing-diagram/RESULTS.md" > "$TMP/dv-missing/x" \
+    && mv "$TMP/dv-missing/x" "$TMP/dv-missing/evals/uml-timing-diagram/RESULTS.md"
+anchor_error "$TMP/dv-missing" docs:anchor-missing
 
 # the summary data holds no absolute path or user name
 for f in "$ROOT"/evals/*/runs/*.json; do

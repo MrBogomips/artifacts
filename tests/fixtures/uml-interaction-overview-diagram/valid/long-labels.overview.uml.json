@@ -1,0 +1,61 @@
+{
+  "title": "Long labels",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "x",
+      "kind": "interaction",
+      "name": "An interaction whose name is long enough to need a wide tag",
+      "participants": [
+        {
+          "id": "a",
+          "name": "A participant with a long name"
+        },
+        {
+          "id": "b",
+          "name": "Another participant with a long name"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "a message label that is quite long indeed"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "an answer that is just as long as the question",
+          "kind": "reply"
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "kind": "ref",
+      "name": "A referred interaction with a long name"
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "x"
+    },
+    {
+      "from": "x",
+      "to": "r",
+      "guard": "a guard that is a long condition"
+    },
+    {
+      "from": "r",
+      "to": "e"
+    }
+  ]
+}

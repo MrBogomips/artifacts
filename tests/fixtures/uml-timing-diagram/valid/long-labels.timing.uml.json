@@ -1,0 +1,79 @@
+{
+  "title": "A very long title for a diagram of a device with names that are far too long for one line",
+  "unit": "milliseconds",
+  "groups": [
+    {
+      "id": "g",
+      "label": "A group whose label is quite long as well"
+    }
+  ],
+  "lifelines": [
+    {
+      "name": "Primary replication controller with a long name",
+      "kind": "state",
+      "states": [
+        "Waiting for the acknowledgement of every replica",
+        "Applying",
+        "Done"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Waiting for the acknowledgement of every replica"
+        },
+        {
+          "at": 5,
+          "state": "Applying"
+        },
+        {
+          "at": 200,
+          "state": "Done"
+        }
+      ],
+      "type": "ReplicationController<Primary>",
+      "group": "g",
+      "stereotypes": [
+        "controller",
+        "long stereotype"
+      ]
+    },
+    {
+      "name": "Configuration revision identifier",
+      "kind": "value",
+      "timeline": [
+        {
+          "at": 0,
+          "value": "revision 2026-11-30T10:00:00Z of the production configuration"
+        },
+        {
+          "at": 1,
+          "value": "r7"
+        },
+        {
+          "at": 300,
+          "value": "revision 2026-12-01T10:00:00Z of the production configuration"
+        }
+      ],
+      "group": "g"
+    }
+  ],
+  "messages": [
+    {
+      "message": "replicate the whole configuration to every replica and wait until the quorum has acknowledged it",
+      "kind": "sync",
+      "from": "Primary replication controller with a long name",
+      "to": "Configuration revision identifier",
+      "at": 5,
+      "toAt": 200
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "duration",
+      "lifeline": "Primary replication controller with a long name",
+      "from": 0,
+      "to": 200,
+      "label": "{the quorum must acknowledge within two hundred milliseconds of the request}"
+    }
+  ]
+}

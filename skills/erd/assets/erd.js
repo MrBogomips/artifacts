@@ -223,16 +223,16 @@
     var nullW = Math.ceil(A.textWidth('null', 't-null')), chipW = used.nullable ? nullW : 0;
     KEY_CHIPS.forEach(function (k) { if (used[k.flag]) chipW = Math.max(chipW, A.chipWidth(k.label)); });
     var sections = [
-      { title: 'Relationship kind', items: [] },
-      { title: 'Cardinality, at the end touching the table', items: [] },
-      { title: 'Keys', items: [] },
+      { title: 'Relationships', items: [] },
+      { title: 'Marks', items: [] },
+      { title: 'Marks', items: [] },
       { title: 'Groups', items: [] }
     ];
     if (kinds.owned) sections[0].items.push({ sample: lineSample(false), text: 'Owned: the child exists only as part of its parent' });
     if (kinds.referenced) sections[0].items.push({ sample: lineSample(true), text: 'Referenced: the child only points to its parent' });
     if (p.rels.length) {
       ['1', '0..1', '1..*', '0..*'].forEach(function (c) {
-        sections[1].items.push({ sample: markSample(c), text: CARD_WORDS[c].charAt(0).toUpperCase() + CARD_WORDS[c].slice(1) + ' (' + c + ')' });
+        sections[1].items.push({ sample: markSample(c), text: CARD_WORDS[c].charAt(0).toUpperCase() + CARD_WORDS[c].slice(1) + ' (' + c + '), at the end touching the table' });
       });
     }
     KEY_CHIPS.forEach(function (k) {
@@ -246,7 +246,7 @@
     if (p.hasGroups && p.entities.some(function (e) { return e.ungrouped; })) {
       sections[3].items.push({ sample: swatch(0, true), text: 'Outside every group' });
     }
-    A.legend(sections);
+    A.legend([sections[0], sections[3], { title: 'Marks', items: sections[1].items.concat(sections[2].items) }]);
   }
 
   function cell(r, end) {
@@ -258,13 +258,14 @@
   function buildDetails(p) {
     var rows = p.rels.map(function (r) {
       return { link: r.id, cells: [
-        A.h('span', '', [cell(r, 'from'), ' → ', cell(r, 'to')]),
+        cell(r, 'from'),
         A.h('span', 'pill' + (r.kind === 'referenced' ? ' dashed' : ''), r.kind),
+        cell(r, 'to'),
         CARD_WORDS[r.fromCard],
         CARD_WORDS[r.toCard]
       ] };
     });
-    A.details({ title: 'Relationships', columns: ['Foreign key (child → parent)', 'Kind', 'Child end', 'Parent end'], rows: rows });
+    A.details({ title: 'Relationships', columns: ['From', 'Kind', 'To', 'At source', 'At target'], rows: rows });
   }
 
   /* what the drawing uses, for the legend */
@@ -298,10 +299,10 @@
       rels.some(function (r) { return (r.kind || 'referenced') === 'referenced'; });
     A.viewOptions([
       { id: 'detail', type: 'choice', label: 'Detail', value: 'all', options: [
-        { value: 'all', label: 'All columns', key: '1' },
-        { value: 'keys', label: 'Key columns', key: '2' },
-        { value: 'names', label: 'Table names', key: '3' }] },
-      { id: 'refs', type: 'switch', label: 'Referenced', value: true, key: 'r', hidden: !both }
+        { value: 'all', label: 'All details', key: '1' },
+        { value: 'keys', label: 'Key columns only', key: '2' },
+        { value: 'names', label: 'Names only', key: '3' }] },
+      { id: 'refs', type: 'switch', label: 'Referenced', value: true, key: 'k', hidden: !both }
     ]);
   }
 
@@ -362,14 +363,15 @@
 
       /* linked highlighting: tables, connectors with their joining rows, and the relationships table */
       A.hl.bind(svg);
-      p.entities.forEach(function (e) { A.hl.node(e.name, e.el, { label: 'Table ' + e.name + ': pin its highlight' }); });
+      p.entities.forEach(function (e) { A.hl.node(e.name, e.el, { ref: e.name, label: 'Table ' + e.name + ': pin its highlight' }); });
       p.rels.forEach(function (r) {
         var rows = [];
         if (r.joins) {
           if (r.joins[0] !== null) rows.push(r.from.el.rowEls[r.from.rowIndex[r.joins[0]]]);
           if (r.joins[1] !== null) rows.push(r.to.el.rowEls[r.to.rowIndex[r.joins[1]]]);
         }
-        A.hl.link(r.id, r.from.name, r.to.name, { els: linked[r.id], rows: rows });
+        A.hl.link(r.id, r.from.name, r.to.name, { els: linked[r.id], rows: rows,
+          title: r.from.name + (r.kind === 'owned' ? ' is part of ' : ' references ') + r.to.name });
       });
       buildCounts(p);
       buildLegend(p, usage(p));

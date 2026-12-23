@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,58 +10,90 @@
 <style id="page">
 {{PAGE_CSS}}
 </style>
+{{TYPE_STYLE}}
 <script id="core">
 {{CORE_JS}}
 </script>
 <script id="chrome">
 {{CHROME_JS}}
 </script>
+<script id="board">
+{{BOARD_JS}}
+</script>
 </head>
 <body data-type="{{TYPE}}">
 <header class="page-head">
   <div class="page-titles">
     <h1 class="page-title">{{TITLE}}</h1>
-{{DESCRIPTION}}
     <p class="page-meta" id="page-meta" hidden></p>
   </div>
-  <div class="page-controls">
-    <div class="view-options" id="view-options" aria-label="View options" hidden></div>
-    <div class="zoom" role="group" aria-label="Zoom">
-      <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
-      <span class="zoom-level" id="zoom-level" aria-live="polite">100%</span>
-      <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-      <button type="button" id="zoom-fit" title="Fit the drawing to the width of its frame">Fit</button>
-      <button type="button" id="zoom-actual" title="Actual size">1:1</button>
-    </div>
-    <label class="mode-toggle" title="Switch between light and dark mode">
-      <input type="checkbox" id="mode-toggle" role="switch">
-      <span class="mode-track"><span class="mode-thumb"></span></span>
-      <span class="mode-label">Dark mode</span>
-    </label>
+  <div class="view-options" id="view-options" aria-label="View options" hidden></div>
+  <div class="tools" role="group" aria-label="Panel">
+    <button type="button" class="tool" data-panel="legend" hidden>Legend</button>
+    <button type="button" class="tool" data-panel="details" hidden>Table</button>
+    <button type="button" class="tool" data-panel="help">Help</button>
+    <button type="button" class="tool board" data-panel="comments">Comments</button>
   </div>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+    <button type="button" id="zoom-actual" aria-label="Actual size" title="Actual size"><span id="zoom-level">100%</span></button>
+    <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" id="zoom-fit" title="Fit the whole drawing to the frame">Fit</button>
+  </div>
+  <label class="mode-toggle own" title="Switch between light and dark mode">
+    <input type="checkbox" id="mode-toggle" role="switch">
+    <span class="mode-track"><span class="mode-thumb"></span></span>
+    <span class="mode-label">Dark mode</span>
+  </label>
 </header>
-<main class="page">
-  <div id="notices"></div>
-  <div id="errors" role="alert"></div>
+<div id="notices"></div>
+<div id="errors" role="alert"></div>
+<main class="work">
   <div class="frame" id="frame"><div id="drawing"></div></div>
-  <p class="hint" id="hint" hidden>Point at a node, a connector or a row of the table to highlight what it connects; click or tap it to pin the highlight. Drag the drawing to pan it; hold Ctrl or Cmd and turn the wheel, or pinch, to zoom.</p>
-  <p class="hint" id="shortcut-hint" hidden></p>
-  <div class="below" id="below" hidden>
-    <section class="card" id="legend-card" aria-labelledby="legend-title" hidden>
+  <aside class="panel" id="panel" aria-label="Details" hidden>
+    <button type="button" class="tool panel-x" id="panel-x" aria-label="Close the panel" title="Close the panel (Esc)">&times;</button>
+    <section class="panel-card" id="pick-card" aria-labelledby="pick-title" hidden>
+      <h2 class="card-title" id="pick-title"></h2>
+      <ul class="pick-links" id="pick-links"></ul>
+      <div id="pick-body"></div>
+      <div class="board">
+        <label for="pick-note">Comment on this element</label>
+        <textarea id="pick-note" maxlength="600" rows="4" placeholder="What should change here?"></textarea>
+        <p class="pick-status" id="pick-status" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="panel-card board" id="comments-card" data-card="comments" aria-labelledby="comments-title" hidden>
+      <h2 class="card-title" id="comments-title">Comments</h2>
+      <p class="pick-status" id="comment-empty">No comments yet. Pin an element to write one.</p>
+      <ol class="comment-list" id="comment-list"></ol>
+    </section>
+    <section class="panel-card" id="legend-card" data-card="legend" aria-labelledby="legend-title" hidden>
       <h2 class="card-title" id="legend-title">Legend</h2>
       <div id="legend"></div>
     </section>
-    <section class="card" id="details-card" aria-labelledby="details-title" hidden>
+    <section class="panel-card" id="details-card" data-card="details" aria-labelledby="details-title" hidden>
       <h2 class="card-title" id="details-title">Details</h2>
       <div class="card-scroll" id="details"></div>
     </section>
-  </div>
+    <section class="panel-card" id="help-card" data-card="help" aria-labelledby="help-title" hidden>
+      <h2 class="card-title" id="help-title">Help</h2>
+{{DESCRIPTION}}
+      <p class="hint" id="hint">Point at a node, a connector or a row of the table to highlight what it connects; click or tap it to pin the highlight. Drag the drawing to pan it; hold Ctrl or Cmd and turn the wheel, or pinch, to zoom.</p>
+      <p class="hint board">Pin an element to comment on it. Your comments go with the decision.</p>
+      <p class="hint" id="shortcut-hint"></p>
+    </section>
+  </aside>
 </main>
+<footer class="decide board" id="decide">
+  <button type="button" data-decision="approve">Approve</button>
+  <button type="button" data-decision="changes">Ask for changes</button>
+  <span class="decide-status" id="decide-status" aria-live="polite"></span>
+</footer>
 {{EXTERNAL_SCRIPTS}}
 <script id="renderer">
 {{TYPE_JS}}
 </script>
-<script type="application/json" id="model">{{MODEL_JSON}}</script>
+{{TYPE_META_BLOCK}}{{SHELL_BLOCK}}<script type="application/json" id="model">{{MODEL_JSON}}</script>
 <script>Artifact.boot();</script>
 </body>
 </html>

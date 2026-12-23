@@ -1,0 +1,6 @@
+{
+  "summary": "UML component diagram of components, ports, provided and required interfaces and their assemblies, from a service or module architecture, source code or a package model",
+  "models": ".component.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-structure.js", "uml/uml-diagram.js"]
+}

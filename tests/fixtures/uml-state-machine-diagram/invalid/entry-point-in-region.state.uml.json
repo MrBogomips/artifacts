@@ -1,0 +1,78 @@
+{
+  "title": "Regions",
+  "states": [
+    {
+      "id": "c",
+      "name": "Playing"
+    },
+    {
+      "id": "i1",
+      "kind": "initial",
+      "parent": "c",
+      "region": "Video"
+    },
+    {
+      "id": "v",
+      "name": "Video on",
+      "parent": "c",
+      "region": "Video"
+    },
+    {
+      "id": "i2",
+      "kind": "initial",
+      "parent": "c",
+      "region": "Audio"
+    },
+    {
+      "id": "au",
+      "name": "Audio on",
+      "parent": "c",
+      "region": "Audio"
+    },
+    {
+      "id": "x",
+      "name": "Stopped"
+    },
+    {
+      "id": "i",
+      "kind": "initial"
+    },
+    {
+      "id": "h",
+      "kind": "shallowHistory",
+      "parent": "c",
+      "region": "Audio"
+    },
+    {
+      "id": "ep",
+      "name": "e",
+      "kind": "entryPoint",
+      "parent": "c",
+      "region": "Video"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "i",
+      "to": "c"
+    },
+    {
+      "from": "i1",
+      "to": "v"
+    },
+    {
+      "from": "i2",
+      "to": "au"
+    },
+    {
+      "from": "c",
+      "to": "x",
+      "trigger": "stop"
+    },
+    {
+      "from": "x",
+      "to": "c",
+      "trigger": "play"
+    }
+  ]
+}

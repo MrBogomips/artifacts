@@ -1,0 +1,6 @@
+{
+  "summary": "UML object diagram of instances and links, from a described situation, test data or a class diagram",
+  "models": ".object.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-diagram.js"]
+}

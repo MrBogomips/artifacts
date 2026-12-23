@@ -1,0 +1,6 @@
+{
+  "summary": "UML class diagram from source code, a domain description or a DDD model",
+  "models": ".uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-diagram.js"]
+}

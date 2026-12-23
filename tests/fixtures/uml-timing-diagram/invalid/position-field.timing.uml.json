@@ -1,0 +1,74 @@
+{
+  "title": "Request and answer",
+  "unit": "ms",
+  "lifelines": [
+    {
+      "name": "Client",
+      "kind": "state",
+      "states": [
+        "Idle",
+        "Waiting"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Idle"
+        },
+        {
+          "at": 10,
+          "state": "Waiting"
+        },
+        {
+          "at": 60,
+          "state": "Idle"
+        }
+      ],
+      "x": 10
+    },
+    {
+      "name": "Server",
+      "kind": "state",
+      "states": [
+        "Idle",
+        "Busy"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Idle"
+        },
+        {
+          "at": 20,
+          "state": "Busy"
+        },
+        {
+          "at": 50,
+          "state": "Idle"
+        }
+      ],
+      "style": "red"
+    }
+  ],
+  "messages": [
+    {
+      "message": "request",
+      "kind": "sync",
+      "from": "Client",
+      "to": "Server",
+      "at": 10,
+      "toAt": 20,
+      "y": 5
+    },
+    {
+      "message": "answer",
+      "kind": "reply",
+      "from": "Server",
+      "to": "Client",
+      "at": 50,
+      "toAt": 60
+    }
+  ],
+  "position": {
+    "x": 1
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Handshake by order",
+  "instants": [
+    "power on",
+    "link up",
+    "hello",
+    "ready"
+  ],
+  "lifelines": [
+    {
+      "name": "Host",
+      "kind": "state",
+      "states": [
+        "Off",
+        "Probing",
+        "Ready"
+      ],
+      "timeline": [
+        {
+          "at": "power on",
+          "state": "Off"
+        },
+        {
+          "at": "link up",
+          "state": "Probing"
+        },
+        {
+          "at": "hello",
+          "state": "Ready"
+        }
+      ]
+    },
+    {
+      "name": "Device id",
+      "kind": "value",
+      "timeline": [
+        {
+          "at": "power on",
+          "value": "none"
+        },
+        {
+          "at": 2,
+          "value": "0x2A"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message": "hello",
+      "kind": "async",
+      "from": "Host",
+      "to": "Device id",
+      "at": "link up",
+      "toAt": "hello"
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "duration",
+      "lifeline": "Host",
+      "from": "link up",
+      "to": "hello",
+      "label": "{< 3 steps}"
+    },
+    {
+      "kind": "time",
+      "lifeline": "Host",
+      "at": "ready",
+      "label": "{before ready}"
+    }
+  ]
+}

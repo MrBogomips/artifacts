@@ -1,17 +1,19 @@
 ---
 name: skill-eval
-description: "How the artifacts plugin measures whether an artifact skill pays for itself: the testbed of three cases (easy, medium, complex), the with-and-without comparison of time and tokens, how to write fair cases and mechanical graders, how to read the KPI report, review the kept deliverables and record the adopt, rework or reject decision. Use when writing the testbed for a new artifact skill or a major refactoring of one, running or re-running an evaluation, reading an evaluation report, deciding whether a skill is adopted, recording the validation that stands in for the evaluation of a derived skill, or when a proposal, design or task list must state its Effectiveness section."
+description: "How the artifacts plugin measures whether an artifact type pays for itself, on the person's request only: the testbed of three cases, the with-and-without comparison of time and tokens, fair cases and mechanical graders, the KPI report, the adopt, rework or reject decision, and the documentation of performance. Use when the person asks to evaluate or re-evaluate a skill or type, to write its testbed, read a report or record the decision, when an approved proposal must state its Effectiveness section, or when documenting an adopted or validated type."
 ---
 
 # Skill evaluation
 
-An artifact skill earns its place only if it makes the artifact cheaper to produce (a skill derived from an adopted one is the exception, see "A derived skill: validated, not measured"). The plugin measures that instead of assuming it: the same prompts run with the plugin and without it, and the two KPIs are wall-clock time and tokens consumed, with cost reported beside them. The numbers come from a script and are deterministic; the judgement of quality and the decision to adopt belong to a person. The requirements are the `skill-evaluation` capability in `openspec/specs/`, or, while the change is in flight, its spec delta under `openspec/changes/<id>/specs/`.
+An evaluation runs only when the person asks for one, for any artifact type, anchors included. No change runs it on its own: a new type is gated by its visual review and the person's validation of a sample page.
 
-The mechanics are not repeated here. `evals/run.sh <skill>` runs the testbed and prints the report; `evals/kpi.py` computes it; read the header of each for the options.
+The same prompts run with the plugin and without it; the KPIs are wall-clock time and tokens, with cost beside them. A script computes the numbers, a person judges quality and decides. Requirements: the `skill-evaluation` capability in `openspec/specs/`, or its spec delta while a change is in flight.
+
+`evals/run.sh <type>` runs the testbed and prints the report; `evals/kpi.py` computes it; their headers give the options.
 
 ## The testbed
 
-One folder per skill, `evals/<skill>/<case>/`, in the layout `claude plugin eval` reads: a `prompt.md` (frontmatter and the prompt) and `graders/*.md`, one file per grader. Three cases of rising difficulty:
+One folder per artifact type, `evals/<type>/<case>/`, in the layout `claude plugin eval` reads: a `prompt.md` (frontmatter and the prompt) and `graders/*.md`, one file per grader. Three cases of rising difficulty:
 
 | Case | Asks for |
 |---|---|
@@ -19,7 +21,7 @@ One folder per skill, `evals/<skill>/<case>/`, in the layout `claude plugin eval
 | medium | a larger artifact from prose, with groups and optional parts |
 | complex | an artifact from a structured source (DDL, a spec), with every feature the skill supports, and the distinctions the skill makes named in the prompt |
 
-Every case is tagged with the skill's name (`tags: [<skill>]`), has `runs: 2`, and names its case `<skill>-<case>`.
+Every case is tagged with the type's name (`tags: [<type>]`), has `runs: 2`, and is named `<type>-<case>`.
 
 ### Fair cases
 
@@ -30,7 +32,7 @@ A case is fair when both arms can produce the deliverable and neither is told ho
 - The prompt does not forbid what the plugin arm needs, such as a CDN script.
 - The sandbox of the child sessions has no network and writes only inside its own folder: a deliverable that needs a download cannot be produced by either arm.
 
-Check fairness by running the testbed before the skill exists (the baseline). Every baseline run must produce its deliverable. A case that no arm can satisfy is broken: revise it and run again.
+Check fairness with the baseline (`evals/run.sh <type> --baseline`), before the build when the request comes before it. Every baseline run must produce its deliverable. A case that no arm can satisfy is broken: revise it and run again.
 
 ### Mechanical graders
 
@@ -38,27 +40,25 @@ Graders only check facts, never quality, and never use a model as judge (no `llm
 
 - `file_exists` on the deliverable. It counts only files the run created.
 - One `regex` per expected name, with `target: { source: file, path: <deliverable> }`, case-insensitive, on word boundaries.
-- `tool_used` with `tool: Skill` and `arm: with-only`, matching the skill's name, so a plugin run that never used the skill is flagged.
+- `tool_used` with `tool: Skill` and `arm: with-only`, matching the name of the skill that serves the type (`erd`, or `uml` for every UML type), so a plugin run that never used the skill is flagged.
 
 Looks stay with the visual-reviewer; correctness is the person's call.
 
-## Seeding the testbed from the exploration
+## Seeding the testbed
 
-A new artifact skill that is not derived is explored before it is proposed (Phase 0b of the orchestrator): `evals/sketch.sh` runs one complex prompt three times, unassisted, the person picks a run and adds hints. That one complex prompt is the first draft of the testbed's complex case; the easy and medium cases are derived from it.
+A type with a validated sample starts its complex case from the source of that sample. A type that was explored starts it from the exploration's prompt:
 
-1. Copy `_agents_workspace/explore-<slug>/cases/complex/` to `evals/<skill>/complex/`.
-2. Write `evals/<skill>/easy/` and `evals/<skill>/medium/` from the brief by reducing the complex prompt to a subset of its features: easy keeps a few elements from a short description, with no structured source; medium keeps a larger artifact with groups and optional parts. The cases ask for fewer features of the same artifact, never for different ones.
-3. Revise all three prompts with the person's hints and the chosen run's features, by the fair-case rules above. Rename the cases `<skill>-<case>`, add `tags: [<skill>]`, set `runs: 2` and add `Skill` back to `allowed_tools`.
-4. Replace the sketch's single `file_exists` grader by the mechanical graders: the deliverable, one `regex` per expected name, and `tool_used` for the skill.
-5. Run the baseline with `evals/run.sh <skill> --baseline`.
+1. Copy `_agents_workspace/explore-<slug>/cases/complex/` to `evals/<type>/complex/`.
+2. Write `easy/` and `medium/` from the brief by reducing the complex prompt to a subset of its features, never different ones.
+3. Revise all three with the person's hints by the fair-case rules, rename them `<type>-<case>`, add `tags`, set `runs: 2`, add `Skill` back to `allowed_tools` and put the mechanical graders in place of the sketch's one.
 
-The sketches never count as the baseline: they ran three times on one unrevised prompt, at another effort, with different tools. The baseline is measured by `evals/run.sh` on the final prompts.
+The sketches never count as the baseline: `evals/run.sh` measures it on the final prompts.
 
 ## Running it
 
-`evals/run.sh <skill>` with the defaults: model `claude-opus-5-5`, effort `medium` (passed through `CLAUDE_CODE_EFFORT_LEVEL`, which the child sessions honor), two runs per arm, concurrency two, targets 20% fewer tokens and 20% less time summed over the cases' medians. There is no cost ceiling and no cost confirmation: cost is measured and reported. The report is never published. A proposal may set stricter targets with `--target-tokens` and `--target-time`, never looser ones.
+`evals/run.sh <type>` with the defaults: model `claude-opus-5-5`, effort `medium` (passed through `CLAUDE_CODE_EFFORT_LEVEL`, which the child sessions honor), two runs per arm, concurrency two, targets 20% fewer tokens and 20% less time summed over the cases' medians. There is no cost ceiling and no cost confirmation: cost is measured and reported. The report is never published. A proposal may set stricter targets with `--target-tokens` and `--target-time`, never looser ones.
 
-Run the baseline once before the skill is built (`--baseline`): it records the baseline arm's KPIs and checks that the cases are fair. The plugin arm of that run has no skill yet, so it is reported but not classified.
+A `--baseline` run records the baseline arm's KPIs and checks that the cases are fair; it is not classified.
 
 ## Reading the report
 
@@ -79,20 +79,15 @@ The numbers do not say whether the pages are right. Open the kept deliverables o
 
 ## Recording the decision
 
-The decision is the person's: `adopt`, `rework` or `reject`, with a reason, written on the `Decision:` line of the evaluation's entry in `evals/<skill>/RESULTS.md` (the entry starts as `Decision: pending`). An entry holds no absolute path, user name or transcript, so it can be committed as is; raw runs and kept deliverables stay in the ignored `evals/results/`. A change that needs an evaluation (a new artifact skill that is not derived, a major refactoring of an existing one declared in its proposal, or the person's explicit request) is archived only after `adopt` is recorded on an evaluation of its final version. Any other change to an existing skill runs no evaluation and keeps the skill's last adopted one in its documentation.
+The decision is the person's: `adopt`, `rework` or `reject`, with a reason, on the `Decision:` line of the entry in `evals/<type>/RESULTS.md` (it starts as `pending`). An entry holds no absolute path, user name or transcript; raw runs stay in the ignored `evals/results/`. A change whose evaluation was asked for is archived only after `adopt` on an evaluation of its final version.
 
-## A derived skill: validated, not measured
-
-No evaluation runs for a new artifact skill whose approved proposal declares it derived: it names an adopted anchor and carries a Derivation section (the `skill-derivation` capability). It has no testbed and no baseline; its sample model under `evals/<skill>/sample/` takes their place. The person validates a sample page and records the validation in `evals/<skill>/RESULTS.md`, as a `validation` entry whose decision starts `adopt (validated, not measured`. The orchestrator's Phase 3c and its `references/validate.md` hold the steps and the entry's exact format. The newest `adopt` entry wins, so a derived skill that the person later asks to evaluate (testbed first, its complex case starting from the source of the sample model, then the method above) replaces "not measured" by measured figures with no special case.
+A type validated instead of evaluated has a `validation` entry whose decision starts `adopt (validated, not measured` (format: the orchestrator's `references/validate.md`). The newest `adopt` entry wins, so a later evaluation replaces "not measured" with figures.
 
 ## Documenting the result
 
-Documenting what a skill does and what it saves is the last step of its delivery, after `adopt` is recorded and before the archive. The method is the `skill-evaluation` requirements "Performance in the skill's documentation" and "Skills summary in the repository README".
+The last step of a type's delivery, after `adopt` and before the archive.
 
-- **Where.** `skills/<skill>/README.md` documents the skill: what it produces, inputs, options, an example, requirements, and the Performance section. Never put performance in `SKILL.md`: that file is loaded into the model's context every time the skill fires, so it would cost tokens on every use.
-- **The README's shape.** It starts with a front block (`---`, a `summary:` line holding the one-line capability summary, `---`) and holds the two markers `<!-- performance:start -->` and `<!-- performance:end -->` where the Performance section goes. Nothing between the markers is written by hand.
-- **The data.** Recording an evaluation also writes its sanitized summary, `evals/<skill>/runs/<run-id>.json` (figures only, committed). The adopted evaluation is the newest `RESULTS.md` entry whose `Decision:` line starts with `adopt`; a baseline (`Decision: n/a`), pending, `rework` or `reject` entry never counts. Its summary JSON is the only source of a measured skill's documentation.
-- **The command.** `python3 evals/kpi.py doc [<skill>]` renders the Performance section and the skills table between `<!-- skills:start -->` and `<!-- skills:end -->` in the root `README.md` (one row per adopted skill). The templates are fixed in `evals/kpidoc.py` and the output is deterministic, so their contents are not listed here. `--check` writes nothing and fails naming each out-of-date file.
-- **The check.** `tests/test-docs.sh` runs `kpi.py doc --check`, so a missing or hand-edited section fails the structural tests. Run `bash tests/run-structural-tests.sh` after generating.
-- **A validated skill.** A derived skill's newest adopted entry is its validation (format in the section above): no run, no summary JSON. `kpi.py doc` renders its Performance section and its root-table row as "not measured", with the validation date and a link to the anchor; the fixed templates are in the header of `evals/kpidoc.py`. The anchor must itself have an adopted entry, or the command stops naming the file. `kpi.py doc --check` and `tests/test-docs.sh` check it as they do a measured skill, and `tests/test-derived-samples.sh` checks that the sample exists under `evals/<skill>/sample/` and that the skill's validator accepts it.
-- **After a re-evaluation.** A new adopted evaluation changes the numbers: run `kpi.py doc` again and commit the changed READMEs with the new `RESULTS.md` entry and summary JSON.
+- **Where.** `skills/<skill>/README.md` (capabilities, inputs, options, example, requirements, Performance). `skills/uml/README.md` holds one Performance table for all UML types. Never put performance in `SKILL.md`: it loads on every use.
+- **Shape.** The README starts with a front block holding a `summary:` line and has the markers `<!-- performance:start -->` and `<!-- performance:end -->`. Nothing between them is written by hand.
+- **Data.** Each type's newest `adopt` entry. A measured one has its figures in `evals/<type>/runs/<run-id>.json` (committed), and they stay, with their plugin version, until a new evaluation is adopted. A validated one reads "not measured", with its date and, if named, its anchor.
+- **Command.** `python3 evals/kpi.py doc [<type>]` renders the sections and the root `README.md` skills table; `--check` writes nothing and names each stale file. `tests/test-docs.sh` runs the check, and `tests/test-derived-samples.sh` checks each validated sample.

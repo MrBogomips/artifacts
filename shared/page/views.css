@@ -1,0 +1,94 @@
+/* Styles of a page of views (shared/page/views.js, edit.js): the strip under the bar, the controls of a
+   filter, the HTML forms of the node, zone, chip and status roles, the highlight of a picked element and
+   the bar's count of changes. Tokens only: every color, font and geometry value is a var(--token) of
+   the theme, as in page.css. A type's own layout is its assets/<type>.css. */
+
+/* no zoom, fit or pan: the frame scrolls and the views flow in it */
+.views-body .zoom { display: none; }
+@media (max-width: 1180px) { .on-board.views-body .page-titles { flex-basis: 100%; } } /* no zoom beside the title */
+.views-body .frame { background: var(--canvas); }
+.views-body #drawing { display: block; width: auto; min-width: 0; min-height: 0; padding: 12px; }
+
+/* the strip: figures to the left, filters to the right */
+.strip { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px;
+         background: var(--surface); border-bottom: 1px solid var(--grid); }
+.strip > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.strip-figures { margin-right: auto; }
+@media (max-width: 620px) {
+  .strip > div { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+}
+.tool .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; background: var(--c, var(--neutral)); }
+
+/* a form control of the strip and of the panel's cards: the field role (the panel's text area, in small) */
+.field { appearance: auto; max-width: 100%; padding: 3px 6px; color: var(--ink); background: var(--canvas); border: 1px solid var(--line);
+         border-radius: min(var(--radius), 6px); font: 13px/1.4 var(--font-body); }
+.field:disabled { opacity: .6; }
+.field:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+input.field[type=search] { width: 130px; }
+input.field[type=number] { width: 100%; }
+select.field { text-overflow: ellipsis; }
+textarea.field { display: block; width: 100%; }
+
+.muted { margin: 0; color: var(--ink-2); font-size: 12px; }
+.card-kind { margin: 0 0 8px; color: var(--ink-2); font-size: 12px; }
+.panel dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 0 0 12px; }
+.panel dt { color: var(--ink-2); }
+.panel dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.panel h3 { margin: 12px 0 4px; font-size: 13px; font-weight: 650; }
+.panel .link { padding: 0; color: var(--accent); background: none; border: 0; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.link-list { margin: 4px 0 12px; padding: 0; list-style: none; }
+.link-list li { padding: 6px 0; border-bottom: 1px solid var(--grid); overflow-wrap: anywhere; }
+.link-list li[data-pick] { cursor: pointer; }
+.change-list { margin: 0 0 12px; padding: 0; list-style: none; }
+.change-list li { padding: 8px 0; border-bottom: 1px solid var(--grid); overflow-wrap: anywhere; }
+.change-list .tool { margin-top: 6px; }
+
+/* the node role in HTML: the body, outline and corners of a node, in the color of its group (--c) */
+.v-node { background: color-mix(in oklab, var(--c, var(--accent)) var(--fill-mix), var(--node));
+          border: var(--stroke) solid color-mix(in oklab, var(--c, var(--accent)) var(--stroke-mix), var(--line));
+          border-radius: var(--radius); }
+.v-node.ungrouped { border-style: dashed; }
+/* the header band: a band over a body, as the node with a header band */
+.v-band { padding: 6px 10px; background: color-mix(in oklab, var(--c, var(--accent)) var(--band-mix), var(--node));
+          color: var(--band-ink); border-radius: calc(var(--radius) - var(--stroke)) calc(var(--radius) - var(--stroke)) 0 0;
+          font: 700 13px/1.35 var(--font-body); }
+/* the zone role in HTML: the area of one group, its label at the top */
+.v-zone { background: color-mix(in oklab, var(--c, var(--accent)) var(--zone-mix), var(--surface));
+          border: var(--stroke) solid var(--c, var(--accent)); border-radius: var(--zone-radius); }
+.v-zone.ungrouped { border-style: dashed; }
+.v-zone-label { color: var(--c, var(--accent)); font: 700 12px/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+/* the chip role in HTML: --k names a key token, the ground is that color mixed into the node color */
+.tag { display: inline-block; padding: 1px 6px; color: var(--k, var(--key-stereotype)); white-space: nowrap;
+       background: color-mix(in oklab, var(--k, var(--key-stereotype)) var(--chip-mix), var(--node));
+       border-radius: min(var(--radius), 4px); font: 700 10.5px/1.5 var(--font-body); letter-spacing: .03em; }
+/* the status mark: its shape says the state (core.js, A.statusMark), the text beside it names it */
+.status-mark { flex: none; display: inline-block; vertical-align: -1px; overflow: visible; }
+.status-line { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; white-space: nowrap; }
+/* a meter: how much of a capacity is used; over the capacity the fill is the late state and the figure is bold */
+.meter { position: relative; height: 8px; overflow: hidden; background: var(--grid); border-radius: 4px; }
+.meter i { display: block; height: 100%; background: var(--c, var(--status-done)); }
+.meter.over i { background: var(--status-late); }
+.data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+/* a table of the panel or a view: the details table, with text that wraps */
+.details.wrap th, .details.wrap td { white-space: normal; vertical-align: top; }
+.details .num { text-align: right; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+
+/* the picked element: the highlight role (the mark); a comment on it: a number at its corner */
+[data-pick] { cursor: pointer; }
+[data-pick]:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.is-picked { outline: 2px solid var(--mark); outline-offset: -2px; }
+tr.is-picked { background: color-mix(in oklab, var(--mark) var(--highlight-mix), var(--node)); }
+.has-note { position: relative; }
+.has-note::after { content: attr(data-note); position: absolute; top: -7px; right: -7px; z-index: 1; min-width: 18px; height: 18px; padding: 0 4px;
+                   display: grid; place-items: center; border-radius: 9px; color: var(--node); background: var(--mark);
+                   font: 700 11px/1 var(--font-body); }
+tr.has-note::after { top: 2px; right: 2px; }
+
+/* the bar's count of changes and the Save button */
+.edit-bar { display: flex; align-items: center; gap: 8px; }
+.edit-state { color: var(--ink-2); font-size: 12px; }
+.edit-state.dirty { color: var(--ink); font-weight: 600; }
+/* on a board: small text at the board's small size, as in page.css */
+.on-board :is(.muted, .card-kind, .edit-state) { font-size: 13px; }

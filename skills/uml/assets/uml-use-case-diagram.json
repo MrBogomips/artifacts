@@ -1,0 +1,6 @@
+{
+  "summary": "UML use case diagram of actors, use cases and system boundaries, from user stories, requirements or a specification",
+  "models": ".usecase.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-diagram.js"]
+}

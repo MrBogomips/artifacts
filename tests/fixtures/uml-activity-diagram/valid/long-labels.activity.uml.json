@@ -1,0 +1,61 @@
+{
+  "title": "Long labels everywhere",
+  "partitions": [
+    {
+      "id": "a",
+      "name": "A partition with a rather long name"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "partition": "a"
+    },
+    {
+      "id": "x",
+      "kind": "action",
+      "name": "An action whose name is long enough to need wrapping on the page when it is drawn",
+      "partition": "a",
+      "stereotypes": [
+        "a-long-stereotype"
+      ],
+      "inputs": [
+        "an input pin with a long name"
+      ],
+      "outputs": [
+        "an output pin with a long name"
+      ]
+    },
+    {
+      "id": "y",
+      "kind": "object",
+      "name": "An object node with a very long name",
+      "partition": "a",
+      "state": "and a long state"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "partition": "a"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "x"
+    },
+    {
+      "from": "x",
+      "to": "y",
+      "kind": "object",
+      "guard": "a guard that is a long condition",
+      "weight": 3,
+      "fromPin": "an output pin with a long name"
+    },
+    {
+      "from": "y",
+      "to": "e"
+    }
+  ]
+}

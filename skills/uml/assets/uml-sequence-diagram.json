@@ -1,0 +1,6 @@
+{
+  "summary": "UML sequence diagram from code, an API description, a trace or a scenario in prose",
+  "models": ".sequence.uml.json",
+  "scripts": [],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js"]
+}

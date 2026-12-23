@@ -7,8 +7,8 @@ set -u
 . "$(dirname "$0")/lib.sh"
 need python3
 
-CONVERT="$ROOT/skills/uml-communication-diagram/scripts/from_sequence.py"
-VALIDATOR="$ROOT/skills/uml-communication-diagram/scripts/uml_communication_diagram_model.py"
+CONVERT="$ROOT/skills/uml/scripts/from_sequence.py"
+VALIDATOR="$ROOT/skills/uml/scripts/uml_communication_diagram_model.py"
 SEQ="$ROOT/tests/fixtures/uml-sequence-diagram"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/from-sequence.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT

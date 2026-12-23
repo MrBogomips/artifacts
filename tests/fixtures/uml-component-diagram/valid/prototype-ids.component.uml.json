@@ -1,0 +1,51 @@
+{
+  "title": "Ids that are also properties of an object",
+  "interfaces": [
+    {
+      "id": "constructor",
+      "name": "Constructor"
+    }
+  ],
+  "components": [
+    {
+      "id": "constructor",
+      "name": "constructor",
+      "provides": [
+        "constructor"
+      ],
+      "ports": [
+        {
+          "id": "toString",
+          "name": "toString",
+          "provides": [
+            "constructor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "__proto__",
+      "name": "__proto__",
+      "requires": [
+        "constructor"
+      ]
+    },
+    {
+      "id": "valueOf",
+      "name": "valueOf",
+      "parent": "hasOwnProperty"
+    },
+    {
+      "id": "hasOwnProperty",
+      "name": "hasOwnProperty"
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "assembly",
+      "from": "__proto__",
+      "to": "constructor.toString",
+      "interface": "constructor"
+    }
+  ]
+}

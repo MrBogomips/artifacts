@@ -1,0 +1,49 @@
+{
+  "title": "Make tea",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "partition": "p"
+    },
+    {
+      "id": "boil",
+      "kind": "action",
+      "name": "Boil water",
+      "partition": [
+        "p"
+      ]
+    },
+    {
+      "id": "pour",
+      "kind": "action",
+      "name": "Pour",
+      "partition": "p"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "partition": "p"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "boil"
+    },
+    {
+      "from": "boil",
+      "to": "pour"
+    },
+    {
+      "from": "pour",
+      "to": "e"
+    }
+  ],
+  "partitions": [
+    {
+      "id": "p",
+      "name": "P"
+    }
+  ]
+}

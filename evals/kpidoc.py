@@ -1,25 +1,26 @@
-"""Documentation generator for the adopted skills (python3, standard library only).
+"""Documentation generator for the adopted artifact types (python3, standard library only).
 
-    python3 evals/kpi.py doc [<skill>] [--check] [--root <dir>]
+    python3 evals/kpi.py doc [<skill or type>] [--check] [--root <dir>]
 
-For every skill whose newest adopted evaluation is in `evals/<skill>/RESULTS.md`, it renders, from that
-evaluation's summary `evals/<skill>/runs/<run-id>.json` and with a fixed template:
+An entry of evals/ is an artifact type, and its skill is the folder that holds skills/<skill>/assets/<type>.js.
+For every type with an adopted entry in `evals/<type>/RESULTS.md` it renders, from the evaluation's summary
+`evals/<type>/runs/<run-id>.json` (or from the validation entry) and with a fixed template:
 
   - the Performance section of `skills/<skill>/README.md`, between the markers
-    `<!-- performance:start -->` and `<!-- performance:end -->`;
+    `<!-- performance:start -->` and `<!-- performance:end -->`: the per-case figures for a skill that is
+    its one type, else one table with a row per type;
   - the skills table of the root `README.md`, between `<!-- skills:start -->` and `<!-- skills:end -->`,
-    one row per adopted skill sorted by name. The capability summary of a row is the `summary:` line
-    in the front block of the skill's README.
+    one row per adopted type sorted by name. A row's capability summary is `summary` in
+    `skills/<skill>/assets/<type>.json`.
 
-The adopted evaluation is the newest entry of RESULTS.md whose `Decision:` line starts with `adopt`:
+The adopted entry is the newest one of RESULTS.md whose `Decision:` line starts with `adopt`:
 a baseline (`Decision: n/a`), a pending, `rework` or `reject` entry never counts. Nothing is computed
 from the Markdown tables; the figures come from the JSON the evaluation wrote.
 
-A derived skill is not evaluated: its newest adopted entry is a validation, whose decision starts with
-`adopt (validated, not measured` and which carries `Plugin version:`, `Anchor:` (a skill that itself has
-an adopted entry) and `Sample:` lines. It needs no run and no summary JSON. Its Performance section is a
-fixed "Not measured" paragraph naming the anchor, and its row in the root table reads "not measured" for
-tokens and time, with the validation date and the anchor.
+A validated type is not evaluated: the decision of its newest adopted entry starts with
+`adopt (validated, not measured` and the entry carries `Plugin version:` and `Sample:` lines. It may name
+an anchor, a type that itself has an adopted entry (`derived from <type>` in the decision, and an
+`Anchor:` line). It needs no run and no summary JSON; its documentation reads "not measured".
 
 Without `--check` the blocks are written (only when they differ). With `--check` nothing is written;
 the exit status is 1 and the file is named when a block is missing or differs from what would be
@@ -36,7 +37,7 @@ DIFFICULTY = ("easy", "medium", "complex")
 PERF_MARKERS = ("<!-- performance:start -->", "<!-- performance:end -->")
 SKILLS_MARKERS = ("<!-- skills:start -->", "<!-- skills:end -->")
 VALIDATED_PREFIX = "adopt (validated, not measured"
-SKILLS_HEADER = ("| Skill | What it produces | Tokens | Time | Evaluated |\n"
+SKILLS_HEADER = ("| Type | What it produces | Tokens | Time | Evaluated |\n"
                  "|---|---|---:|---:|---|")
 
 
@@ -99,8 +100,8 @@ def read_text(path):
 def adopted_entry(results_path):
     """The newest RESULTS.md entry whose decision is `adopt`, or None. Entries are `## <date>: ...`.
 
-    An evaluation entry carries its `runId`; a validation entry (a derived skill, decision starting with
-    VALIDATED_PREFIX) carries `validation: True`, its `anchor`, `sample` and `version` instead of a run."""
+    An evaluation entry carries its `runId`; a validation entry (decision starting with VALIDATED_PREFIX)
+    carries `validation: True`, its `sample`, `version` and, when it names one, `anchor` instead of a run."""
     text = read_text(results_path)
     entries, current = [], None
     for line in text.splitlines():
@@ -128,7 +129,10 @@ def adopted_entry(results_path):
     entry = adopted[-1]
     entry["validation"] = entry["decision"].startswith(VALIDATED_PREFIX)
     if entry["validation"]:
-        for key, label in (("anchor", "Anchor"), ("version", "Plugin version")):
+        required = [("version", "Plugin version")]
+        if "derived from" in entry["decision"]:
+            required.insert(0, ("anchor", "Anchor"))
+        for key, label in required:
             if not entry[key]:
                 raise DocError("%s: the validation entry of %s has no `- %s:` line" % (results_path, entry["date"], label))
     elif not entry["runId"]:
@@ -150,22 +154,29 @@ def load_summary(path):
     return summary
 
 
-def front_summary(readme_path):
-    """The `summary:` line of the README's front block (between the first two `---` lines)."""
-    lines = read_text(readme_path).splitlines()
-    if not lines or lines[0].strip() != "---":
-        raise DocError("%s: no front block (a README starting with `---`, a `summary:` line, `---`)" % readme_path)
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        m = re.match(r"^summary:\s*(.*?)\s*$", line)
-        if m:
-            value = m.group(1)
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                value = value[1:-1]
-            if value:
-                return value
-    raise DocError("%s: the front block has no `summary:` line" % readme_path)
+def types_of(root):
+    """{artifact type: skill folder name}: every skills/<skill>/assets/<type>.json beside a <type>.js."""
+    found = {}
+    skills = os.path.join(root, "skills")
+    for skill in sorted(os.listdir(skills)) if os.path.isdir(skills) else []:
+        assets = os.path.join(skills, skill, "assets")
+        for name in sorted(os.listdir(assets)) if os.path.isdir(assets) else []:
+            art_type, ext = os.path.splitext(name)
+            if ext == ".json" and os.path.isfile(os.path.join(assets, art_type + ".js")):
+                found[art_type] = skill
+    return found
+
+
+def type_summary(root, skill, art_type):
+    """The one-line `summary` of a type's metadata."""
+    path = os.path.join(root, "skills", skill, "assets", art_type + ".json")
+    try:
+        value = json.loads(read_text(path)).get("summary")
+    except (ValueError, AttributeError) as exc:
+        raise DocError("%s: not valid JSON, or not an object: %s" % (path, exc))
+    if not isinstance(value, str) or not value.strip():
+        raise DocError("%s: no `summary`" % path)
+    return value.strip()
 
 
 # ----------------------------------------------------------------------------- templates
@@ -236,39 +247,88 @@ def render_performance(summary, decision):
     return "\n".join(lines)
 
 
-def render_validated(skill, item):
-    """The Performance section of a derived skill validated on a sample page, not measured."""
-    entry = item["decision"]
+def anchor_link(entry, types, prefix):
+    """A Markdown link to the documentation of the anchor's skill."""
+    anchor = entry["anchor"]
+    return "[`%s`](%s%s/README.md)" % (anchor, prefix, types[anchor])
+
+
+def render_validated(entry, types):
+    """The Performance section of a one-type skill validated on a sample page, not measured."""
+    derived = ""
+    if entry["anchor"]:
+        derived = ("This skill is derived from %s: it reuses that type's renderer, layout and model "
+                   "conventions, whose measured performance is on its page. " % anchor_link(entry, types, "../"))
     return "\n".join([
         PERF_MARKERS[0],
         "## Performance",
         "",
-        "Not measured. This skill is derived from [`%s`](../%s/README.md): it reuses that skill's renderer, "
-        "layout and model conventions, whose measured performance is on its page. A person validated a sample "
-        "page on %s (plugin %s). **Decision:** adopt (validated, not measured)." % (
-            entry["anchor"], entry["anchor"], entry["decisionDate"], entry["version"]),
+        "Not measured. %sA person validated a sample page on %s (plugin %s). **Decision:** adopt (validated, "
+        "not measured)." % (derived, entry["decisionDate"], entry["version"]),
         PERF_MARKERS[1],
     ])
 
 
-NOT_MEASURED_NOTE = ('A row reading "not measured" is a derived skill: it reuses the renderer of the skill named in its '
-                     'last column, whose figures are on that skill\'s page, and a person validated a sample page of it.')
+def type_row(art_type, item, types):
+    entry = item["decision"]
+    if entry["validation"]:
+        derived = ", derived from %s" % anchor_link(entry, types, "../") if entry["anchor"] else ""
+        return "| `%s` | not measured | not measured | not measured | %s | validated %s%s |" % (
+            art_type, entry["version"], entry["decisionDate"], derived)
+    summary = item["summary"]
+    totals, red = summary["totals"]["arms"], summary["totals"]["reduction"]
+    tb, tw = totals["without"], totals["with"]
+    return "| `%s` | %s | %s | %s | %s | %s |" % (
+        art_type,
+        pair(tb["tokens"], tw["tokens"], fmt_int, red["tokens"]),
+        pair(tb["timeMs"], tw["timeMs"], fmt_seconds, red["timeMs"]),
+        pair(tb["costPerRunUsd"], tw["costPerRunUsd"], fmt_usd, red["costUsd"]),
+        summary["pluginVersion"], summary["date"])
 
 
-def render_row(r):
+def render_type_table(items, types):
+    """The Performance section of a skill of several types: one row per adopted type."""
+    return "\n".join([
+        PERF_MARKERS[0],
+        "## Performance",
+        "",
+        "Each measured type against the same prompts without the plugin: the medians of its test cases, "
+        "added up. Tokens count input, cache and output; time is wall-clock; cost is in USD. A type reading "
+        "\"not measured\" was validated by a person on a sample page.",
+        "",
+        "| Type | Tokens (without → with) | Time (without → with) | Cost per run (without → with) "
+        "| Plugin version | Date |",
+        "|---|---:|---:|---:|---|---|",
+    ] + [type_row(t, items[t], types) for t in sorted(items)] + [PERF_MARKERS[1]])
+
+
+def render_section(skill, items, types):
+    """The Performance section of a skill from its adopted types {type: item}."""
+    if [t for t, s in types.items() if s == skill] != [skill]:
+        return render_type_table(items, types)
+    item = items[skill]
+    if item["decision"]["validation"]:
+        return render_validated(item["decision"], types)
+    return render_performance(item["summary"], item["decision"])
+
+
+NOT_MEASURED_NOTE = ('A row reading "not measured" is a type a person validated on a sample page; one derived '
+                     'from another type names it, and that type\'s figures are on its skill\'s page.')
+
+
+def render_row(r, types):
+    link = "| [`%s`](skills/%s/README.md) | %s" % (r["type"], types[r["type"]], r["summary"])
     if r.get("validated"):
-        return "| [`%s`](skills/%s/README.md) | %s | not measured | not measured | %s, derived from [`%s`](skills/%s/README.md) |" % (
-            r["skill"], r["skill"], r["summary"], r["date"], r["anchor"], r["anchor"])
-    return "| [`%s`](skills/%s/README.md) | %s | %s | %s | %s |" % (
-        r["skill"], r["skill"], r["summary"],
-        fmt_change(r["red"]["tokens"]), fmt_change(r["red"]["timeMs"]), r["date"])
+        how = "derived from %s" % anchor_link(r, types, "skills/") if r["anchor"] else "validated"
+        return "%s | not measured | not measured | %s, %s |" % (link, r["date"], how)
+    return "%s | %s | %s | %s |" % (link, fmt_change(r["red"]["tokens"]), fmt_change(r["red"]["timeMs"]), r["date"])
 
 
-def render_skills(rows):
+def render_skills(rows, types):
     if not rows:
         body = "No skill has an adopted evaluation yet."
     else:
-        body = SKILLS_HEADER + "\n" + "\n".join(render_row(r) for r in rows)
+        body = SKILLS_HEADER + "\n" + "\n".join(render_row(r, types) for r in rows)
         if any(r.get("validated") for r in rows):
             body += "\n\n" + NOT_MEASURED_NOTE
     return "\n".join([SKILLS_MARKERS[0], body, SKILLS_MARKERS[1]])
@@ -285,7 +345,7 @@ def replace_block(path, text, markers, block):
     return text[:i] + block + text[j:]
 
 
-def skills_with_results(root):
+def types_with_results(root):
     evals = os.path.join(root, "evals")
     if not os.path.isdir(evals):
         raise DocError("%s: no evals folder" % evals)
@@ -293,51 +353,62 @@ def skills_with_results(root):
                   if d != "results" and os.path.isfile(os.path.join(evals, d, "RESULTS.md")))
 
 
-def collect(root):
-    """For each skill with an adopted evaluation or validation: its summary (none for a validation),
-    decision and README path. The anchor of a validation must itself be in the result."""
+def collect(root, types):
+    """For each type with an adopted evaluation or validation: its summary (none for a validation) and
+    decision. The anchor of a validation must itself be in the result."""
     found = {}
-    for skill in skills_with_results(root):
-        results = os.path.join(root, "evals", skill, "RESULTS.md")
+    for art_type in types_with_results(root):
+        results = os.path.join(root, "evals", art_type, "RESULTS.md")
         entry = adopted_entry(results)
         if entry is None:
             continue
+        if art_type not in types:
+            raise DocError("%s: no skill holds assets/%s.js and assets/%s.json" % (results, art_type, art_type))
         summary = None if entry["validation"] else load_summary(
-            os.path.join(root, "evals", skill, "runs", entry["runId"] + ".json"))
-        found[skill] = {"summary": summary, "decision": entry, "results": results,
-                        "readme": os.path.join(root, "skills", skill, "README.md")}
-    for skill, item in found.items():
+            os.path.join(root, "evals", art_type, "runs", entry["runId"] + ".json"))
+        found[art_type] = {"summary": summary, "decision": entry, "results": results}
+    for art_type, item in found.items():
         entry = item["decision"]
-        if entry["validation"] and (entry["anchor"] == skill or entry["anchor"] not in found):
-            raise DocError("%s: the anchor `%s` of the validation of %s is not a skill with an adopted entry"
-                           % (item["results"], entry["anchor"], entry["date"]))
+        anchor = entry["anchor"]
+        if entry["validation"] and anchor and (anchor == art_type or anchor not in found):
+            raise DocError("%s: the anchor `%s` of the validation of %s is not a type with an adopted entry"
+                           % (item["results"], anchor, entry["date"]))
     return found
 
 
+def table_row(root, art_type, item, types):
+    entry = item["decision"]
+    row = {"type": art_type, "summary": type_summary(root, types[art_type], art_type)}
+    if entry["validation"]:
+        row.update(date=entry["decisionDate"], validated=True, anchor=entry["anchor"])
+    else:
+        row.update(date=item["summary"]["date"], red=item["summary"]["totals"]["reduction"])
+    return row
+
+
 def plan(root, only):
-    """The files to bring up to date: {path: new text}, from the adopted evaluations."""
-    found = collect(root)
-    if only and only not in found:
-        raise DocError("evals/%s: no adopted evaluation or validation in RESULTS.md (a `Decision:` line starting with `adopt`)" % only)
-    out, rows = {}, []
-    for skill, item in found.items():
-        item["blurb"] = front_summary(item["readme"])
-        if item["decision"]["validation"]:
-            rows.append({"skill": skill, "summary": item["blurb"], "date": item["decision"]["decisionDate"],
-                         "validated": True, "anchor": item["decision"]["anchor"]})
-            block = render_validated(skill, item)
-        else:
-            rows.append({"skill": skill, "summary": item["blurb"], "date": item["summary"]["date"],
-                         "red": item["summary"]["totals"]["reduction"]})
-            block = None
-        if only and skill != only:
+    """The files to bring up to date: {path: new text}, from the adopted entries. `only` names a skill or a
+    type: only that skill's README is written."""
+    types = types_of(root)
+    found = collect(root, types)
+    by_skill = {}
+    for art_type, item in found.items():
+        by_skill.setdefault(types[art_type], {})[art_type] = item
+    wanted = None
+    if only:
+        wanted = only if only in by_skill else types.get(only) if only in found else None
+        if wanted is None:
+            raise DocError("evals/%s: no adopted evaluation or validation in RESULTS.md (a `Decision:` line "
+                           "starting with `adopt`)" % only)
+    out = {}
+    for skill, items in sorted(by_skill.items()):
+        if wanted and skill != wanted:
             continue
-        if block is None:
-            block = render_performance(item["summary"], item["decision"])
-        text = read_text(item["readme"])
-        out[item["readme"]] = replace_block(item["readme"], text, PERF_MARKERS, block)
+        readme = os.path.join(root, "skills", skill, "README.md")
+        out[readme] = replace_block(readme, read_text(readme), PERF_MARKERS, render_section(skill, items, types))
     readme = os.path.join(root, "README.md")
-    out[readme] = replace_block(readme, read_text(readme), SKILLS_MARKERS, render_skills(rows))
+    rows = [table_row(root, t, found[t], types) for t in sorted(found)]
+    out[readme] = replace_block(readme, read_text(readme), SKILLS_MARKERS, render_skills(rows, types))
     return out
 
 
@@ -347,7 +418,7 @@ def relative(root, path):
 
 def main(argv):
     p = argparse.ArgumentParser(prog="kpi.py doc", description=__doc__.split("\n")[0])
-    p.add_argument("skill", nargs="?", help="only this skill's README (the root table is always checked)")
+    p.add_argument("skill", nargs="?", help="a skill or type: only that skill's README (the root table is always checked)")
     p.add_argument("--check", action="store_true", help="write nothing; fail naming each file that is out of date")
     p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    help="repository root (default: the one holding this script)")

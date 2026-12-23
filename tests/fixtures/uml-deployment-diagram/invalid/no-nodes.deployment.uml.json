@@ -1,0 +1,14 @@
+{
+  "title": "Invalid",
+  "nodes": [],
+  "components": [
+    {
+      "id": "c",
+      "name": "C"
+    }
+  ],
+  "artifacts": [],
+  "paths": [],
+  "dependencies": [],
+  "specifications": []
+}

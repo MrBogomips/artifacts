@@ -1,0 +1,39 @@
+{
+  "title": "Three levels",
+  "nodes": [
+    {
+      "id": "a",
+      "name": "Region"
+    },
+    {
+      "id": "b",
+      "name": "Cluster",
+      "parent": "a"
+    },
+    {
+      "id": "c",
+      "name": "Host",
+      "parent": "b",
+      "kind": "device"
+    },
+    {
+      "id": "d",
+      "name": "Store",
+      "parent": "a"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "x",
+      "name": "app.jar",
+      "node": "c"
+    }
+  ],
+  "paths": [
+    {
+      "from": "c",
+      "to": "d",
+      "protocol": "SQL"
+    }
+  ]
+}
