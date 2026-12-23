@@ -56,5 +56,5 @@ There are no dependencies, working days, float, critical path, baselines or peop
 <!-- performance:start -->
 ## Performance
 
-Not measured. A person validated a sample page on 2026-12-23 (plugin 1.2.0). **Decision:** adopt (validated, not measured).
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.3.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->

@@ -7,5 +7,5 @@
 
 ## 3. Checks
 - [x] 3.1 Visual review of the roadmap, one pass; code review; skill review
-- [ ] 3.2 The person validates the sample page; `evals/roadmap/RESULTS.md`; `python3 evals/kpi.py doc`
-- [ ] 3.3 `AGENTS.md`, manifest 1.3.0, structural tests, `openspec validate --all --strict`, archive as the last commit before merge
+- [x] 3.2 The person validates the sample page; `evals/roadmap/RESULTS.md`; `python3 evals/kpi.py doc`
+- [x] 3.3 `AGENTS.md`, manifest 1.3.0, structural tests, `openspec validate --all --strict`, archive as the last commit before merge
