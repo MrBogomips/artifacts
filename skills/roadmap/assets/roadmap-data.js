@@ -22,6 +22,7 @@
     m.items.forEach((i) => days.push(RM.dayOf(i.start), RM.dayOf(i.end)));
     (m.milestones || []).forEach((x) => days.push(RM.dayOf(x.date)));
     if (m.meta.today) days.push(RM.dayOf(m.meta.today));
+    if (!days.length) days.push(RM.dayOf(m.meta.start || new Date().toISOString().slice(0, 10)));
     const low = Math.min(...days), high = Math.max(...days);
     const quarter = (day) => { const d = new Date(day * 86400000); return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1) / 86400000; };
     const first = m.meta.start ? Math.min(RM.dayOf(m.meta.start), low) : quarter(low);
@@ -38,10 +39,10 @@
   const isName = (v) => typeof v === "string" && v.trim() !== "" && v.length <= 200 && !MARKUP.test(v) && !/[\ud800-\udfff]/.test(v.replace(/[\ud800-\udbff][\udc00-\udfff]/g, ""));
   const isDate = (v) => typeof v === "string" && /^(19[9]\d|2[01]\d\d)-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")) && RM.isoOf(RM.dayOf(v)) === v;
 
-  function accepts(m, key, field, v) {
+  function accepts(m, key, field, v, added) {
     const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
     const list = kind === "item" ? m.items : kind === "milestone" ? m.milestones || [] : [];
-    if (!list.some((x) => x.id === id)) return false;
+    if ((kind !== "item" && kind !== "milestone") || (!added && !list.some((x) => x.id === id))) return false;
     const lane = m.lanes.some((l) => l.id === v);
     if (field === "name") return isName(v);
     if (field === "lane") return lane || (kind === "milestone" && v === null);

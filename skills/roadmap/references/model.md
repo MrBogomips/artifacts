@@ -13,7 +13,7 @@ markup. Dates are `YYYY-MM-DD` from 1990 to 2199, and both ends of an initiative
 | `meta.start`, `meta.end` | no | The period shown; by default the quarters that hold everything. It always grows to hold every date |
 | `meta.snap` | no | What a drag snaps to: `day`, `week` (default, Monday to Sunday) or `month` |
 | `lanes[]` | yes | `{id, name}`: the rows, in this order |
-| `items[]` | yes | The initiatives: `{id, name, lane, start, end, status?, owner?, desc?}` |
+| `items[]` | yes, may be empty | The initiatives: `{id, name, lane, start, end, status?, owner?, desc?}` |
 | `items[].status` | no | `planned` (default), `active`, `done`, `risk`, `late` |
 | `milestones[]` | no | `{id, name, date, lane?}`; without `lane` it belongs to the whole plan and sits on a row at the top |
 
@@ -32,7 +32,9 @@ The validator warns, and the page lists under "To decide", compared with `meta.t
 
 ## What the person changes on the page
 
-An initiative's `name`, `lane`, `start`, `end`, `status`; a milestone's `name`, `date`, `lane`.
+An initiative's `name`, `lane`, `start`, `end`, `status`; a milestone's `name`, `date`, `lane`. They add and
+remove initiatives and milestones; a new one has those fields only, and its id continues the model's series
+(after `R-03` comes `R-04`).
 
 ## Example
 

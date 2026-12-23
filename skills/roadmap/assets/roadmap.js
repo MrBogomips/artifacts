@@ -7,7 +7,9 @@
   const st = { zoom: "", snap: "", layout: null, first: null, width: 0, opened: false, said: "" };
   let now = null, picked = null, follow = null, live = null;
 
+  const rebase = () => { if (RM.steps.rebase(A.base)) tell(t("savedSaid")); };
   const derive = (m) => {
+    rebase();
     RM.steps.prune(m);
     st.snap = st.snap || m.meta.snap || "week";
     return (now = RM.derive(m));
@@ -27,7 +29,7 @@
     live.textContent = text;
   }
 
-  const element = (key) => (key.startsWith("item:") ? A.model.items : A.model.milestones).find((e) => e.id === key.slice(key.indexOf(":") + 1));
+  const element = (key, m = A.model) => ((key.startsWith("item:") ? m.items : m.milestones) || []).find((e) => e.id === key.slice(key.indexOf(":") + 1));
   /* the element's name and dates, and its lane when that is what changed */
   const describe = (key, moved) => {
     const x = element(key), lane = A.model.lanes.find((l) => l.id === x.lane);
@@ -39,7 +41,7 @@
     say(text);
     st.said = text;
     const line = document.getElementById("rm-say");
-    if (line) line.textContent = text;
+    if (line) line.textContent = line.title = text;
   }
 
   function set(key, patch, arrows) {
@@ -60,13 +62,15 @@
     if (button) button.disabled = !RM.steps.count() || A.board.locked();
   }
 
+  /* the step may take back an addition (no element after it) or a removal (none before it) */
   function undo() {
-    const before = A.model;
-    const key = RM.steps.back(before, change);
-    if (!key) return stepsShown();
-    const was = (key.startsWith("item:") ? before.items : before.milestones).find((e) => e.id === key.slice(key.indexOf(":") + 1));
-    tell(describe(key, was.lane !== element(key).lane));
+    rebase();
+    const before = A.model, key = RM.steps.back(before, change);
     stepsShown();
+    if (!key) return;
+    const was = element(key, before), now = element(key);
+    if (!now) tell(t("removedSaid", { name: was.name }));
+    else tell(describe(key, !!was && was.lane !== now.lane));
   }
 
   /* an open panel shows the element being changed; a closed one stays closed */
@@ -113,10 +117,10 @@
     const was = x[field] === undefined ? null : x[field];
     /* the default status, where the model says none, is no change */
     const base = A.base.items.find((i) => `item:${i.id}` === picked);
-    if (field === "status" && v === "planned" && base && base.status === undefined) v = null;
+    if (field === "status" && v === "planned" && (!base || base.status === undefined)) v = null;
     if (v === was) return;
     const box = document.getElementById("rm-error");
-    const taken = A.edit.accepts(picked, field, v);
+    const taken = RM.accepts(A.model, picked, field, v); /* the element may be one just added */
     if (taken && set(picked, { [field]: v })) return;
     el.value = was === null ? (field === "status" ? "planned" : "") : was;
     if (box) box.textContent = taken ? A.edit.refused() : t("badValue", { field: t(field) });
@@ -157,6 +161,8 @@
   /* The time is fitted to the width while the page settles (the side panel opens after the first drawing).
      Once the reader has touched it the scale stays: a panel opening must not move the bar just dropped.
      A new window size or zoom fits it again. */
+  const settle = RM.adding({ now: () => now, snap: () => st.snap, layout: () => st.layout, room, tell, shown: () => stepsShown() });
+
   let watched = false, touched = false, locked = false;
   const refit = () => { if (st.layout && !document.querySelector(".rm-chart.is-dragging") && Math.abs(room() - st.width) > 2) { st.width = 0; A.redraw(); } };
   ["pointerdown", "keydown"].forEach((type) => document.addEventListener(type, () => { touched = true; }, true));
@@ -164,6 +170,7 @@
   A.on("drawn", () => setTimeout(() => {
     place();
     stepsShown();
+    settle();
     if (watched) return;
     watched = true;
     if (window.ResizeObserver) new ResizeObserver(() => { if (!touched) refit(); }).observe(document.getElementById("frame"));
@@ -177,7 +184,7 @@
     drop: (key, patch) => { set(key, patch); follows(key); } });
 
   const labels = RM.labels(() => now);
-  A.edit.accepts = (key, f, v) => RM.accepts(A.base, key, f, v);
+  A.edit.accepts = (key, f, v, added) => RM.accepts(A.base, key, f, v, added);
   A.edit.refusal = (next) => { const why = RM.refusal(next); return why ? t(why) : ""; };
   A.edit.labels = labels;
 
@@ -188,7 +195,7 @@
     panels: [{ id: "decide", order: 10, label: (d) => `${t("decide")} (${d.findings.length})`, draw: () => RM.findingsPanel(now) },
       { id: "info", order: 60, label: () => t("info"), draw: () => RM.info(now) }],
     open: (d) => (d.findings.length && window.innerWidth > 1100 ? "decide" : null),
-    figures: (d) => RM.figures(d, A.view.view === "roadmap" ? st.said || (A.board.locked() ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag")) : ""),
+    figures: (d) => RM.figures(d, A.view.view === "roadmap" ? st.said || (A.board.locked() || (A.edit.count() && window.innerWidth <= 620) ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag")) : ""),
     filters: (d) => (A.view.view === "roadmap" ? RM.filters(d, st, RM.steps.count()) : ""),
     meta: (d) => d.meta.project || "",
     hint: () => t("how"),

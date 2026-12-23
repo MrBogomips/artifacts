@@ -87,7 +87,14 @@
     return { line, lines: ends.length };
   }
 
+  /* a new bar, four weeks or two months long, from the unit that holds `day`, or `ahead` from the first one
+     that begins that day or later */
+  function fresh(day, snap, ahead) {
+    const low = floor(day, snap), start = ahead && low < day ? next(day, 1, snap) : low;
+    return within({ start, end: snap === "month" ? addUnits(start, 2, snap) - 1 : start + 27 });
+  }
+
   const weeks = (bar) => Math.round(((bar.end - bar.start + 1) / 7) * 10) / 10;
 
-  Object.assign(RM, { dayOf, isoOf, addUnits, floor, snapTo, move, resize, step, stack, weeks });
+  Object.assign(RM, { dayOf, isoOf, addUnits, floor, snapTo, move, resize, step, stack, fresh, weeks });
 })();

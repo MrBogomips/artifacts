@@ -3,6 +3,7 @@
 board, where bars are really dragged by mouse, pen-like pointer, touch and keyboard, and the answer's value
 is read back. Run: python3 tests/browser/roadmap.py [output directory]
 """
+import re
 import asyncio
 import json
 import pathlib
@@ -13,6 +14,7 @@ import threading
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as B  # noqa: E402
+from roadmap_edit import adding, double_click, handed_over, mixed, removing, saved  # noqa: E402
 
 from roadmap_pointer import FAILS, bar, box, check, data, drag, dropping, edits, following, ppd, scrolling  # noqa: E402
 
@@ -121,6 +123,101 @@ async def as_seen(browser, base):
                                 "const l = bar.querySelector('.rm-label').getBoundingClientRect(), names = document.querySelector('.rm-names').getBoundingClientRect(); "
                                 "return [l.left, names.right, l.width, bar.getBoundingClientRect().right]; })()")
     check("zoomed in, the name stays at the visible left edge of its bar", seen[0] >= seen[1] - 1 and seen[0] < seen[1] + 12 and seen[2] > 60, seen)
+    await page.close()
+
+
+async def added_and_removed(browser, base, out, sample):
+    page, frame = await board_page(browser, base)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    p = Framed(page, frame)
+    other, frame2 = await board_page(browser, base)
+    other.on("pageerror", lambda e: errors.append(str(e)))
+    await mixed(other, Framed(other, frame2))
+    await other.close()
+    await adding(page, p)
+    await double_click(page, p)
+    await removing(page, p)
+    await page.screenshot(path=str(out / "added-980.png"))
+    await handed_over(browser, base, page, p, out, sample, board_page, Framed, B)
+    check("adding and removing: no script error", not errors, errors)
+    await page.close()
+
+
+HEIGHT = "document.getElementById('strip').getBoundingClientRect().height"
+
+
+async def the_strip(browser, html, width, touch_screen=False, words=("+ Initiative", "+ Milestone")):
+    """One height whatever it says; at 390px two rows; handles clear of the status marks; the buttons' words."""
+    context = await browser.new_context(viewport={"width": width, "height": 800}, has_touch=touch_screen, is_mobile=touch_screen)
+    page = await context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    await page.goto(html.as_uri())
+    await page.locator("#drawing .rm").wait_for()
+    await page.wait_for_timeout(300)
+    name = "%dpx%s %s" % (width, " touch" if touch_screen else "", words[0])
+    first = await page.evaluate(HEIGHT)
+    heights = [first]
+    for text in ("", "x", "A very long message about an initiative with a very long name indeed, " * 4):
+        await page.evaluate("t => { document.getElementById('rm-say').textContent = t; }", text)
+        heights.append(await page.evaluate(HEIGHT))
+    check("%s: the strip keeps its height whatever it says" % name, max(heights) - min(heights) < 1, heights)
+    buttons = await page.locator("[data-add]").all_inner_texts()
+    said_in = await page.locator(".rm-add").inner_text()
+    check("%s: the buttons read + and the kind, nothing before them" % name, buttons == list(words)
+          and said_in.replace("\n", "") == "".join(words), (buttons, said_in))
+    if width < 620:
+        tops = await page.evaluate("[...document.querySelectorAll('#strip span, #strip button, #strip select')].filter((e) => e.offsetParent "
+                                   "&& e.getBoundingClientRect().width > 1).map((e) => e.getBoundingClientRect()).map((r) => [r.top, r.bottom, r.right])")
+        rows = []
+        for top, bottom, _ in sorted(tops):
+            if not rows or top >= rows[-1]:
+                rows.append(bottom)
+        check("%s: the strip is two rows, all in sight" % name, len(rows) <= 2 and max(t[2] for t in tops) <= width, (len(rows), tops))
+        check("%s: without the counts and today" % name, not await page.locator("#strip .rm-fig").first.is_visible()
+              and not await page.locator("#strip .muted").is_visible())
+    if touch_screen:
+        covered = await page.evaluate("(() => { const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom && "
+                                      "b.top < a.bottom; const grips = [...document.querySelectorAll('.rm-grip')].map((g) => g.getBoundingClientRect()); "
+                                      "return [...document.querySelectorAll('.rm-item .status-mark')].filter((m) => grips.some((g) => "
+                                      "hit(m.getBoundingClientRect(), g))).length; })()")
+        check("%s: the handles cover no status mark" % name, covered == 0, covered)
+    check("%s: no script error" % name, not errors, errors)
+    await context.close()
+
+
+async def month_names(browser, html):
+    page = await browser.new_page(viewport={"width": 1280, "height": 800})
+    await page.goto(html.as_uri())
+    await page.locator("#drawing .rm").wait_for()
+    await page.select_option("#rm-zoom", "month")
+    await page.wait_for_timeout(500)
+    seen = await page.evaluate("(() => { const f = document.getElementById('frame'), edge = () => document.querySelector('.rm-corner')"
+                               ".getBoundingClientRect().right; f.scrollLeft = 0; const x = (day) => RM.MARGIN; "
+                               "const tick = [...document.querySelectorAll('.rm-tick.r1')].find((t) => t.textContent.startsWith('Nov')); "
+                               "f.scrollLeft += tick.getBoundingClientRect().left - edge() + 200; "
+                               "const r = tick.getBoundingClientRect(); return [r.left - edge(), r.width]; })()")
+    check("at Month zoom the month at the left edge keeps its name in sight", 0 <= seen[0] < 12 and seen[1] > 30, seen)
+    await page.close()
+
+
+async def mid_month(browser, html):
+    """A period that starts inside a month still names that month."""
+    page = await browser.new_page(viewport={"width": 1280, "height": 800})
+    head, rest = html.read_text().split('id="model">', 1)
+    text, tail = rest.split("</script>", 1)
+    model = json.loads(text)
+    model["meta"]["start"] = "2026-05-14"
+    other = html.with_name("mid-month.html")
+    other.write_text(head + 'id="model">' + json.dumps(model).replace("<", "\\u003c") + "</script>" + tail)
+    await page.goto(other.as_uri())
+    await page.locator("#drawing .rm").wait_for()
+    await page.select_option("#rm-zoom", "month")
+    await page.wait_for_timeout(500)
+    await page.evaluate("document.getElementById('frame').scrollLeft = 0")
+    names = await page.locator(".rm-tick.r1").all_inner_texts()
+    check("a first month shown in part has its name", names[0].startswith("May") and names[1].startswith("Jun"), names[:3])
     await page.close()
 
 
@@ -294,6 +391,8 @@ async def alone(browser, html, out, lang, width):
 async def touch(browser, html, out):
     context = await browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True)
     page = await context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(html.as_uri())
     await page.locator("#drawing .rm").wait_for()
     await page.wait_for_timeout(300)
@@ -328,6 +427,14 @@ async def touch(browser, html, out):
     await swipe(b["x"] + 30, b["y"] + 11, days)
     got = await data(page, "item:R-11")
     check("touch: a picked bar is dragged by the finger", got["start"] > before["start"], (before, got, await edits(page)))
+    await page.locator('[data-add="item"]').tap()
+    await page.wait_for_timeout(500)
+    check("touch: Add gives an initiative with its card", "item:R-17" in await edits(page) and await page.locator("#rm-f-name").is_visible(), await edits(page))
+    await page.screenshot(path=str(out / "touch-added.png"))
+    await page.locator("[data-rm-remove]").tap()
+    await page.wait_for_timeout(300)
+    check("touch: the card's button removes it", "item:R-17" not in await edits(page), await edits(page))
+    check("touch: no script error", not errors, errors)
     await context.close()
 
 
@@ -352,7 +459,7 @@ async def run(out):
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", args=B.LAUNCH_FLAGS)
         steps = [alone(browser, en, out, "en", 1280), alone(browser, it, out, "it", 390), touch(browser, en, out),
-                 on_board(browser, base, out, sample), keeps_scale(browser, base), pointers(browser, base), as_seen(browser, base)]
+                 on_board(browser, base, out, sample), keeps_scale(browser, base), pointers(browser, base), as_seen(browser, base), added_and_removed(browser, base, out, sample), saved(browser, en), the_strip(browser, en, 1280), the_strip(browser, en, 390), the_strip(browser, en, 390, True), month_names(browser, en), the_strip(browser, it, 390, True, ("+ Iniziativa", "+ Milestone")), mid_month(browser, en)]
         for result in await asyncio.gather(*steps, return_exceptions=True):
             if isinstance(result, BaseException):
                 check("step", False, str(result)[:400])

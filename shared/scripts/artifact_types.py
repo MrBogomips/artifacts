@@ -7,7 +7,8 @@ A type is described once, in skills/<skill>/assets/<type>.json, beside its rende
     shared    files under shared/ that several types use, in the order they are inlined
     styles    stylesheets under shared/ that several types use, in the order they are inlined
     languages the codes of the interface languages, the first the default; the model's meta.lang picks one
-    edits     what a viewer may change on the page: {kind: {"list": path of a list in the model, "fields": [...]}}.
+    edits     what a viewer may change on the page: {kind: {"list": path of a list in the model, "fields": [...],
+              "add": true, "remove": true}}; add and remove, false when absent, let elements be added and removed.
               The page (shared/page/edit.js) and shared/scripts/read_back.py read the same entry. A type
               that names it lists shared/page/edit.js in "shared"; no other type carries editing code.
 Its validator is scripts/<type with hyphens as underscores>_model.py; a stylesheet assets/<type>.css of its
@@ -187,9 +188,11 @@ def page_meta(manifest, art_type, problems):
         ok = isinstance(edits, dict) and edits and all(
             isinstance(v, dict) and isinstance(v.get("list"), str) and v["list"]
             and isinstance(v.get("fields"), list) and v["fields"] and all(isinstance(f, str) for f in v["fields"])
+            and all(isinstance(v.get(k, False), bool) for k in ("add", "remove"))
             for v in edits.values())
         if not ok:
-            problems.append("type %s: \"edits\" must map each kind to {\"list\": path, \"fields\": [names]}" % art_type)
+            problems.append("type %s: \"edits\" must map each kind to {\"list\": path, \"fields\": [names]}, "
+                            "with \"add\" and \"remove\" true or false" % art_type)
         else:
             out["edits"] = edits
     has_code = "page/edit.js" in (manifest.get("shared") or [])

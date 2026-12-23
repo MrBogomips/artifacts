@@ -1,0 +1,1199 @@
+{
+ "kinds": {
+  "item": {
+   "list": "items",
+   "fields": [
+    "name",
+    "lane",
+    "start",
+    "end",
+    "status"
+   ],
+   "add": true,
+   "remove": true
+  },
+  "milestone": {
+   "list": "milestones",
+   "fields": [
+    "name",
+    "date"
+   ],
+   "add": true,
+   "remove": true
+  },
+  "lane": {
+   "list": "lanes",
+   "fields": [
+    "name"
+   ]
+  }
+ },
+ "base": {
+  "meta": {
+   "title": "P"
+  },
+  "lanes": [
+   {
+    "id": "x",
+    "name": "X"
+   }
+  ],
+  "items": [
+   {
+    "id": "R-01",
+    "name": "One",
+    "lane": "x",
+    "start": "2026-01-05",
+    "end": "2026-02-01",
+    "owner": "Bo",
+    "desc": "kept"
+   },
+   {
+    "id": "R-02",
+    "name": "Two",
+    "lane": "x",
+    "start": "2026-01-05",
+    "end": "2026-02-01",
+    "status": "active",
+    "owner": "Dana"
+   },
+   {
+    "id": "R-03",
+    "name": "Three",
+    "lane": "x",
+    "start": "2026-01-05",
+    "end": "2026-02-01"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "added",
+   "steps": [
+    {
+     "change": {
+      "item:R-04": {
+       "+": true,
+       "name": "New",
+       "lane": "x",
+       "start": "2026-03-02",
+       "end": "2026-03-29"
+      }
+     }
+    }
+   ],
+   "edits": {
+    "item:R-04": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     },
+     {
+      "id": "R-04",
+      "name": "New",
+      "lane": "x",
+      "start": "2026-03-02",
+      "end": "2026-03-29"
+     }
+    ]
+   }
+  },
+  {
+   "name": "added then changed is one addition with its last values",
+   "steps": [
+    {
+     "change": {
+      "item:R-04": {
+       "+": true,
+       "name": "New",
+       "lane": "x",
+       "start": "2026-03-02",
+       "end": "2026-03-29"
+      }
+     }
+    },
+    {
+     "change": {
+      "item:R-04": {
+       "name": "Named",
+       "status": "risk"
+      }
+     }
+    }
+   ],
+   "edits": {
+    "item:R-04": {
+     "+": true,
+     "name": "Named",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29",
+     "status": "risk"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     },
+     {
+      "id": "R-04",
+      "name": "Named",
+      "lane": "x",
+      "start": "2026-03-02",
+      "end": "2026-03-29",
+      "status": "risk"
+     }
+    ]
+   }
+  },
+  {
+   "name": "added then removed leaves nothing",
+   "steps": [
+    {
+     "change": {
+      "item:R-04": {
+       "+": true,
+       "name": "New",
+       "lane": "x",
+       "start": "2026-03-02",
+       "end": "2026-03-29"
+      }
+     }
+    },
+    {
+     "change": {
+      "item:R-04": null
+     }
+    }
+   ],
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "removed",
+   "steps": [
+    {
+     "change": {
+      "item:R-02": null
+     }
+    }
+   ],
+   "edits": {
+    "item:R-02": null
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "removed then undone is back at its place",
+   "steps": [
+    {
+     "change": {
+      "item:R-02": null
+     }
+    },
+    {
+     "undo": "item:R-02"
+    }
+   ],
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "changed, removed, then put back with its change",
+   "steps": [
+    {
+     "change": {
+      "item:R-02": {
+       "end": "2026-04-05"
+      }
+     }
+    },
+    {
+     "change": {
+      "item:R-02": null
+     }
+    },
+    {
+     "change": {
+      "item:R-02": {
+       "end": "2026-04-05"
+      }
+     }
+    }
+   ],
+   "edits": {
+    "item:R-02": {
+     "end": "2026-04-05"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-04-05",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a milestone added where the model had none",
+   "steps": [
+    {
+     "change": {
+      "milestone:milestone-1": {
+       "+": true,
+       "name": "M",
+       "date": "2026-03-01"
+      }
+     }
+    }
+   ],
+   "edits": {
+    "milestone:milestone-1": {
+     "+": true,
+     "name": "M",
+     "date": "2026-03-01"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ],
+    "milestones": [
+     {
+      "id": "milestone-1",
+      "name": "M",
+      "date": "2026-03-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an addition, a removal and a change together",
+   "steps": [
+    {
+     "change": {
+      "item:R-04": {
+       "+": true,
+       "name": "New",
+       "lane": "x",
+       "start": "2026-03-02",
+       "end": "2026-03-29"
+      }
+     }
+    },
+    {
+     "change": {
+      "item:R-01": null,
+      "item:R-03": {
+       "name": "3"
+      }
+     }
+    }
+   ],
+   "edits": {
+    "item:R-01": null,
+    "item:R-03": {
+     "name": "3"
+    },
+    "item:R-04": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "3",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     },
+     {
+      "id": "R-04",
+      "name": "New",
+      "lane": "x",
+      "start": "2026-03-02",
+      "end": "2026-03-29"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an addition with an id in the model",
+   "held": {
+    "item:R-01": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:R-01"
+  },
+  {
+   "name": "an id not allowed",
+   "held": {
+    "item:bad id": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:bad id"
+  },
+  {
+   "name": "an id that is __proto__",
+   "held": {
+    "item:__proto__": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:__proto__"
+  },
+  {
+   "name": "an id with a line break",
+   "held": {
+    "item:R-04\n": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:R-04"
+  },
+  {
+   "name": "no id",
+   "held": {
+    "item:": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:"
+  },
+  {
+   "name": "an addition of a kind that does not allow it",
+   "held": {
+    "lane:y": {
+     "+": true,
+     "name": "Y"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "lane:y"
+  },
+  {
+   "name": "a removal of a kind that does not allow it",
+   "held": {
+    "lane:x": null
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "lane:x"
+  },
+  {
+   "name": "an undeclared kind",
+   "held": {
+    "ghost:1": null,
+    "constructor:x": null,
+    "__proto__": null
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "ghost:1"
+  },
+  {
+   "name": "a removal of nothing",
+   "held": {
+    "item:R-99": null
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:R-99"
+  },
+  {
+   "name": "a change of nothing without the mark",
+   "held": {
+    "item:R-99": {
+     "name": "N"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:R-99"
+  },
+  {
+   "name": "a mark that is not true",
+   "held": {
+    "item:R-04": {
+     "+": 1,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "edits": {},
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     }
+    ]
+   },
+   "refused": "item:R-04"
+  },
+  {
+   "name": "an undeclared field in an addition",
+   "held": {
+    "item:R-04": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29",
+     "owner": "Eve",
+     "__proto__x": 1
+    }
+   },
+   "edits": {
+    "item:R-04": {
+     "+": true,
+     "name": "New",
+     "lane": "x",
+     "start": "2026-03-02",
+     "end": "2026-03-29"
+    }
+   },
+   "model": {
+    "meta": {
+     "title": "P"
+    },
+    "lanes": [
+     {
+      "id": "x",
+      "name": "X"
+     }
+    ],
+    "items": [
+     {
+      "id": "R-01",
+      "name": "One",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "owner": "Bo",
+      "desc": "kept"
+     },
+     {
+      "id": "R-02",
+      "name": "Two",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01",
+      "status": "active",
+      "owner": "Dana"
+     },
+     {
+      "id": "R-03",
+      "name": "Three",
+      "lane": "x",
+      "start": "2026-01-05",
+      "end": "2026-02-01"
+     },
+     {
+      "id": "R-04",
+      "name": "New",
+      "lane": "x",
+      "start": "2026-03-02",
+      "end": "2026-03-29"
+     }
+    ]
+   },
+   "refused": "owner"
+  }
+ ]
+}

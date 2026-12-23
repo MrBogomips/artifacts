@@ -21,10 +21,13 @@ The page opens in Italian unless the model says `"lang": "en"`.
 | Holds Alt while dragging | Snaps by the day; otherwise by day, week or month as chosen |
 | Presses Esc while dragging | Everything stays as it was |
 | Uses the arrows on a focused bar or milestone | Moves it by one unit, up and down change lane; on a bar Shift moves the end, Alt the start |
-| Presses Undo, or Ctrl/Cmd Z | Takes back the last step |
+| Presses Undo, or Ctrl/Cmd Z | Takes back the last step. A Save clears the steps: what was saved is no longer taken back this way |
 | Uses the card's fields | Sets name, lane, dates and status; a milestone's name, lane and date |
+| Presses + Initiative or + Milestone in the strip | A new initiative or milestone appears on the picked element's lane, else the first one, at today or in the part in sight, its name ready to be typed. An initiative lasts four weeks, or two months when snapping by month |
+| Double clicks an empty place of a lane | A new initiative appears there |
+| Presses Delete or Backspace on a focused bar or diamond, or Remove in its card | It is removed at once; Undo brings it back |
 
-By touch a bar is picked first and then dragged, so that a swipe still scrolls. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. A closed AskStage session or a locked page takes no drag.
+By touch a bar is picked first and then dragged, so that a swipe still scrolls. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. A closed AskStage session or a locked page takes no change.
 
 In AskStage the reader edits and then approves or asks for changes: both decisions carry the edits.
 
@@ -44,7 +47,7 @@ The model format, with a complete example, is in [references/model.md](reference
 python3 shared/scripts/artifact_page.py plan.roadmap.json
 ```
 
-There are no dependencies, working days, float, critical path, baselines or people's load, and no initiative is added or removed on the page. The page's controls, the review in AskStage and the themes are in the plugin's README: [Pages](../../README.md#pages).
+There are no dependencies, working days, float, critical path, baselines or people's load, and lanes are not added or removed on the page. The page's controls, the review in AskStage and the themes are in the plugin's README: [Pages](../../README.md#pages).
 
 ## Requirements
 
@@ -53,5 +56,5 @@ There are no dependencies, working days, float, critical path, baselines or peop
 <!-- performance:start -->
 ## Performance
 
-Not measured. A person validated a sample page on 2026-12-23 (plugin 1.2.0). **Decision:** adopt (validated, not measured).
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.3.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->

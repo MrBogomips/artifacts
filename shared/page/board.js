@@ -400,7 +400,11 @@
   A.board = {
     register: function (spec) { extra = spec; adoptedExtra = JSON.stringify(spec.empty); },
     changed: function () { if (state) refresh(); },
-    locked: function () { return !!state && locked(target()); }
+    locked: function () { return !!state && locked(target()); },
+    /* the keys the comments name, those of other questions included: edit.js gives none of them to a new element */
+    commented: function () {
+      return Object.keys(memory).reduce(function (all, id) { return all.concat(Object.keys(memory[id].notes)); }, Object.keys(notes));
+    }
   };
 
   /* ---------- start ---------- */
