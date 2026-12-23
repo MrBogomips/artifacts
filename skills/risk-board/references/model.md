@@ -31,7 +31,6 @@ Risk: `{id, type, risk, title?, category?, probability, impact, targetProbabilit
 - `status` **required**: `open`, `occurred` (it happened and is being handled) or `closed` (kept in the
   register, not on the matrix).
 - `raised`, `review`: dates.
-- `risk`, `title`, `category`, `response` and `owner` hold at most 2000 characters each.
 
 ## From a risk register table
 
@@ -43,7 +42,7 @@ at 1 does not fit: ask the user.
 ## What the validator says
 
 Errors (no page): a missing required field, a repeated id, a value outside its list or the scale, a strategy
-that does not fit the type, an unknown category, a text over 2000 characters, an unreal date, thresholds out of order, markup.
+that does not fit the type, an unknown category, a `risk`, `title`, `category`, `response` or `owner` over 2000 characters, an unreal date, thresholds out of order, markup.
 Warnings (page drawn, also listed on the page under "To decide"):
 
 - an open threat of high level with no response, or no owner;
@@ -52,6 +51,11 @@ Warnings (page drawn, also listed on the page under "To decide"):
 - a target no better than the current score (not lower for a threat, not higher for an opportunity);
 - a high threat, not closed, whose strategy is `accept`;
 - an occurred risk with no response.
+
+## What the person changes on the page
+
+Every field of a risk but `id`, `type` and `raised`. They add and remove risks; a new one is `open`, raised on `meta.date`,
+and its id continues the model's series (after `R-002` comes `R-003`).
 
 ## Example
 

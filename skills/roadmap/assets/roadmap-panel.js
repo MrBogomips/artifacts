@@ -12,7 +12,7 @@
     options.map(([v, text]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(text)}</option>`).join("") + "</select>";
   const lanes = (d) => d.lanes.map((l) => [l.id, l.name]);
 
-  const removal = (key) => `<p><button type="button" class="tool" data-rm-remove="${esc(key)}"${off()}>${esc(t("remove"))}</button></p>`;
+  const removal = (key) => `<p><button type="button" class="tool" id="rm-remove" data-rm-remove="${esc(key)}"${off()}>${esc(t("remove"))}</button></p>`;
 
   function card(key, d) {
     const id = key.slice(key.indexOf(":") + 1);

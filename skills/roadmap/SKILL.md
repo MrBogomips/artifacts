@@ -29,7 +29,7 @@ You write one JSON model; one command validates it and writes the page. Never wr
   ```
   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/read_back.py" <source> <model>
   ```
-  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. Then apply the user's request and run steps 3 and 4.
+  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. An element the reader added may still have the placeholder name "New initiative" or "New milestone" ("Nuova iniziativa", "Nuova milestone"): ask what it is rather than keep it. Then apply the user's request and run steps 3 and 4.
 
 ## Review in AskStage
 

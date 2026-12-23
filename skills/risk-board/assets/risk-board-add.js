@@ -1,15 +1,15 @@
-/* risk-board-add.js: risks added and removed on the page: the strip's buttons, a double click on an empty
-   part of a matrix cell or Enter on a focused one, Delete on a focused mark or row and the card's button.
-   Nothing is asked before removing: the strip says what went, with an Undo for that change, which gives the
-   risk back as it was. RBA(st), st being the filters, returns line() and buttons() for the strip and
-   settle(), called when the page has been drawn. It is read before the files it uses: nothing of theirs is
-   taken at load. */
+/* risk-board-add.js: risks added and removed on the page (the strip's buttons, a double click on an empty
+   part of a matrix cell or Enter on a focused one, Delete on a focused mark or row, the card's button), and
+   the strip's Undo, which takes back the last change of any kind (shared/page/steps.js). Nothing is asked
+   before removing. RBA(st), st being the filters, returns line() and buttons() for the strip, set() for a
+   field of a card and settle(), called when the page has been drawn. It is read before the files it uses:
+   nothing of theirs is taken at load. */
 (function () {
   "use strict";
   const A = window.Artifact, esc = A.esc, t = (k, v) => A.t(k, v);
 
   window.RBA = function (st) {
-    let said = "", gone = null, saved = null, live = null;
+    let said = "", live = null;
     let fresh = null, focus = null; /* a new risk to open on its title; a control to focus */
     const risk = (id) => A.model.risks.find((r) => r.id === id);
     const named = (r) => `${r.id} ${window.RBV.name(r)}`;
@@ -23,22 +23,40 @@
         document.body.appendChild(live);
       }
       live.textContent = said = text;
-      A.redraw();
+      /* in place: the change itself draws the page, after the focus has moved when it was left by Tab */
+      const line = document.getElementById("rk-say");
+      if (line) line.textContent = line.title = text;
     }
 
-    /* the message and its Undo. After a Save the model saved no longer holds what was removed */
+    /* what happened last. After a Save the steps are of another model: they start again, and that is said */
     function line() {
-      if (saved && saved !== A.base && gone) { gone = null; said = t("savedSaid"); }
-      saved = A.base;
-      if (gone && risk(gone.id)) { gone = null; said = ""; } /* undone in the list of changes */
-      if (!said) return "";
-      return `<span class="rk-say" id="rk-say" title="${esc(said)}">${esc(said)}</span>` +
-        (gone && !A.board.locked() ? `<button type="button" class="tool" id="rk-undo">${esc(t("Undo"))}</button>` : "");
+      if (A.steps.rebase(A.base)) said = t("savedSaid");
+      A.steps.prune(A.model);
+      return `<span class="rk-say" id="rk-say" title="${esc(said)}">${esc(said)}</span>`;
     }
 
     function buttons() {
       const button = (type) => `<button type="button" class="tool" data-add="${type}"${off()}>+ ${esc(t("ty_" + type))}</button>`;
-      return `<span class="rk-add" role="group" aria-label="${esc(t("add"))}">${button("threat")}${button("opportunity")}</span>`;
+      const undoable = A.steps.count() && !A.board.locked() ? "" : " disabled";
+      return `<span class="rk-add" role="group" aria-label="${esc(t("add"))}">${button("threat")}${button("opportunity")}</span>` +
+        `<button type="button" class="tool" id="rk-undo" aria-label="${esc(t("Undo"))}" title="${esc(t("Undo"))}"${undoable}>` +
+        `<span class="rk-wide">${esc(t("Undo"))}</span><span class="rk-narrow" aria-hidden="true">\u21b6</span></button>`;
+    }
+
+    /* the strip is drawn before a step is remembered: its button follows here */
+    function sync() {
+      const button = document.getElementById("rk-undo");
+      if (button) button.disabled = !A.steps.count() || A.board.locked();
+    }
+
+    const changed = (r, fields) => t("changedSaid", { name: named(r), fields: fields.map((f) => t(f)).join(", ") });
+
+    /* a value of a card: true when it was taken */
+    function set(key, patch) {
+      if (!A.steps.take(A.model, key, patch, (patches) => A.edit.change(patches))) return false;
+      sync();
+      tell(changed(risk(key.slice(5)), Object.keys(patch)));
+      return true;
     }
 
     /* a status filter or a search that would hide the new risk is cleared */
@@ -54,6 +72,8 @@
       uncover(values);
       const id = A.edit.add("risk", values);
       if (!id) return tell(A.edit.refused());
+      A.steps.record("risk:" + id, null, A.edit.current()["risk:" + id]);
+      sync();
       fresh = "risk:" + id;
       tell(t("addedSaid", { name: named(Object.assign({ id }, values)) }));
     }
@@ -62,17 +82,23 @@
       if (A.board.locked()) return;
       const r = risk(key.slice(5)), before = A.edit.current()[key] || {};
       if (!r || !A.edit.remove(key)) return tell(A.edit.refused());
-      gone = { key, id: r.id, name: named(r), before };
+      A.steps.record(key, before, null);
+      sync();
       focus = byKeys ? "rk-undo" : null;
-      tell(t("removedSaid", { name: gone.name }));
+      tell(t("removedSaid", { name: named(r) }));
     }
 
+    /* the last change taken back: an addition goes, a removal comes back, a value is as it was */
     function undo() {
-      const back = gone;
-      if (!back || A.board.locked() || saved !== A.base || risk(back.id)) return;
-      if (!A.edit.change({ [back.key]: back.before })) return tell(A.edit.refused());
-      gone = null;
-      tell(t("backSaid", { name: back.name }));
+      if (A.board.locked()) return;
+      if (A.steps.rebase(A.base)) return tell(t("savedSaid"));
+      const before = A.model, key = A.steps.back(before, (patches) => A.edit.change(patches));
+      sync();
+      if (!key) return;
+      const id = key.slice(5), was = before.risks.find((r) => r.id === id), now = risk(id);
+      if (!now) tell(t("removedSaid", { name: named(was) }));
+      else if (!was) tell(t("backSaid", { name: named(now) }));
+      else tell(changed(now, A.typeMeta.edits.risk.fields.filter((f) => was[f] !== now[f])));
     }
 
     /* the cell of an event that is on no mark, or null */
@@ -98,13 +124,13 @@
       if (!button || button.disabled) return;
       if (button.id === "rk-undo") undo();
       else if (button.dataset.add) add(button.dataset.add, null);
-      else remove(button.getAttribute("data-rk-remove"), false);
+      else remove(button.getAttribute("data-rk-remove"), ev.detail === 0); /* 0: pressed by keyboard */
     });
     document.addEventListener("keydown", (ev) => {
       const el = ev.target;
       if (!el.matches || ev.repeat || ev.altKey) return;
       if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === "z") {
-        if (gone && !el.closest("input, textarea, select")) { ev.preventDefault(); undo(); }
+        if (A.steps.count() && !el.closest("input, textarea, select")) { ev.preventDefault(); undo(); }
       } else if (ev.ctrlKey || ev.metaKey) return;
       else if (ev.key === "Enter" && el.matches(".rk-cell")) { ev.preventDefault(); addOn(el.dataset.cell); }
       /* only with the focus on a mark or a row of a view: never in a field or in the lists of the panel */
@@ -113,6 +139,11 @@
         remove(el.getAttribute("data-pick"), true);
       }
     });
+    /* before the list of changes undoes a risk (capture): its steps go with it */
+    document.addEventListener("click", (ev) => {
+      const button = ev.target.closest && ev.target.closest("[data-undo]");
+      if (button && !button.disabled) { A.steps.forget(button.getAttribute("data-undo")); said = ""; }
+    }, true);
     /* a new statement is still the placeholder: coming to it selects it, as Tab does in a line of text */
     document.addEventListener("focusin", (ev) => {
       const el = ev.target;
@@ -120,6 +151,7 @@
     });
 
     function settle() {
+      sync();
       const button = focus && document.getElementById(focus);
       if (button) { button.focus(); focus = null; }
       if (!fresh) return;
@@ -132,6 +164,6 @@
       if (title) { title.focus({ preventScroll: true }); title.select(); }
     }
 
-    return { line, buttons, settle };
+    return { line, buttons, set, settle };
   };
 })();

@@ -12,7 +12,7 @@ The person SHALL be able to add a threat or an opportunity, write its title and 
 - **THEN** the new risk is visible
 
 #### Scenario: Removed by mistake
-- **WHEN** the person removes a risk and presses the Undo beside the message
+- **WHEN** the person removes a risk and presses Undo
 - **THEN** the risk is back with all its fields, those not editable on the page included
 
 #### Scenario: Read back

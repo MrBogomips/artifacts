@@ -70,10 +70,10 @@
   /* why a view is empty: no risk at all, or none under these filters */
   const nothing = (m) => t(m.risks.length ? "none" : "noRisks");
 
-  /* a board with no opportunities yet shows the threats only; one with no risks, the empty matrix of threats */
+  /* the matrix of threats is always there, to add one on; that of opportunities comes with the first */
   function matrixView(m, st) {
-    const risks = shown(m, st), opps = m.risks.some((r) => r.type === "opportunity"), threats = !opps || m.risks.some((r) => r.type === "threat");
-    return `${m.risks.length ? "" : `<p class="rk-empty">${esc(t("noRisks"))}</p>`}${legend(m)}<div class="rk-top">${threats ? matrix(m, "threat", risks) : ""}${opps ? matrix(m, "opportunity", risks) : ""}${topList(m, risks, opps && threats)}</div>`;
+    const risks = shown(m, st), opps = m.risks.some((r) => r.type === "opportunity");
+    return `${m.risks.length ? "" : `<p class="rk-empty">${esc(t("noRisks"))}</p>`}${legend(m)}<div class="rk-top">${matrix(m, "threat", risks)}${opps ? matrix(m, "opportunity", risks) : ""}${m.risks.length ? topList(m, risks, opps) : ""}</div>`;
   }
 
   function registerRow(m, r) {

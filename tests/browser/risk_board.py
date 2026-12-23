@@ -99,7 +99,10 @@ class RiskRun(Edits, Run):
         await frame.fill("#rk-f-owner", "<b>x</b>")
         await frame.press("#rk-f-owner", "Tab")
         self.check("owner" not in json.dumps(await frame.evaluate("() => Artifact.edit.current()")), "markup was taken as an owner")
-        self.check((await frame.inner_text("#rk-error")).strip() != "", "a refused text is not said")
+        self.check((await frame.inner_text("#rk-error-owner")).strip() != "", "a refused text is not said")
+        await frame.fill("#rk-f-owner", await frame.evaluate("() => Artifact.model.risks.find((r) => r.id === 'R-001').owner || ''"))
+        await frame.press("#rk-f-owner", "Tab")
+        self.check((await frame.inner_text("#rk-error-owner")).strip() == "", "an error stays after the text was put right")
         await page.close()
 
     async def tab_order(self):
@@ -188,6 +191,23 @@ class RiskRun(Edits, Run):
             except read_back.ReadBackError as exc:
                 self.check(False, "read_back refuses the answer: %s" % exc)
 
+    async def date_across_redraw(self):
+        """A held answer draws the card again while a date is typed: the date stays, the page does not loop."""
+        page, frame = await self.host()
+        await self.pick(frame, "R-004")
+        await frame.evaluate("() => { window.draws = 0; Artifact.on('drawn', () => { window.draws++; }); }")
+        await frame.focus("#rk-f-review")
+        await page.keyboard.type("05/05/2027", delay=20)
+        await page.evaluate("s => window.send(s)", state(held={"value": {"decision": "changes", "comments": [], "edits": {"risk:R-004": {"impact": 2}}}, "summary": "x"}))
+        await page.wait_for_timeout(300)
+        draws = await asyncio.wait_for(frame.evaluate("() => window.draws"), 5)
+        self.check(draws < 5, "the page was drawn %d times for one answer" % draws)
+        await frame.focus("#rk-f-owner")
+        await page.wait_for_timeout(150)
+        got = await frame.evaluate("() => Artifact.edit.current()['risk:R-004']")
+        self.check(got == {"impact": 2, "review": "2027-05-05"}, "a date typed across a redraw gave %r" % got)
+        await page.close()
+
     async def hostile(self):
         edits = {"risk:R-004": {"impact": "4", "probability": 9, "owner": "<img src=x onerror=window.__x=1>", "strategy": "exploit",
                                 "status": None, "review": "tomorrow", "title": "<b>x</b>", "type": "opportunity"}, "risk:nope": {"impact": 1}, "constructor:x": {"impact": 1}}
@@ -230,7 +250,7 @@ async def main_async(keep):
                 finally:
                     await context.close()
                 return run.failures + ["%s: page error: %s" % (KIND, e) for e in run.errors]
-            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "board", "hostile") + STEPS))
+            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "date_across_redraw", "board", "hostile") + STEPS))
             await browser.close()
         server.shutdown()
     return [problem for problems in found for problem in problems]

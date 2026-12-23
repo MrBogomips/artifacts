@@ -12,6 +12,8 @@
   const risk = (m, id) => m.risks.find((r) => r.id === id);
 
   const adding = window.RBA(st);
+  const narrow = window.matchMedia("(max-width: 620px)");
+  narrow.addEventListener("change", () => A.redraw());
 
   function figures(m) {
     const count = (fn) => m.risks.filter(fn).length;
@@ -31,9 +33,11 @@
     const cats = unique(m.risks.map((r) => r.category || "").filter(Boolean)).map((c) => ["c:" + c, V.category(m, { category: c })]);
     const owners = unique(m.risks.map((r) => (r.owner || "").trim())).sort().map((o) => ["o:" + o, o || t("noOwner")]);
     const aimed = m.risks.some((r) => r.status !== "closed" && RB.targetScore(r) !== null);
+    /* a narrow strip has narrow controls: a short word says which is which */
+    const word = (long, short) => t(narrow.matches ? short : long);
     const targets = aimed ? `<button type="button" class="tool" id="rk-targets" aria-pressed="${st.targets}">${esc(t("targets"))}</button>` : "";
-    return adding.buttons() + targets + (cats.length ? filter("rk-cat", "category", t("allCats"), cats) : "") + filter("rk-owner", "owner", t("allOwners"), owners) +
-      filter("rk-status", "status", t("allStatus"), RB.STATUSES.map((s) => [s, t("st_" + s)])) +
+    return adding.buttons() + targets + (cats.length ? filter("rk-cat", "category", word("allCats", "category"), cats) : "") + filter("rk-owner", "owner", word("allOwners", "ownerShort"), owners) +
+      filter("rk-status", "status", word("allStatus", "status"), RB.STATUSES.map((s) => [s, t("st_" + s)])) +
       `<input type="search" class="field" id="rk-q" placeholder="${esc(t("search"))}" aria-label="${esc(t("search"))}" value="${esc(st.q)}">`;
   }
 
@@ -47,14 +51,15 @@
   function commit(el) {
     const id = el.dataset.risk, field = el.dataset.field, r = risk(A.model, id);
     if (!r || A.board.locked() || (el.validity && el.validity.badInput)) return;
-    const v = read(el, field), was = r[field] ?? null;
+    const v = read(el, field), was = r[field] ?? null, box = document.getElementById("rk-error-" + field);
+    if (box) box.textContent = "";
     if (v === was || (v === null && RB.blank(was))) return;
     let why = "";
     if (field === "risk" && v === null) { el.value = was; why = t("required"); }
     else if (!RB.accepts(A.model, r, field, v)) why = t("badText", { n: RB.MAX_TEXT }); /* the risk may be one just added */
-    else if (!A.edit.change({ ["risk:" + id]: { [field]: v } })) why = A.edit.refused();
-    const box = why && document.getElementById("rk-error");
-    if (box) box.textContent = `${t(field)}: ${why}`;
+    else if (!adding.set("risk:" + id, { [field]: v })) why = A.edit.refused();
+    const said = why && document.getElementById("rk-error-" + field);
+    if (said) said.textContent = `${t(field)}: ${why}`;
   }
 
   const field = (ev) => (ev.target.dataset && ev.target.dataset.field ? ev.target : null);

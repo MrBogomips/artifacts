@@ -15,7 +15,8 @@ FOCUS = ("() => { const a = document.activeElement; return [a.id, a.selectionSta
          "String(a.value).slice(a.selectionStart, a.selectionEnd)] }")
 STUB = "window.claude = { use: () => Promise.resolve({ publish: (html) => { window.__doc = html; return Promise.resolve(); } }) };"
 EMPTY = os.path.join(ROOT, "tests", "fixtures", "risk-board", "valid", "empty.risks.json")
-STEPS = ("starts_empty", "findings_list", "adding", "not_on_a_mark", "filtered", "removing", "emptied", "held", "hostile_additions", "published", "narrow_add")
+STEPS = ("starts_empty", "findings_list", "adding", "not_on_a_mark", "filtered", "removing", "emptied", "held", "hostile_additions", "published", "narrow_add",
+         "one_undo", "card", "empty_matrices", "contrast")
 
 
 def cell(kind, p, i):
@@ -86,7 +87,10 @@ class Edits:
         await page.keyboard.press("Backspace")
         await page.keyboard.press("Tab")
         await self.settle(page)
-        self.check((await frame.evaluate(FOCUS))[0] == "rk-f-probability", "Tab from the statement reached %r" % await frame.evaluate(FOCUS))
+        self.check((await frame.evaluate(FOCUS))[0] == "rk-f-category", "Tab from the statement reached %r" % await frame.evaluate(FOCUS))
+        await page.keyboard.press("Tab")
+        await self.settle(page)
+        self.check((await frame.evaluate(FOCUS))[0] == "rk-f-probability", "Tab from the category reached %r" % await frame.evaluate(FOCUS))
         await page.keyboard.press("Tab")
         await self.settle(page)
         self.check((await frame.evaluate(FOCUS))[0] == "rk-f-impact", "Tab from the probability reached %r" % await frame.evaluate(FOCUS))
@@ -96,7 +100,7 @@ class Edits:
         await frame.press("#rk-f-risk", "Tab")
         await self.settle(page)
         self.check(await frame.input_value("#rk-f-risk") == "If the peak comes, checkout stop", "an empty statement was kept")
-        self.check((await frame.inner_text("#rk-error")).strip() != "", "an empty statement is refused in silence")
+        self.check((await frame.inner_text("#rk-error-risk")).strip() != "", "an empty statement is refused in silence")
         await frame.fill("#rk-f-title", "")
         await frame.press("#rk-f-title", "Tab")
         await self.settle(page)
@@ -169,12 +173,14 @@ class Edits:
         await self.settle(page)
         self.check(await frame.evaluate(data) is None and await frame.evaluate(EDITS) == {"risk:R-004": None}, "Delete on a mark: %r" % await frame.evaluate(EDITS))
         said = await frame.inner_text("#rk-say")
-        self.check("R-004" in said and "removed" in said, "the strip says %r" % said)
+        self.check("R-004" in said and said.startswith("Removed"), "the strip says %r" % said)
         self.check((await frame.evaluate(FOCUS))[0] == "rk-undo", "the focus is not on Undo: %r" % await frame.evaluate(FOCUS))
         await page.keyboard.press("Enter")
         await self.settle(page)
         self.check(await frame.evaluate(data) == before, "Undo did not give back the risk as it was: %r" % await frame.evaluate(data))
-        self.check(await frame.locator("#rk-undo").count() == 0, "Undo stays after it was used")
+        await frame.click("#rk-undo")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {} and await frame.is_disabled("#rk-undo"), "the owner was not taken back: %r" % await frame.evaluate(EDITS))
         await frame.evaluate("() => { location.hash = 'register' }")
         await self.settle(page)
         await frame.focus('#drawing tr[data-pick="risk:R-002"]')
@@ -193,7 +199,9 @@ class Edits:
         self.check("Removed" in listed and "R-003 " in listed, "the changes list: %r" % listed)
         await frame.click('#panel [data-undo="risk:R-003"]')
         await self.settle(page)
-        self.check(await frame.locator("#rk-undo").count() == 0, "the strip's Undo stays after Undo in Changes")
+        self.check(await frame.is_disabled("#rk-undo"), "the strip's Undo stays after Undo in Changes")
+        said = await frame.evaluate("() => document.querySelector('#rk-say').textContent")
+        self.check("R-003" not in said, "after Undo in Changes the strip still says %r" % said)
         await frame.click('[data-add="threat"]')
         await self.settle(page)
         await frame.focus('#drawing tr[data-pick="risk:R-013"]')
@@ -311,7 +319,7 @@ class Edits:
         doc = await page.evaluate("JSON.parse(window.__doc.split('id=\"model\">')[1].split('</script>')[0])")
         ids = [r["id"] for r in doc["risks"]]
         self.check("R-013" in ids and "R-002" not in ids and await page.evaluate("Artifact.edit.count()") == 0, "saved: %r" % ids)
-        self.check(await page.locator("#rk-undo").count() == 0 and "Saved" in await page.inner_text("#rk-say"), "after Save the strip still offers Undo")
+        self.check(await page.is_disabled("#rk-undo") and "Saved" in await page.inner_text("#rk-say"), "after Save the strip still offers Undo")
         await page.keyboard.press("ControlOrMeta+z")
         await self.settle(page)
         self.check(await page.evaluate(EDITS) == {} and not errors, "Ctrl Z after Save: %r %r" % (await page.evaluate(EDITS), errors))
@@ -336,4 +344,103 @@ class Edits:
         for selector in ('[data-add="threat"]', '[data-add="opportunity"]', "#rk-undo"):
             box = await page.locator(selector).bounding_box()
             self.check(bool(box) and box["x"] >= 0 and box["x"] + box["width"] <= 390, "%s is out of sight at 390px: %r" % (selector, box))
+        await page.close()
+
+    async def one_undo(self):
+        """One Undo for every change, the last first; the message never stands for another change."""
+        page = await self.open_sized("sample", 1280, 800)
+        frame = page.main_frame
+        self.check(await frame.is_disabled("#rk-undo"), "Undo is offered with nothing changed")
+        await frame.focus('#drawing [data-pick="risk:R-003"]')
+        await page.keyboard.press("Delete")
+        await self.settle(page)
+        await frame.click('[data-add="threat"]')
+        await self.settle(page)
+        await frame.click("#rk-undo")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {"risk:R-003": None}, "Undo after adding: %r" % await frame.evaluate(EDITS))
+        await frame.click("#rk-undo")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {}, "Undo after that: %r" % await frame.evaluate(EDITS))
+        await self.pick(frame, "R-004")
+        await frame.fill("#rk-f-title", "Peak")
+        await frame.press("#rk-f-title", "Tab")
+        await self.settle(page)
+        await frame.select_option("#rk-f-impact", "2")
+        await self.settle(page)
+        said = await frame.inner_text("#rk-say")
+        self.check(said.startswith("Changed") and "Impact" in said, "the message after a value: %r" % said)
+        await frame.click("#rk-undo")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {"risk:R-004": {"title": "Peak"}}, "Undo of a value: %r" % await frame.evaluate(EDITS))
+        await frame.focus("#drawing .rk-cell")
+        await page.keyboard.press("ControlOrMeta+z")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {}, "Ctrl Z of a text: %r" % await frame.evaluate(EDITS))
+        await frame.click('[data-add="opportunity"]')
+        await self.settle(page)
+        await frame.focus("#drawing .rk-cell")
+        await page.keyboard.press("ControlOrMeta+z")
+        await self.settle(page)
+        self.check(await frame.evaluate(EDITS) == {} and await frame.is_disabled("#rk-undo"), "Ctrl Z of an addition: %r" % await frame.evaluate(EDITS))
+        await page.close()
+
+    async def card(self):
+        """Remove in sight at the top, the fields in order, the keyboard's focus kept, a refusal under its field."""
+        for name, width, height in (("sample", 980, 640), ("italian", 390, 800)):
+            page = await self.open_sized(name, width, height)
+            frame = page.main_frame
+            await self.pick(frame, "R-001")
+            box = await frame.locator("[data-rk-remove]").bounding_box()
+            self.check(bool(box) and box["y"] + box["height"] <= height, "%d: Remove is below the fold: %r" % (width, box))
+            order = await frame.evaluate("() => [...document.querySelectorAll('#panel [data-field]')].map((e) => e.dataset.field)")
+            self.check(order == ["title", "risk", "category", "probability", "impact", "strategy", "response", "owner", "status", "review",
+                                 "targetProbability", "targetImpact"], "the order of the fields: %r" % order)
+            await frame.fill("#rk-f-risk", "")
+            await frame.press("#rk-f-risk", "Tab")
+            await self.settle(page)
+            where = await frame.evaluate("() => { const e = document.querySelector('#rk-error-risk'); return [e.textContent !== '', "
+                                         "e.getBoundingClientRect().top - document.querySelector('#rk-f-risk').getBoundingClientRect().bottom] }")
+            self.check(where[0] and 0 <= where[1] <= 12, "%d: the refusal is not under the statement: %r" % (width, where))
+            await frame.focus("[data-rk-remove]")
+            await page.keyboard.press("Enter")
+            await self.settle(page)
+            self.check((await frame.evaluate(FOCUS))[0] == "rk-undo", "%d: Remove by keyboard leaves the focus on %r" % (width, await frame.evaluate(FOCUS)))
+            said = await frame.inner_text("#rk-say")
+            self.check(said.startswith(("Removed", "Rimosso")), "the message does not start with the verb: %r" % said)
+            if width == 390:
+                tall = (await frame.locator("#strip").bounding_box())["height"]
+                self.check(tall <= 125, "the strip takes %dpx at 390px" % tall)
+                self.check(await frame.evaluate("() => document.documentElement.scrollWidth") <= 390, "the page is wider than 390px")
+            await page.close()
+
+    async def empty_matrices(self):
+        page = await self.open_sized("empty", 1280, 800)
+        frame = page.main_frame
+        kinds = "() => [...document.querySelectorAll('.rk-cell:first-of-type, .rk-matrix')].length && " \
+                "[...new Set([...document.querySelectorAll('.rk-cell')].map((c) => c.dataset.cell.split('|')[0]))]"
+        self.check(await frame.evaluate(kinds) == ["threat"], "an empty register shows %r" % await frame.evaluate(kinds))
+        text = await frame.inner_text("#drawing")
+        said = text.count("No risks yet") + text.count("Ancora nessun rischio")
+        self.check(said == 1, "'No risks yet' is said %d times" % said)
+        await frame.click('[data-add="opportunity"]')
+        await self.settle(page)
+        self.check(await frame.evaluate(kinds) == ["threat", "opportunity"], "after the first opportunity: %r" % await frame.evaluate(kinds))
+        await page.close()
+
+    async def contrast(self):
+        """The score of a tinted cell is read at 4.5:1 or more, with the colors of the simulated board too."""
+        page, frame = await self.host()
+        await page.evaluate("s => window.send(s)", state())
+        await self.settle(page)
+        ratios = await frame.evaluate("""() => {
+          const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+          const lum = (color) => { c.fillStyle = color; c.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          return [...document.querySelectorAll('.rk-cell .rk-key .data')].map((e) => {
+            const a = lum(getComputedStyle(e).color), b = lum(getComputedStyle(e.closest('.rk-cell')).backgroundColor);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); });
+        }""")
+        self.check(len(ratios) > 0 and min(ratios) >= 4.5, "a cell's score at %.2f:1" % min(ratios or [0]))
         await page.close()

@@ -38,28 +38,30 @@
   const area = (r, f, rows) => `<textarea${attrs(r, f)} rows="${rows}" maxlength="${RB.MAX_TEXT}"${locked()}>${esc(r[f] || "")}</textarea>`;
   /* one of the register's categories where it declares them, else free text */
   const categoryField = (m, r) => (m.categories ? select(r, "category", [null].concat(m.categories.map((c) => c.id))) : area(r, "category", 1));
-  const removal = (r) => `<p class="rk-remove"><button type="button" class="tool" data-rk-remove="risk:${esc(r.id)}"${locked()}>${esc(t("remove"))}</button>` +
-    ` <span class="muted">${esc(t("closedStays"))}</span></p>`;
+  /* what the card says first: the type and id, and Remove beside them */
+  const head = (r) => `<div class="rk-head"><span class="card-kind">${esc(t("ty_" + r.type))} \u00b7 ${esc(r.id)}</span>` +
+    `<button type="button" class="tool" id="rk-remove" data-rk-remove="risk:${esc(r.id)}"${locked()}>${esc(t("remove"))}</button></div>` +
+    `<p class="rk-remove muted">${esc(t("closedStays"))}</p>`;
+
+  /* a row of the card: [field or "", label, content]; a field's refusal is said under it */
+  const row = ([f, k, v]) => `<dt>${esc(k)}</dt><dd>${v}${f ? `<p class="rk-error" id="rk-error-${f}" role="alert"></p>` : ""}</dd>`;
 
   function card(key, m) {
     const r = key.startsWith("risk:") ? byId(m, key.slice(5)) : null;
     if (!r) return null;
     const steps = Array.from({ length: RB.scale(m) }, (_, k) => k + 1), target = RB.targetScore(r);
+    const pick = (f, values) => [f, t(f), select(r, f, values)], write = (f, rows) => [f, t(f), area(r, f, rows)];
     const rows = [
-      [t("title"), area(r, "title", 2)], [t("risk"), area(r, "risk", 4)],
-      [t("level"), V.levelText(m, r) + ` <span class="muted data">${r.probability} \u00d7 ${r.impact}</span>`],
-      [t("probability"), select(r, "probability", steps)], [t("impact"), select(r, "impact", steps)],
-      [t("targetProbability"), select(r, "targetProbability", [null].concat(steps))], [t("targetImpact"), select(r, "targetImpact", [null].concat(steps))],
-      target !== null && [t("target"), V.levelText(m, r, target)],
-      [t("strategy"), select(r, "strategy", [null].concat(RB.STRATEGIES[r.type]))],
-      [t("response"), area(r, "response", 4)], [t("owner"), area(r, "owner", 1)],
-      [t("status"), select(r, "status", RB.STATUSES)],
-      [t("review"), `<input type="date"${attrs(r, "review")} value="${esc(r.review || "")}"${locked()}>` + (RB.overdue(m, r) ? ` <b class="rk-late">${esc(t("lateMark"))}</b>` : "")],
-      [t("category"), categoryField(m, r)], r.raised && [t("raised"), A.date(r.raised)],
+      write("title", 2), write("risk", 4), ["category", t("category"), categoryField(m, r)],
+      pick("probability", steps), pick("impact", steps),
+      ["", t("level"), V.levelText(m, r) + ` <span class="muted data">${r.probability} \u00d7 ${r.impact}</span>`],
+      pick("strategy", [null].concat(RB.STRATEGIES[r.type])), write("response", 4), write("owner", 1), pick("status", RB.STATUSES),
+      ["review", t("review"), `<input type="date"${attrs(r, "review")} value="${esc(r.review || "")}"${locked()}>` + (RB.overdue(m, r) ? ` <b class="rk-late">${esc(t("lateMark"))}</b>` : "")],
+      pick("targetProbability", [null].concat(steps)), pick("targetImpact", [null].concat(steps)),
+      target !== null && ["", t("target"), V.levelText(m, r, target)],
+      r.raised && ["", t("raised"), A.date(r.raised)],
     ].filter(Boolean);
-    return { kind: `${t("ty_" + r.type)} \u00b7 ${r.id}`, title: V.name(r),
-      html: `<dl class="rk-card">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>` +
-        `<p class="rk-error" id="rk-error" role="alert"></p>${removal(r)}` };
+    return { kind: "", title: V.name(r), html: head(r) + `<dl class="rk-card">${rows.map(row).join("")}</dl>` };
   }
 
   window.RBP = { findings, info, card, valueLabel };

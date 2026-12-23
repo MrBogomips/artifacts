@@ -40,4 +40,4 @@ Dragging a risk to another cell; editing the scale, the levels and the categorie
 
 ## Impact
 
-`skills/risk-board/`, its tests, `AGENTS.md`, manifest. In the shared page, a defect found on the way: what was typed right after Tab, while the page was still drawing, was lost or mixed up on every editable page.
+`skills/risk-board/`, its tests, `AGENTS.md`, manifest. The roadmap's undo steps move to the shared page, its behavior unchanged. In the shared page, a defect found on the way: what was typed right after Tab, while the page was still drawing, was lost or mixed up on every editable page. A date being typed while a held answer arrived made the page draw without end.
