@@ -1,0 +1,68 @@
+{
+ "note": "The same with a deadline missed on the successor: no negative float on the activity in progress.",
+ "model": {
+  "meta": {
+   "title": "SS from work in progress",
+   "lang": "en",
+   "start": "2026-01-05",
+   "statusDate": "2026-01-09"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 10,
+    "start": "2026-01-05",
+    "progress": 50
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 20,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "SS",
+      "lag": 7
+     }
+    ],
+    "deadline": "2026-02-06"
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-02-10",
+  "paths": [
+   [
+    "B"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-05",
+    "2026-01-16",
+    null,
+    "2026-02-10",
+    17
+   ],
+   "B": [
+    "2026-01-14",
+    "2026-02-10",
+    "2026-01-12",
+    "2026-02-06",
+    -2
+   ]
+  },
+  "findings": [
+   {
+    "kind": "deadline",
+    "id": "B",
+    "days": 2
+   },
+   {
+    "kind": "open-end",
+    "id": "B"
+   }
+  ]
+ }
+}

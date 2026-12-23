@@ -1,0 +1,38 @@
+{
+ "meta": {
+  "title": "Portale clienti: stato",
+  "period": {
+   "from": "2026-12-01",
+   "to": "2026-12-18"
+  }
+ },
+ "overall": {
+  "health": "amber",
+  "reason": "Il collaudo è in ritardo."
+ },
+ "summary": [
+  "Il portale è in collaudo."
+ ],
+ "risks": [
+  {
+   "id": "constructor",
+   "title": "Ritardo",
+   "level": "low"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Registro",
+   "read": false
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Collaudo",
+   "plan": "2027-01-15",
+   "forecast": "2027-01-22",
+   "deadline": "2027-01-20"
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "note": "Status date: work done, in progress (one before its predecessor ends) and not started",
+ "model": {
+  "meta": {
+   "title": "Status date: work done, in progress (one before its predecessor ends) and not started",
+   "lang": "en",
+   "start": "2026-01-05",
+   "statusDate": "2026-01-09"
+  },
+  "activities": [
+   {
+    "id": "K",
+    "name": "K",
+    "duration": 0,
+    "start": "2026-01-05",
+    "finish": "2026-01-05",
+    "progress": 100
+   },
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 5,
+    "predecessors": [
+     {
+      "id": "K"
+     }
+    ],
+    "start": "2026-01-05",
+    "finish": "2026-01-08",
+    "progress": 100
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 10,
+    "predecessors": [
+     {
+      "id": "A"
+     }
+    ],
+    "start": "2026-01-07",
+    "progress": 40
+   },
+   {
+    "id": "C",
+    "name": "C",
+    "duration": 3,
+    "predecessors": [
+     {
+      "id": "A"
+     }
+    ]
+   },
+   {
+    "id": "D",
+    "name": "D",
+    "duration": 4,
+    "predecessors": [
+     {
+      "id": "B"
+     }
+    ]
+   },
+   {
+    "id": "E",
+    "name": "E",
+    "duration": 2,
+    "predecessors": [
+     {
+      "id": "D"
+     }
+    ],
+    "start": "2026-01-08",
+    "progress": 50
+   },
+   {
+    "id": "N",
+    "name": "N",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "A"
+     }
+    ]
+   },
+   {
+    "id": "M",
+    "name": "M",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "D"
+     },
+     {
+      "id": "C"
+     },
+     {
+      "id": "E"
+     }
+    ]
+   }
+  ],
+  "baselines": [
+   {
+    "id": "B-01",
+    "name": "Initial",
+    "approved": "2025-12-19",
+    "dates": {
+     "K": {
+      "start": "2026-01-02",
+      "finish": "2026-01-02"
+     },
+     "A": {
+      "start": "2026-01-05",
+      "finish": "2026-01-08"
+     },
+     "B": {
+      "start": "2026-01-07",
+      "finish": "2026-01-15"
+     },
+     "C": {
+      "start": "2026-01-07",
+      "finish": "2026-01-09"
+     },
+     "M": {
+      "start": "2026-01-21",
+      "finish": "2026-01-21"
+     }
+    }
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-23",
+  "paths": [
+   [
+    "B",
+    "D",
+    "M"
+   ]
+  ],
+  "activities": {
+   "K": [
+    "2026-01-05",
+    "2026-01-05",
+    null,
+    null,
+    null
+   ],
+   "A": [
+    "2026-01-05",
+    "2026-01-08",
+    null,
+    null,
+    null
+   ],
+   "B": [
+    "2026-01-07",
+    "2026-01-19",
+    null,
+    "2026-01-19",
+    0
+   ],
+   "C": [
+    "2026-01-12",
+    "2026-01-14",
+    "2026-01-21",
+    "2026-01-23",
+    7
+   ],
+   "D": [
+    "2026-01-20",
+    "2026-01-23",
+    "2026-01-20",
+    "2026-01-23",
+    0
+   ],
+   "E": [
+    "2026-01-08",
+    "2026-01-12",
+    null,
+    "2026-01-23",
+    9
+   ],
+   "N": [
+    "2026-01-12",
+    "2026-01-12",
+    "2026-01-23",
+    "2026-01-23",
+    9
+   ],
+   "M": [
+    "2026-01-23",
+    "2026-01-23",
+    "2026-01-23",
+    "2026-01-23",
+    0
+   ]
+  },
+  "findings": [
+   {
+    "kind": "baseline",
+    "id": "M",
+    "days": 2
+   },
+   {
+    "kind": "open-end",
+    "id": "N"
+   },
+   {
+    "kind": "overdue",
+    "id": "C"
+   }
+  ],
+  "variance": {
+   "K": 1,
+   "A": 0,
+   "B": 2,
+   "C": 3,
+   "M": 2
+  }
+ }
+}

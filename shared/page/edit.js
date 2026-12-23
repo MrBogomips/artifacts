@@ -17,6 +17,7 @@
 
   var A = window.Artifact;
   var copied = '';      /* '' | 'done' | 'manual': what Copy did last */
+  var refused = '';     /* why the last change was not taken, '' when it was */
 
   function kinds() { return A.typeMeta.edits || {}; }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -73,10 +74,11 @@
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
   /* The views are drawn again when the pointer is up: a field that loses the focus to a press changes the
-     model on the press, and drawing then would replace what is under the pointer, so the click would be lost. */
-  var pointerDown = false, owed = false;
+     model on the press, and drawing then would replace what is under the pointer, so the click would be lost.
+     After Tab they are drawn when the focus has moved, or the field it moves to would be replaced under it. */
+  var pointerDown = false, tabbing = false, owed = false;
   function redrawLater() {
-    if (!pointerDown) { A.redraw(); return; }
+    if (!pointerDown && !tabbing) { A.redraw(); return; }
     owed = true;
     renderBar();
     A.board.changed();
@@ -86,17 +88,35 @@
     pointerDown = false;
     if (owed) { owed = false; setTimeout(function () { A.redraw(); }, 0); }
   }
+  /* nothing is typed yet in the field Tab arrived at, so the panel around it is drawn again too */
+  function tabbed() {
+    tabbing = false;
+    if (!owed || pointerDown) return;
+    owed = false;
+    A.fill.untouched = true;
+    /* the redraw is asynchronous: the mark stays until it is done */
+    Promise.resolve(A.redraw()).finally(function () { A.fill.untouched = false; });
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Tab' || tabbing) return;
+    tabbing = true;
+    setTimeout(tabbed, 0);
+  }, true);
   document.addEventListener('pointerdown', function () { pointerDown = true; }, true);
   document.addEventListener('pointerup', pointerUp, true);
   document.addEventListener('pointercancel', pointerUp, true);
   document.addEventListener('dragend', pointerUp, true);
 
   function change(patches) {
-    if (A.board.locked()) return;
-    A.model = apply(A.model, patches);
+    if (A.board.locked()) return false;
+    var next = apply(A.model, patches);
+    refused = A.edit.refusal(next) || '';
+    if (refused) { A.panel.refresh(); return false; }
+    A.model = next;
     copied = '';
     if (A.save) A.save.clear();
     redrawLater();
+    return true;
   }
 
   function undo(key) {
@@ -111,7 +131,7 @@
      values (text of reasonable length, finite numbers, booleans, null) that the type accepts; the rest is dropped.
      The board holds whatever any program put in an answer, so nothing of it reaches the views unchecked. */
   function plainValue(v) {
-    return v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 200);
+    return v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 2000);
   }
   function clean(edits) {
     var out = {};
@@ -130,6 +150,8 @@
   /* take the board's held edits (or none) as the page's; the views follow */
   function adopt(edits) {
     var next = apply(A.base, clean(edits));
+    if (A.edit.refusal(next)) next = A.base;
+    refused = '';
     if (same(diff(A.base, next), current())) return;
     A.model = next;
     copied = '';
@@ -140,7 +162,12 @@
     labels: { element: function (key) { return key; }, field: function (f) { return f; }, value: function (f, v) { return v === null ? '\u2014' : String(v); } },
     diff: diff, apply: apply, current: current, count: count, change: change, undo: undo, adopt: adopt, clean: clean,
     /* a type that knows more of its values (a sprint that exists, a number that makes sense) replaces this */
-    accepts: function () { return true; }
+    accepts: function () { return true; },
+    /* a type whose fields depend on one another replaces this: the text that says why a model cannot stand,
+       '' when it can. A change or an undo that leads to such a model is not applied (change returns false)
+       and the Changes tab shows the text; held edits that lead to one are dropped. */
+    refusal: function () { return ''; },
+    refused: function () { return refused; }
   };
 
   /* ---------- the Changes tab ---------- */
@@ -149,7 +176,8 @@
 
   function changesHtml() {
     var edits = current(), keys = Object.keys(edits), L = A.edit.labels, off = A.board.locked() ? ' disabled' : '';
-    if (!keys.length) return '<p class="muted">' + esc(A.t('No changes yet: what you change is listed here, each with its Undo.')) + '</p>';
+    var no = refused ? '<p role="alert"><b>' + esc(refused) + '</b></p>' : '';
+    if (!keys.length) return no + '<p class="muted">' + esc(A.t('No changes yet: what you change is listed here, each with its Undo.')) + '</p>';
     var items = keys.map(function (key) {
       var kind = key.split(':')[0], was = listOf(A.base, kinds()[kind].list).filter(function (x) { return keyOf(kind, x) === key; })[0] || {};
       return '<li><b>' + esc(L.element(key)) + '</b>' + Object.keys(edits[key]).map(function (f) {
@@ -157,7 +185,7 @@
       }).join('') + '<button type="button" class="tool" data-undo="' + esc(key) + '"' + off + '>' + esc(A.t('Undo')) + '</button></li>';
     }).join('');
     var tail = copied === 'manual' ? '<textarea id="edit-copy-text" class="field" readonly rows="6">' + esc(copyText()) + '</textarea>' : '';
-    return '<ul class="change-list">' + items + '</ul><p class="own"><button type="button" class="tool" id="edit-copy">' + esc(A.t('Copy the changes')) +
+    return no + '<ul class="change-list">' + items + '</ul><p class="own"><button type="button" class="tool" id="edit-copy">' + esc(A.t('Copy the changes')) +
       '</button> ' + (copied === 'done' ? esc(A.t('Copied: paste them in the chat.')) : '') + '</p>' + tail;
   }
 

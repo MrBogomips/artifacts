@@ -1,0 +1,37 @@
+{
+ "model": {
+  "meta": {
+   "title": "T",
+   "lang": "en",
+   "period": {
+    "from": "2026-12-07",
+    "to": "2026-12-18"
+   }
+  },
+  "overall": {
+   "health": "green",
+   "reason": "On plan."
+  },
+  "dimensions": [
+   {
+    "id": "budget",
+    "name": "Budget",
+    "health": "green",
+    "reason": "r"
+   }
+  ],
+  "budget": {
+   "unit": "EUR",
+   "total": 100,
+   "planned": 50,
+   "spent": 40,
+   "forecast": 120
+  }
+ },
+ "findings": [
+  [
+   "over-budget",
+   "budget:budget"
+  ]
+ ]
+}

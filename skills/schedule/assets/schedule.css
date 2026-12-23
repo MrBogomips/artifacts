@@ -1,0 +1,61 @@
+/* What only the schedule lays out: the Gantt (names column, time scale, bars, baseline, milestones, today),
+   the critical path's chains and the legend. The roles are the shared ones (page.css: bar, edge, group;
+   views.css); every color, font and geometry value is a token of the theme. */
+
+.sch-gantt { --names: 300px; --row: 30px; width: max-content; background: var(--surface); border: 1px solid var(--grid); }
+.sch-head, .sch-body { display: flex; }
+.sch-head { position: sticky; top: 0; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--grid); }
+.sch-corner, .sch-names { position: sticky; left: 0; z-index: 2; flex: none; width: var(--names); background: var(--surface);
+                          border-right: 1px solid var(--grid); }
+.sch-corner { align-self: stretch; display: flex; align-items: center; padding: 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.sch-names { padding-bottom: 4px; }
+.sch-axis, .sch-chart { display: block; flex: none; }
+.sch-name { display: flex; align-items: center; gap: 6px; height: var(--row); padding: 0 8px; box-sizing: border-box; font-size: 12px; white-space: nowrap; }
+.sch-name.phase { color: var(--ink); font-weight: 700; border-left: 4px solid var(--c, var(--accent)); }
+.sch-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sch-dur { color: var(--ink-2); font-size: 11px; }
+.sch-tag { flex: none; padding: 0 4px; color: var(--ink); border: var(--stroke) solid var(--mark); border-radius: min(var(--radius), 4px);
+           font: 700 11px/1.4 var(--font-body); }
+
+.sch-tick { fill: var(--ink-2); font: 11px var(--font-data); }
+.sch-grid { stroke: var(--grid); stroke-width: 1px; }
+.sch-off { fill: var(--grid); opacity: .5; }
+.sch-today { stroke: var(--ink); stroke-width: var(--stroke); stroke-dasharray: 4 3; }
+.sch-hit { fill: transparent; }
+.sch-base { fill: none; stroke: var(--line); stroke-width: 1px; }
+.sch-mile.done { fill: var(--c, var(--accent)); }
+.sch-crit { fill: none; stroke: var(--mark); stroke-width: 2px; }
+.sch-chart .edge-hit { display: none; }
+.sch-chart .edge-group { cursor: default; }
+
+/* the picked activity and its neighbours; the rest dims */
+.sch-gantt .sch-act.is-picked { outline: none; }
+.sch-act.is-picked .bar, .sch-act.is-picked .sch-mile { stroke: var(--mark); stroke-width: calc(var(--stroke) + 1.5px); }
+.sch-act:focus-visible { outline: none; }
+.sch-name.near { background: color-mix(in oklab, var(--mark) var(--highlight-mix), var(--node)); }
+.sch-gantt.hovering .sch-act:not(.near), .sch-gantt.hovering .sch-name[data-pick]:not(.near) { opacity: var(--dim); }
+
+.sch-view { width: max-content; } /* holds the legend, which stays in sight as the time scrolls */
+.sch-legend { position: sticky; left: 0; width: fit-content; max-width: min(100%, 100vw - 40px); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 0; color: var(--ink-2); }
+.sch-key { display: inline-block; width: 16px; height: 9px; border: 2px solid var(--mark); box-sizing: border-box; }
+.sch-key.base { height: 5px; border: 1px solid var(--line); }
+.sch-key.today { width: 0; height: 12px; border: 0; border-left: 2px dashed var(--ink); }
+
+.sch-panel { margin-bottom: 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
+.sch-panel .details { min-width: 640px; }
+.sch-panel .details.wrap td.num { white-space: nowrap; }
+.sch-chains { margin: 0; padding: 0; list-style: none; }
+.sch-chains > li + li { margin-top: 10px; }
+.sch-chains ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.sch-chains ol li { display: flex; align-items: center; gap: 6px; }
+.sch-chains ol li + li::before { content: "\2192"; color: var(--ink-2); }
+.sch-fig { font-size: 13px; }
+.sch-desc { padding: 10px; border: 1px solid var(--grid); border-radius: min(var(--radius), 8px); white-space: pre-wrap; font-size: 13px; }
+
+@media (max-width: 620px) {
+  .sch-gantt { --names: 170px; }
+  .sch-dur { display: none; }
+  .sch-name { gap: 4px; padding: 0 6px; }
+  /* the tag shrinks to its outline, its word in the title, so that the name stays readable */
+  .sch-name .sch-tag { width: 11px; height: 8px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 100%; border-width: 2px; border-radius: 0; }
+}

@@ -1,0 +1,113 @@
+{
+ "note": "FS with a lag and a lead, milestones at both ends",
+ "model": {
+  "meta": {
+   "title": "FS with a lag and a lead, milestones at both ends",
+   "lang": "en",
+   "start": "2026-01-05"
+  },
+  "activities": [
+   {
+    "id": "K",
+    "name": "K",
+    "duration": 0
+   },
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 5,
+    "predecessors": [
+     {
+      "id": "K"
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 3,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "FS",
+      "lag": 2
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "C",
+    "duration": 4,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "FS",
+      "lag": -2
+     }
+    ]
+   },
+   {
+    "id": "M",
+    "name": "M",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "B"
+     },
+     {
+      "id": "C"
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-16",
+  "paths": [
+   [
+    "K",
+    "A",
+    "B",
+    "M"
+   ]
+  ],
+  "activities": {
+   "K": [
+    "2026-01-05",
+    "2026-01-05",
+    "2026-01-05",
+    "2026-01-05",
+    0
+   ],
+   "A": [
+    "2026-01-05",
+    "2026-01-09",
+    "2026-01-05",
+    "2026-01-09",
+    0
+   ],
+   "B": [
+    "2026-01-14",
+    "2026-01-16",
+    "2026-01-14",
+    "2026-01-16",
+    0
+   ],
+   "C": [
+    "2026-01-08",
+    "2026-01-13",
+    "2026-01-13",
+    "2026-01-16",
+    3
+   ],
+   "M": [
+    "2026-01-16",
+    "2026-01-16",
+    "2026-01-16",
+    "2026-01-16",
+    0
+   ]
+  },
+  "findings": []
+ }
+}

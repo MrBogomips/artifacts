@@ -1,0 +1,141 @@
+{
+ "note": "SS and FF, with lags and leads",
+ "model": {
+  "meta": {
+   "title": "SS and FF, with lags and leads",
+   "lang": "en",
+   "start": "2026-01-05"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 10
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 4,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "SS",
+      "lag": 3
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "C",
+    "duration": 5,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "SS",
+      "lag": -2
+     }
+    ]
+   },
+   {
+    "id": "D",
+    "name": "D",
+    "duration": 3,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "FF"
+     }
+    ]
+   },
+   {
+    "id": "E",
+    "name": "E",
+    "duration": 4,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "FF",
+      "lag": -2
+     }
+    ]
+   },
+   {
+    "id": "F",
+    "name": "F",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "B"
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-16",
+  "paths": [
+   [
+    "A",
+    "D"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-05",
+    "2026-01-16",
+    "2026-01-05",
+    "2026-01-16",
+    0
+   ],
+   "B": [
+    "2026-01-08",
+    "2026-01-13",
+    "2026-01-13",
+    "2026-01-16",
+    3
+   ],
+   "C": [
+    "2026-01-05",
+    "2026-01-09",
+    "2026-01-12",
+    "2026-01-16",
+    5
+   ],
+   "D": [
+    "2026-01-14",
+    "2026-01-16",
+    "2026-01-14",
+    "2026-01-16",
+    0
+   ],
+   "E": [
+    "2026-01-09",
+    "2026-01-14",
+    "2026-01-13",
+    "2026-01-16",
+    2
+   ],
+   "F": [
+    "2026-01-13",
+    "2026-01-13",
+    "2026-01-16",
+    "2026-01-16",
+    3
+   ]
+  },
+  "findings": [
+   {
+    "kind": "open-end",
+    "id": "C"
+   },
+   {
+    "kind": "open-end",
+    "id": "D"
+   },
+   {
+    "kind": "open-end",
+    "id": "E"
+   }
+  ]
+ }
+}

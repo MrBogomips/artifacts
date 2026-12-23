@@ -1,0 +1,12 @@
+{
+ "meta": {
+  "title": "P"
+ },
+ "activities": [
+  {
+   "id": "A",
+   "name": "Activity A",
+   "duration": 2
+  }
+ ]
+}

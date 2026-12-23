@@ -1,0 +1,8 @@
+{
+  "summary": "Status report: overall health with its reason, the decisions needed and one card per dimension on one screen, then the detail and the sources",
+  "models": ".status.json",
+  "scripts": [],
+  "languages": ["it", "en"],
+  "shared": ["page/lang-it.js", "page/views.js"],
+  "styles": ["page/views.css"]
+}

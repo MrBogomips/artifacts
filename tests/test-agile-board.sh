@@ -28,7 +28,7 @@ out=$(cd "$ROOT" && python3 -I -m unittest discover -s tests/py -p 'test_agile*.
     || fail "tests/py" "the Python tests of the agile board failed: $out"
 
 if command -v node >/dev/null 2>&1; then
-    out=$(cd "$ROOT" && node --test tests/js/*.mjs 2>&1) || fail "tests/js" "the JavaScript tests failed: $out"
+    out=$(cd "$ROOT" && node --test tests/js/test-agile-board*.mjs tests/js/test-edit.mjs 2>&1) || fail "tests/js" "the JavaScript tests failed: $out"
 else
     echo "test-agile-board: node is not on PATH, the JavaScript tests were skipped" >&2
 fi

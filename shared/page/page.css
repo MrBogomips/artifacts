@@ -269,6 +269,7 @@ body:not(.on-board) .board { display: none; }
 .edge      { fill: none; stroke: var(--line); stroke-width: var(--stroke); }
 .edge-head { fill: var(--line); }
 .edge.mark { stroke: var(--mark); stroke-width: calc(var(--stroke) + 0.75px); }
+.edge.mark ~ .edge-head { fill: var(--mark); }
 .edge.dashed { stroke-dasharray: 7 5; }
 .edge-hit  { fill: none; stroke: transparent; stroke-width: 12px; }
 

@@ -1,0 +1,135 @@
+{
+ "note": "Days off inside a lag and under a constraint and a milestone",
+ "model": {
+  "meta": {
+   "title": "Days off inside a lag and under a constraint and a milestone",
+   "lang": "en",
+   "start": "2026-01-05"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 3
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 2,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "FS",
+      "lag": 2
+     }
+    ]
+   },
+   {
+    "id": "M",
+    "name": "M",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "B"
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "C",
+    "duration": 1,
+    "start": "2026-01-10"
+   },
+   {
+    "id": "N",
+    "name": "N",
+    "duration": 0,
+    "start": "2026-01-12"
+   },
+   {
+    "id": "O",
+    "name": "O",
+    "duration": 0,
+    "start": "2026-01-07"
+   }
+  ],
+  "calendar": {
+   "daysOff": [
+    "2026-01-07",
+    {
+     "from": "2026-01-12",
+     "to": "2026-01-13",
+     "name": "closure"
+    }
+   ]
+  }
+ },
+ "expected": {
+  "finish": "2026-01-16",
+  "paths": [
+   [
+    "A",
+    "B",
+    "M"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-05",
+    "2026-01-08",
+    "2026-01-05",
+    "2026-01-08",
+    0
+   ],
+   "B": [
+    "2026-01-15",
+    "2026-01-16",
+    "2026-01-15",
+    "2026-01-16",
+    0
+   ],
+   "M": [
+    "2026-01-16",
+    "2026-01-16",
+    "2026-01-16",
+    "2026-01-16",
+    0
+   ],
+   "C": [
+    "2026-01-14",
+    "2026-01-14",
+    "2026-01-16",
+    "2026-01-16",
+    2
+   ],
+   "N": [
+    "2026-01-14",
+    "2026-01-14",
+    "2026-01-16",
+    "2026-01-16",
+    2
+   ],
+   "O": [
+    "2026-01-08",
+    "2026-01-08",
+    "2026-01-16",
+    "2026-01-16",
+    4
+   ]
+  },
+  "findings": [
+   {
+    "kind": "open-end",
+    "id": "C"
+   },
+   {
+    "kind": "open-end",
+    "id": "N"
+   },
+   {
+    "kind": "open-end",
+    "id": "O"
+   }
+  ]
+ }
+}

@@ -4,7 +4,7 @@
   "use strict";
   const A = window.Artifact;
   const num = (n) => (n == null ? "\u2014" : (Math.round(n * 100) / 100).toLocaleString(A.lang));
-  const fmtDate = (iso) => (!iso ? "" : A.lang === "en" ? iso : iso.split("-").reverse().join("/"));
+  const fmtDate = (iso) => A.date(iso);
   const DAY = 86400000;
   /* A table keyed by ids of the model: no prototype, so an id like "constructor" or "toString" is only an id. */
   const dict = (pairs) => { const o = Object.create(null); (pairs || []).forEach(([k, v]) => { o[k] = v; }); return o; };

@@ -76,6 +76,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 AGILE = "agile-board"
+VIEWS = (AGILE, "risk-board", "schedule", "status-report")  # HTML views: no zoom
 AGILE_SAMPLE = os.path.join(ROOT, "evals", "agile-board", "sample", "booking.board.json")
 # Chrome drops clicks in the lower part of a sandboxed frame without these
 LAUNCH_FLAGS = ["--disable-site-isolation-trials", "--disable-features=IsolateSandboxedIframes"]
@@ -175,7 +176,7 @@ class Run:
         self.check(got["mode"] == "dark", "the board's mode is not applied")
         self.check(got["canvas"] == TOKENS["dark"]["surface"] and got["ink"] == TOKENS["dark"]["text"], "neutrals not mapped")
         self.check(got["node"] == TOKENS["dark"]["surface"], "--node is not the surface in dark")
-        self.check(got["zoom"] == (self.kind != "agile-board") and not got["toggle"] and got["decide"], "on a board the toggle shows, or the zoom or the decision bar does not")
+        self.check(got["zoom"] == (self.kind not in VIEWS) and not got["toggle"] and got["decide"], "on a board the toggle shows, or the zoom or the decision bar does not")
         self.check(got["face"].startswith(FACES["font-sans"]), "the drawing does not take the board's face")
         await page.evaluate("s => window.send(s)", state("light", tokens=False))
         await page.wait_for_timeout(100)
@@ -499,6 +500,27 @@ class AgileRun(Run):
                    "the number typed before the press is not in the edits")
         await page.close()
 
+    async def tab_after_typing(self):
+        """Tab after a typed number moves to the next field, which takes the next value; the card shows the change."""
+        page = await self.context.new_page()
+        page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
+        await page.goto(self.base + "/pages/%s.html" % AGILE)
+        await self.wait_drawn(page.main_frame)
+        await self.pick_card(page.main_frame)
+        order = await page.evaluate("() => [...document.querySelectorAll('[data-edit]:not([disabled])')].map((e) => e.id)")
+        following = order[order.index("ab-f-estimate") + 1]
+        await page.focus("#ab-f-estimate")
+        await page.keyboard.press("ControlOrMeta+A")
+        await page.keyboard.type("7")
+        await page.keyboard.press("Tab")
+        await page.wait_for_timeout(150)
+        at = await page.evaluate("() => document.activeElement.id")
+        self.check(at == following, "Tab after a typed number went to %r, not to %s" % (at, following))
+        self.check(await page.evaluate("() => JSON.stringify(Artifact.edit.current())") == json.dumps({"item:2.3": {"estimate": 7}}, separators=(",", ":")),
+                   "the number typed before Tab is not in the edits")
+        self.check(await page.evaluate("() => Artifact.fill.untouched") is False, "the mark of an untouched field stayed after the redraw")
+        await page.close()
+
     async def questions_keep_their_own(self):
         """A page listed for two questions keeps the comments and edits of each while the other is active."""
         page, frame = await self.host()
@@ -578,7 +600,7 @@ async def run_agile(browser, base, tmp):
     context = await browser.new_context(viewport={"width": 1240, "height": 840})
     run = AgileRun(AGILE, context, base)
     try:
-        for step in (run.standalone, run.english, lambda: run.saves(tmp), run.board, run.number_being_typed, run.press_after_typing,
+        for step in (run.standalone, run.english, lambda: run.saves(tmp), run.board, run.number_being_typed, run.press_after_typing, run.tab_after_typing,
                      run.questions_keep_their_own, run.hostile_answer, run.lock_redraws_the_open_card, run.texts_are_cut_whole,
                      run.externals_are_the_assemblers):
             try:  # one step failing does not hide the others

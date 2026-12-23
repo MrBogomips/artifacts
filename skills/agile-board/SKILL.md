@@ -1,6 +1,6 @@
 ---
 name: agile-board
-description: "Build an agile planning board as one self-contained HTML page: sprints with load against capacity, epics and stories, a roadmap of epics and releases, progress and burn-up, people allocation per sprint, estimation assumptions as sliders with automatic re-planning, and findings to decide on (over-allocation, late dependencies, release slips, missing estimates). The reader can edit the plan on the page and save. Use when the user asks for an agile board, a sprint plan or sprint board, a release plan, a roadmap of epics, a team allocation or capacity view, or wants to see or review a backlog, a set of epics and stories, or a plan being prepared. Also use to change a board made earlier (a .board.json file) or to read back what a person changed on its page. Not for drawing what stories describe, such as a process, its states or who uses a system (uml)."
+description: "Build an agile planning board as one self-contained HTML page: sprints with load against capacity, epics and stories, a roadmap of epics and releases, progress and burn-up, people allocation per sprint, estimation assumptions as sliders with automatic re-planning, and findings to decide on (over-allocation, late dependencies, release slips). The reader can edit the plan on the page. Use when the user asks for an agile board, a sprint plan or sprint board, a release plan, a roadmap, a team allocation or capacity view, or wants to see or review a backlog or a set of epics and stories. Also use to change a board made earlier (a .board.json file) or to read back what a person changed on its page. Not for a Gantt, a project plan by activities and dates or a critical path (schedule), a project's risks (risk-board), a report to a sponsor (status-report), a plan or roadmap kept as a written document or Markdown file, or drawing what stories describe, such as a process or its states (uml)."
 ---
 
 # Agile board
@@ -30,7 +30,7 @@ You write one JSON model; one command validates it and writes the page. Never wr
   ```
   python3 "${CLAUDE_PLUGIN_ROOT}/shared/scripts/read_back.py" <source> <model>
   ```
-  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. Then apply the user's request and run steps 3 to 5.
+  It rewrites the model after validating it, and prints what changed, the decision and the comments; on any problem it writes nothing. Do not read the page's HTML yourself. Then apply the user's request and run steps 3 and 4.
 
 ## Review in AskStage
 

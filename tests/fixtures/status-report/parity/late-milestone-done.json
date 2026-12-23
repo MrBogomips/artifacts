@@ -1,0 +1,40 @@
+{
+ "model": {
+  "meta": {
+   "title": "T",
+   "lang": "en",
+   "period": {
+    "from": "2026-12-07",
+    "to": "2026-12-18"
+   }
+  },
+  "overall": {
+   "health": "green",
+   "reason": "On plan."
+  },
+  "dimensions": [
+   {
+    "id": "schedule",
+    "name": "Schedule",
+    "health": "green",
+    "reason": "r"
+   }
+  ],
+  "milestones": [
+   {
+    "id": "M1",
+    "name": "Beta",
+    "plan": "2027-01-01",
+    "forecast": "2027-01-08",
+    "done": true
+   },
+   {
+    "id": "M2",
+    "name": "Go",
+    "plan": "2027-02-01",
+    "forecast": "2027-02-01"
+   }
+  ]
+ },
+ "findings": []
+}

@@ -1,0 +1,11 @@
+{
+  "summary": "Project schedule: a Gantt with baseline, milestones and critical path, its dates computed again as the person changes durations, progress and constraints",
+  "models": ".schedule.json",
+  "scripts": [],
+  "languages": ["it", "en"],
+  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
+  "styles": ["page/views.css"],
+  "edits": {
+    "activity": {"list": "activities", "fields": ["duration", "progress", "start", "deadline", "finish"]}
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "meta": {
+  "title": "Rischi",
+  "date": "2026-12-18"
+ },
+ "risks": [
+  {
+   "id": "R-001",
+   "type": "threat",
+   "risk": "Se il fornitore tarda, il rilascio slitta.",
+   "probability": 4,
+   "impact": 4,
+   "status": "open",
+   "review": "2027-02-30"
+  }
+ ]
+}

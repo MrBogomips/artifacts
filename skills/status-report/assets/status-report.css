@@ -1,0 +1,53 @@
+/* What only the status report lays out: the overall card, the decisions beside the summary, a card per
+   dimension, the sections of the detail and print. The roles are the shared ones (shared/page/views.css);
+   every color, font and geometry value is a token of the theme. */
+
+.sr-view > * + * { margin-top: 12px; }
+.sr-off, .sr-print-head { display: none; }
+.sr-block { min-width: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
+.sr-block > h2 { margin: 0 0 8px; font: 600 16px/1.3 var(--font-display); }
+.sr-view .v-node { --c: var(--neutral); overflow-wrap: anywhere; }
+.sr-view p { margin: 0; }
+.sr-body { display: grid; gap: 4px; padding: 8px 10px; font-size: 13px; }
+.sr-health { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sr-health .status-line { font-size: 13px; font-weight: 700; }
+.sr-overall > h2 { margin: 0; }
+.sr-reason { font-size: 16px; }
+.sr-period { margin-left: auto; }
+.sr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 12px; align-items: start; }
+.sr-list, .sr-dims { margin: 0; padding: 0; list-style: none; }
+.sr-list { display: grid; gap: 6px; }
+.sr-item { padding: 6px 10px; font-size: 13px; }
+.sr-lines { margin: 0; padding-left: 18px; font-size: 13px; }
+.sr-lines li + li { margin-top: 4px; }
+.sr-dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.sr-dim > h3 { margin: 0; }
+.sr-budget { display: grid; gap: 8px; padding: 10px; }
+.sr-budget dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.sr-budget dt { color: var(--ink-2); font-size: 12px; }
+.sr-budget dd { margin: 0; font-size: 16px; }
+.sr-budget .meter { --c: var(--status-done); }
+/* an id and a date stay on one line */
+.sr-view .details.wrap td.data { white-space: nowrap; }
+.sr-link { overflow-wrap: anywhere; }
+.sr-link a { color: var(--accent); }
+
+@media print {
+  body { display: block; height: auto; min-height: 0; background: var(--node); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .page-head, .strip, .panel, .decide, #notices { display: none !important; }
+  .work { display: block; }
+  .views-body .frame { overflow: visible; background: var(--node); }
+  .views-body #drawing { padding: 0; }
+  .sr-print-head { display: block; margin-bottom: 12px; }
+  .sr-print-head h1 { margin: 0; font: 600 16px/1.3 var(--font-display); }
+  .sr-print-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 12px; }
+  .sr-off { display: block; }
+  .sr-period { display: none; }
+  .sr-dims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sr-view + .sr-view { margin-top: 12px; }
+  .sr-block { break-inside: avoid-page; }
+  .v-node, tr { break-inside: avoid; }
+  .is-picked { outline: none; }
+  tr.is-picked { background: none; }
+  .has-note::after { display: none; }
+}

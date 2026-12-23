@@ -51,7 +51,7 @@ An artifact skill references these names and no others. A need that none of them
 | `--grid` | Gridlines and hairlines that organize but carry no meaning. |
 | `--neutral` | The group color of a node that is outside every group of a diagram that has groups (an external system, a client, an ungrouped table). |
 | `--accent` | The group color of a node when the diagram defines no groups; the toggle's on track. |
-| `--mark` | Critical path, milestone, today, an emphasized edge, the highlighted element, the keyboard focus ring. One meaning per drawing. |
+| `--mark` | Critical path, milestone, today, an emphasized edge, the highlighted element, the keyboard focus ring. One of the first three per drawing: the role map says which. |
 | `--band-ink` | Text on a header band: the ink color when bands are pale, an inverted color when they are solid. |
 | `--status-done`, `--status-active`, `--status-risk`, `--status-late`, `--status-todo` | The five states of a work item. Always with their shape, never color alone. |
 | `--group-1` … `--group-5` | Categorical groups, assigned in order of first appearance. A drawing may have up to sixteen groups: the five colors cycle from the sixth group, and every zone carries its label, which tells two zones of one color apart. More than sixteen: merge groups or split the drawing. |
@@ -112,6 +112,7 @@ These formulas are normative. They are what makes one theme file restyle every a
 .edge      { fill: none; stroke: var(--line); stroke-width: var(--stroke); }
 .edge-head { fill: var(--line); }
 .edge.mark { stroke: var(--mark); stroke-width: calc(var(--stroke) + 0.75px); }
+.edge.mark ~ .edge-head { fill: var(--mark); }
 
 /* connector, dashed variant: the same line with a longer dash pattern than a boundary's, for a
    weaker tie (an ERD referenced relationship, a UML realization or dependency); it combines with
@@ -237,6 +238,15 @@ The types below follow the same roles. An empty cell means the type does not use
 | UML interaction overview | participant heads inside an interaction in place | interaction or `ref` frame; control glyphs | | flow: open arrowhead, guard; messages inside keep the sequence diagram's ends | flows | message numbers |
 | UML timing | lifeline: name in a band beside its states | | lifeline | state line or value band over the time scale; message between lifelines | states and messages | ticks, durations, constraints |
 | Agile board | release card | story card, the area color on its edge | area of an epic: card edge, roadmap bar, filter; a sprint is a neutral zone, dashed for what is outside the sprints | | items, allocation per person and sprint | ids, estimates, dates, capacity |
+| Risk board | | risk id on the matrix; a dashed outline when it occurred | threat level: its cell's ground, always with the status mark and the word or the score; an opportunity's level is the word only | from a risk to its target | register, reviews | ids, scores, dates |
+| Schedule | | activity: a schedule bar, its done part full; milestone: a diamond, full when reached | phase: its bars and its row, with a thin full bar | dependency: orthogonal, with head and hops | activities with dates and float, milestones | durations, dates, ticks |
+| Status report | overall health and each dimension | decision needed, outcome, change | | | milestones, risks, sources | dates, amounts |
+
+The cards of the status report are neutral: on that page color belongs to the health.
+
+A level (low, medium, high) and a health (green, amber, red) take three status marks: done, risk, late. The word always stands beside the mark, or the score does in a matrix cell; a trend is an arrow and its word.
+
+On the schedule `--mark` is the critical path and the picked element: a 2px outline and the word "critical". The baseline is an outline in `--line` under its bar, the status date a dashed line in `--ink`, days off a `--grid` ground.
 
 On the agile board a chip is an item's type, its release or a fixed sprint, `--mark` is today and the release dates on the roadmap, and every item carries its status mark. It has no connectors: dependencies are listed in the picked item's card.
 

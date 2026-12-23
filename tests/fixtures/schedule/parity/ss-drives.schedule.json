@@ -1,0 +1,73 @@
+{
+ "note": "A chain driven start to start, and a milestone tied to a start",
+ "model": {
+  "meta": {
+   "title": "A chain driven start to start, and a milestone tied to a start",
+   "lang": "en",
+   "start": "2026-01-05"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 5
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 8,
+    "predecessors": [
+     {
+      "id": "A",
+      "type": "SS",
+      "lag": 2
+     }
+    ]
+   },
+   {
+    "id": "M",
+    "name": "M",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "B",
+      "type": "SS"
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-16",
+  "paths": [
+   [
+    "A",
+    "B"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-05",
+    "2026-01-09",
+    "2026-01-05",
+    "2026-01-09",
+    0
+   ],
+   "B": [
+    "2026-01-07",
+    "2026-01-16",
+    "2026-01-07",
+    "2026-01-16",
+    0
+   ],
+   "M": [
+    "2026-01-07",
+    "2026-01-07",
+    "2026-01-16",
+    "2026-01-16",
+    7
+   ]
+  },
+  "findings": []
+ }
+}

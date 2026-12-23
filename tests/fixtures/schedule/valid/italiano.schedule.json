@@ -1,0 +1,83 @@
+{
+ "meta": {
+  "title": "Sede nuova",
+  "project": "Trasloco",
+  "lang": "it",
+  "statusDate": "2026-12-18",
+  "notes": [
+   "Date concordate."
+  ]
+ },
+ "calendar": {
+  "workdays": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "daysOff": [
+   "2026-12-08",
+   {
+    "from": "2026-12-24",
+    "to": "2027-01-06",
+    "name": "Chiusura"
+   }
+  ]
+ },
+ "phases": [
+  {
+   "id": "prep",
+   "name": "Preparazione"
+  }
+ ],
+ "activities": [
+  {
+   "id": "ordine",
+   "name": "Ordine degli arredi",
+   "phase": "prep",
+   "duration": 5,
+   "start": "2026-12-07",
+   "finish": "2026-12-14",
+   "progress": 100
+  },
+  {
+   "id": "consegna",
+   "name": "Consegna",
+   "phase": "prep",
+   "duration": 10,
+   "predecessors": [
+    {
+     "id": "ordine",
+     "type": "FS",
+     "lag": 2
+    }
+   ],
+   "deadline": "2027-01-29",
+   "desc": "Attesa del fornitore."
+  },
+  {
+   "id": "apertura",
+   "name": "Apertura",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "consegna"
+    }
+   ]
+  }
+ ],
+ "baselines": [
+  {
+   "id": "B-01",
+   "name": "Piano iniziale",
+   "approved": "2026-12-01",
+   "dates": {
+    "apertura": {
+     "start": "2027-01-15",
+     "finish": "2027-01-15"
+    }
+   }
+  }
+ ]
+}

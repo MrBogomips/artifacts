@@ -1,0 +1,33 @@
+{
+ "model": {
+  "meta": {
+   "title": "T",
+   "lang": "en",
+   "period": {
+    "from": "2026-12-07",
+    "to": "2026-12-18"
+   }
+  },
+  "overall": {
+   "health": "amber",
+   "reason": "On plan."
+  },
+  "dimensions": [
+   {
+    "id": "schedule",
+    "name": "Schedule",
+    "health": "amber",
+    "reason": "r"
+   }
+  ],
+  "milestones": [
+   {
+    "id": "M1",
+    "name": "Beta",
+    "plan": "2027-01-01",
+    "forecast": "2027-01-08"
+   }
+  ]
+ },
+ "findings": []
+}

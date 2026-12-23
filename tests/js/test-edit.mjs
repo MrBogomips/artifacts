@@ -86,3 +86,20 @@ test("ids that are names of Object.prototype are ordinary ids in a difference", 
   A.model = { items: [{ id: "constructor", status: "done" }], estimation: { rules: [] } };   // toString left the model
   assert.deepEqual(plain(A.edit.current()), { "item:constructor": { status: "done" } });
 });
+
+test("a type can refuse a whole model (A.edit.refusal): a change, an undo and a held answer leave the last good one", () => {
+  const A = load();
+  A.edit.refusal = (m) => (m.items.some((x) => x.assignee === "pc") ? "" : "someone must be pc");
+  A.edit.change(Object.fromEntries(A.model.items.filter((x) => x.assignee === "pc").map((x) => ["item:" + x.id, { assignee: "gr" }])));
+  assert.equal(A.edit.count(), 0);
+  assert.equal(A.edit.refused(), "someone must be pc");
+  assert.notEqual(A.edit.change({ "item:2.3": { assignee: "pc" } }), false);
+  assert.equal(A.edit.refused(), "");
+  const others = Object.fromEntries(A.model.items.filter((x) => x.assignee === "pc" && x.id !== "2.3").map((x) => ["item:" + x.id, { assignee: "gr" }]));
+  A.edit.change(others);
+  A.edit.undo("item:2.3");
+  assert.deepEqual(plain(A.edit.current())["item:2.3"], { assignee: "pc" });
+  assert.equal(A.edit.refused(), "someone must be pc");
+  A.edit.adopt(others);
+  assert.equal(A.edit.count(), 0);
+});

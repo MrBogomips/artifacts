@@ -1,0 +1,45 @@
+/* schedule-i18n.js: the schedule's labels, Italian and English, by key (the shared words of the page are in
+   shared/page/lang-it.js). */
+(function () {
+  "use strict";
+  window.Artifact.dict({
+    it: { needsStart: "Il piano ha bisogno di una data di inizio.", vGantt: "Gantt", vMilestones: "Milestone", criticalPath: "Percorso critico", decide: "Da decidere", info: "Info", nothing: "Nessun punto aperto.",
+      activity: "Attività", milestone: "Milestone", phase: "Fase", noPhase: "Senza fase", status: "Stato", duration: "Durata (gg)", progress: "Avanzamento %",
+      start: "Inizio effettivo", notBefore: "Non prima del", deadline: "Scadenza", startIs: "Inizio", finishIs: "Fine effettiva",
+      earlyStart: "Inizio al più presto", earlyFinish: "Fine al più presto", lateStart: "Inizio al più tardi", lateFinish: "Fine al più tardi",
+      float: "Margine", variance: "Scostamento", floatCol: "Margine (gg lavorativi)", varianceCol: "Scostamento (gg lavorativi)", after: "Dopo", before: "Prima di", none: "nessuna", wd: "{n} gg lav.", dShort: "{n} g",
+      baseline: "Baseline", forecast: "previsione", actual: "effettiva", forecastOrActual: "Previsione o effettiva",
+      critical: "critica", criticalN: "critiche", near: "quasi critiche", criticalOnly: "Solo critiche", dependencies: "Dipendenze",
+      scale: "Scala dei tempi", scaleAuto: "Scala automatica", days: "Giorni", weeks: "Settimane", months: "Mesi",
+      end: "Fine del piano", vsBaseline: "{n} gg lav. sulla baseline", statusAt: "Stato al {date}", statusDate: "Data di stato",
+      chain: "Catena {n}", floatDays: "margine {n} gg", truncated: "Sono elencate solo le prime 20 catene.",
+      noCritical: "Nessuna attività critica: tutto è fatto o ha margine.", noMilestones: "Il piano non ha milestone.",
+      calendarNote: "Date in giorni lavorativi del calendario del piano. Il margine è la fine al più tardi meno la fine al più presto.",
+      hint: "Clicca un'attività per vederne la scheda, le dipendenze e commentarla; cambia durata, avanzamento, inizio o scadenza e il piano si ricalcola.",
+      st_done: "Fatta", st_active: "In corso", st_risk: "Oltre la baseline", st_late: "In ritardo", st_todo: "Da iniziare",
+      k_deadline: "Scadenze mancate", k_float: "Margine negativo", k_baseline: "Milestone oltre la baseline", "k_open-start": "Inizi aperti",
+      "k_open-end": "Fini aperte", k_overdue: "Da finire e non finite",
+      f_deadline: "{name}: supera la scadenza di {n} gg lavorativi", f_float: "{name}: margine negativo di {n} gg, una scadenza successiva non si può rispettare",
+      f_baseline: "{name}: {n} gg lavorativi oltre la baseline", "f_open-start": "{name}: senza predecessori né data di inizio",
+      "f_open-end": "{name}: senza successori", f_overdue: "{name}: per la baseline doveva essere finita alla data di stato" },
+    en: { needsStart: "A plan needs a start date.", vGantt: "Gantt", vMilestones: "Milestones", criticalPath: "Critical path", decide: "To decide", info: "Info", nothing: "Nothing to decide.",
+      activity: "Activity", milestone: "Milestone", phase: "Phase", noPhase: "No phase", status: "Status", duration: "Duration (days)", progress: "Progress %",
+      start: "Actual start", notBefore: "Not before", deadline: "Deadline", startIs: "Start", finishIs: "Actual finish",
+      earlyStart: "Early start", earlyFinish: "Early finish", lateStart: "Late start", lateFinish: "Late finish",
+      float: "Float", variance: "Variance", floatCol: "Float (working days)", varianceCol: "Variance (working days)", after: "After", before: "Before", none: "none", wd: "{n} working days", dShort: "{n}d",
+      baseline: "Baseline", forecast: "forecast", actual: "actual", forecastOrActual: "Forecast or actual",
+      critical: "critical", criticalN: "critical", near: "near-critical", criticalOnly: "Critical only", dependencies: "Dependencies",
+      scale: "Time scale", scaleAuto: "Automatic scale", days: "Days", weeks: "Weeks", months: "Months",
+      end: "End of the plan", vsBaseline: "{n} working days on the baseline", statusAt: "Status at {date}", statusDate: "Status date",
+      chain: "Chain {n}", floatDays: "float {n} days", truncated: "Only the first 20 chains are listed.",
+      noCritical: "No critical activity: all is done or has float.", noMilestones: "The plan has no milestones.",
+      calendarNote: "Dates are working days of the plan's calendar. Float is late finish minus early finish.",
+      hint: "Click an activity to see its card and dependencies and to comment on it; change a duration, progress, start or deadline and the plan is computed again.",
+      st_done: "Done", st_active: "In progress", st_risk: "Behind baseline", st_late: "Late", st_todo: "Not started",
+      k_deadline: "Deadlines missed", k_float: "Negative float", k_baseline: "Milestones behind the baseline", "k_open-start": "Open starts",
+      "k_open-end": "Open ends", k_overdue: "Due and not finished",
+      f_deadline: "{name}: misses its deadline by {n} working days", f_float: "{name}: negative float of {n} days, a later deadline cannot be met",
+      f_baseline: "{name}: {n} working days later than the baseline", "f_open-start": "{name}: no predecessor and no start date",
+      "f_open-end": "{name}: no successor", f_overdue: "{name}: due by the status date on the baseline, not finished" }
+  });
+})();

@@ -1,0 +1,115 @@
+{
+ "note": "Two critical chains meet in one milestone",
+ "model": {
+  "meta": {
+   "title": "Two critical chains meet in one milestone",
+   "lang": "en",
+   "start": "2026-01-05"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 3
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 2,
+    "predecessors": [
+     {
+      "id": "A"
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "C",
+    "duration": 5
+   },
+   {
+    "id": "D",
+    "name": "D",
+    "duration": 1
+   },
+   {
+    "id": "M",
+    "name": "M",
+    "duration": 0,
+    "predecessors": [
+     {
+      "id": "B"
+     },
+     {
+      "id": "C"
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-09",
+  "paths": [
+   [
+    "A",
+    "B",
+    "M"
+   ],
+   [
+    "C",
+    "M"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-05",
+    "2026-01-07",
+    "2026-01-05",
+    "2026-01-07",
+    0
+   ],
+   "B": [
+    "2026-01-08",
+    "2026-01-09",
+    "2026-01-08",
+    "2026-01-09",
+    0
+   ],
+   "C": [
+    "2026-01-05",
+    "2026-01-09",
+    "2026-01-05",
+    "2026-01-09",
+    0
+   ],
+   "D": [
+    "2026-01-05",
+    "2026-01-05",
+    "2026-01-09",
+    "2026-01-09",
+    4
+   ],
+   "M": [
+    "2026-01-09",
+    "2026-01-09",
+    "2026-01-09",
+    "2026-01-09",
+    0
+   ]
+  },
+  "findings": [
+   {
+    "kind": "open-start",
+    "id": "C"
+   },
+   {
+    "kind": "open-start",
+    "id": "D"
+   },
+   {
+    "kind": "open-end",
+    "id": "D"
+   }
+  ]
+ }
+}

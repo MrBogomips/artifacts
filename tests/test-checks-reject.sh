@@ -84,6 +84,13 @@ rm "$TMP/plugin/skills/x/SKILL.md"
 printf '{"default": "#123456"}\n' > "$TMP/plugin/skills/x/sample.erd.json"
 bash "$ROOT/tests/validate-style-source.sh" "$TMP/plugin" >/dev/null 2>&1 || fail "style source: sample model" "color in *.erd.json was reported"
 
+# a health in a model example is data; a color on the same line is still a style value
+printf '{"health": "red", "reason": "late"}\n' > "$TMP/plugin/skills/x/model.md"
+bash "$ROOT/tests/validate-style-source.sh" "$TMP/plugin" >/dev/null 2>&1 || fail "style source: health" "a health value was reported as a color"
+printf 'x\n{"health": "red", "color": "red"}\n' > "$TMP/plugin/skills/x/model.md"
+expect_fail "style source: color beside a health" "skills/x/model.md:2:" bash "$ROOT/tests/validate-style-source.sh" "$TMP/plugin"
+rm "$TMP/plugin/skills/x/model.md"
+
 # shared scripts of a type: a missing file, a path leaving shared/ and a non-script are each reported
 # with the type and the file
 mkdir -p "$TMP/shared-plugin/shared" "$TMP/shared-plugin/skills/demo/assets"

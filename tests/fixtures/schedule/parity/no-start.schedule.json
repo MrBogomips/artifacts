@@ -1,0 +1,60 @@
+{
+ "note": "No project start: the earliest start of an activity opens the plan",
+ "model": {
+  "meta": {
+   "title": "No project start: the earliest start of an activity opens the plan",
+   "lang": "en"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 2,
+    "start": "2026-01-08"
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 1
+   }
+  ]
+ },
+ "expected": {
+  "finish": "2026-01-09",
+  "paths": [
+   [
+    "A"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-08",
+    "2026-01-09",
+    "2026-01-08",
+    "2026-01-09",
+    0
+   ],
+   "B": [
+    "2026-01-08",
+    "2026-01-08",
+    "2026-01-09",
+    "2026-01-09",
+    1
+   ]
+  },
+  "findings": [
+   {
+    "kind": "open-start",
+    "id": "B"
+   },
+   {
+    "kind": "open-end",
+    "id": "A"
+   },
+   {
+    "kind": "open-end",
+    "id": "B"
+   }
+  ]
+ }
+}

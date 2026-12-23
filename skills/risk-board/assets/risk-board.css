@@ -1,0 +1,45 @@
+/* What only the risk board lays out: the probability and impact matrices, the id marks in their cells and
+   the tables of the register. The roles are the shared ones (shared/page/views.css); every color, font and
+   geometry value is a token of the theme. */
+
+.rk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; }
+.rk-box { min-width: 0; padding: 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
+.rk-box h2 { margin: 0 0 8px; font: 600 16px/1.3 var(--font-display); }
+.rk-axis-name { color: var(--ink-2); font-size: 11px; }
+.rk-axis-name.right { text-align: right; }
+.rk-axis { display: grid; place-items: center; min-width: 16px; color: var(--ink-2); font-size: 11px; }
+
+/* probability upward, impact to the right; a cell grows with the marks it holds */
+.rk-matrix { position: relative; display: grid; grid-template-columns: auto repeat(var(--n), minmax(min-content, 1fr)); grid-auto-rows: auto; gap: 3px; margin: 4px 0; }
+/* a scale over five takes the whole width */
+.rk-box.big, .rk-box.wide { grid-column: 1 / -1; }
+.rk-cell { display: flex; flex-direction: column; gap: 2px; min-width: 56px; min-height: 44px; padding: 3px 4px; border: 1px solid var(--grid);
+           border-radius: min(var(--radius), 4px); background: var(--node); }
+.rk-cell.rk-medium { background: color-mix(in oklab, var(--status-risk) calc(var(--zone-mix) * 2.5), var(--node)); }
+.rk-cell.rk-high { background: color-mix(in oklab, var(--status-late) calc(var(--zone-mix) * 2.5), var(--node)); }
+.rk-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; color: var(--ink-2); font-size: 11px; }
+.rk-ids { display: flex; flex-wrap: wrap; gap: 3px; }
+.rk-chip { position: relative; z-index: 1; padding: 1px 4px; white-space: nowrap; color: var(--ink); background: var(--node);
+           border: var(--stroke) solid var(--line); border-radius: min(var(--radius), 4px); font-size: 11px; line-height: 1.5; cursor: pointer; }
+.rk-chip.occurred { border-style: dashed; font-weight: 700; }
+/* a target: an open rounded mark, joined from its risk by a connector over the cells and under the marks */
+.rk-chip.rk-target { color: var(--ink); background: transparent; border-radius: 999px; padding: 1px 7px; cursor: default; }
+.rk-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rk-chip.is-picked { outline: 2px solid var(--mark); outline-offset: 1px; }
+
+.rk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; color: var(--ink-2); font-size: 12px; }
+.rk-box td.data { white-space: nowrap; }
+.rk-register { min-width: 720px; }
+.rk-register td:nth-child(2) { min-width: 200px; }
+.rk-register td:nth-child(5) { min-width: 150px; }
+.rk-register td:last-child { white-space: nowrap; }
+.rk-closed { color: var(--ink-2); }
+.rk-late { font-size: 11px; }
+.rk-late::before { content: "! "; }
+.rk-group + .rk-group { margin-top: 12px; }
+.rk-group td:first-child { width: 96px; white-space: nowrap; }
+.rk-card textarea { min-width: 0; resize: vertical; }
+.rk-card select, .rk-card input { width: 100%; }
+.rk-error { margin: 0; font-size: 12px; font-weight: 600; }
+.rk-error:not(:empty)::before { content: "! "; }
+@media (max-width: 480px) { .rk-box { padding: 8px; } }
