@@ -61,11 +61,12 @@ Draw the sequence of a checkout: the client calls the order service, which ...
 Draw the life of an order as a state machine.
 Make a sprint board from docs/epics.md for a team of four.
 Show the risks in docs/RISKS.md as a risk board.
+Make a roadmap of these initiatives that I can rearrange.
 Make a Gantt of this plan and show me the critical path.
 Make a status report page for the sponsor from docs/status.md.
 ```
 
-Each skill writes a model (`<name>.<type>.json`, data only) and the page beside it (`<name>.<type>.html`). Ask for a change later and the skill edits the model and writes the page again. Details: [erd](skills/erd/README.md), [uml](skills/uml/README.md), [agile-board](skills/agile-board/README.md), [risk-board](skills/risk-board/README.md), [schedule](skills/schedule/README.md), [status-report](skills/status-report/README.md).
+Each skill writes a model (`<name>.<type>.json`, data only) and the page beside it (`<name>.<type>.html`). Ask for a change later and the skill edits the model and writes the page again. Details: [erd](skills/erd/README.md), [uml](skills/uml/README.md), [agile-board](skills/agile-board/README.md), [risk-board](skills/risk-board/README.md), [roadmap](skills/roadmap/README.md), [schedule](skills/schedule/README.md), [status-report](skills/status-report/README.md).
 
 ### Pages
 
@@ -80,7 +81,7 @@ The same page works as a question on an AskStage board, with nothing to set. It 
 
 ### Pages you can edit
 
-On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
+On a roadmap the reader drags the bars to move, lengthen or shorten them. On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
 
 ### Themes
 

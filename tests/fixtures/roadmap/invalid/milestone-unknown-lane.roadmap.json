@@ -1,0 +1,29 @@
+{
+ "meta": {
+  "title": "Plan",
+  "lang": "en"
+ },
+ "lanes": [
+  {
+   "id": "web",
+   "name": "Web"
+  }
+ ],
+ "items": [
+  {
+   "id": "a",
+   "name": "Item a",
+   "lane": "web",
+   "start": "2026-01-05",
+   "end": "2026-02-01"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "m",
+   "name": "M",
+   "date": "2026-01-01",
+   "lane": "x"
+  }
+ ]
+}

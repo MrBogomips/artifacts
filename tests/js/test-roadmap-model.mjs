@@ -1,0 +1,63 @@
+// The page's side of the roadmap: the findings agree with the validator on the parity cases, a change is
+// accepted or refused as the validator would, the period holds everything and the steps can be taken back.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import vm from "node:vm";
+
+const root = new URL("../../", import.meta.url);
+const ctx = vm.createContext({ window: {} });
+for (const name of ["move", "data", "steps"]) vm.runInContext(readFileSync(new URL(`skills/roadmap/assets/roadmap-${name}.js`, root), "utf8"), ctx);
+const RM = ctx.window.RM;
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const dir = new URL("tests/fixtures/roadmap/parity/", root);
+const model = () => ({ meta: { title: "P", today: "2026-12-18" }, lanes: [{ id: "a", name: "A" }, { id: "__proto__", name: "B" }],
+  items: [{ id: "constructor", name: "X", lane: "a", start: "2027-01-04", end: "2027-01-17" }],
+  milestones: [{ id: "M", name: "M", date: "2027-02-01" }] });
+
+test("the findings are the validator's", () => {
+  for (const file of readdirSync(dir)) {
+    const c = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+    assert.deepEqual(plain(RM.findings(c.model)), c.expected.findings, file);
+  }
+});
+
+test("a change is taken only when the validator would take it", () => {
+  const ok = (key, field, v) => RM.accepts(model(), key, field, v);
+  assert.ok(ok("item:constructor", "lane", "__proto__"));
+  assert.ok(ok("item:constructor", "start", "2027-03-01"));
+  assert.ok(ok("milestone:M", "lane", null));
+  for (const [key, field, v] of [["item:constructor", "lane", null], ["item:constructor", "lane", "z"], ["item:constructor", "start", "2027-02-30"],
+    ["item:constructor", "end", "1980-01-01"], ["item:constructor", "name", " "], ["item:constructor", "name", "<img src=x>"],
+    ["item:constructor", "status", "blocked"], ["item:constructor", "date", "2027-01-01"], ["item:toString", "name", "Y"], ["lane:a", "name", "Y"]])
+    assert.ok(!ok(key, field, v), `${key} ${field} ${v}`);
+  const bad = model();
+  bad.items[0].end = "2027-01-01";
+  assert.equal(RM.refusal(bad), "endBeforeStart");
+  assert.equal(RM.refusal(model()), "");
+});
+
+test("the period is the quarters that hold everything, and grows past what the model asks", () => {
+  const span = (m) => { const p = RM.period(m); return [RM.isoOf(p.first), RM.isoOf(p.last)]; };
+  assert.deepEqual(span(model()), ["2026-10-01", "2027-03-31"]);
+  assert.deepEqual(span({ ...model(), meta: { title: "P", start: "2027-01-10", end: "2027-01-12" } }), ["2027-01-04", "2027-02-01"]);
+});
+
+test("steps are taken back in turn, a run of arrows at once, and dropped when undone elsewhere", () => {
+  const m = model(), x = m.items[0];
+  const change = (p) => { for (const k in p) Object.assign(k.startsWith("item:") ? x : m.milestones[0], p[k]); return true; };
+  const key = "item:constructor";
+  RM.steps.take(m, key, { start: "2027-01-11" }, change);
+  RM.steps.take(m, key, { end: "2027-01-24" }, change, true);
+  RM.steps.take(m, key, { end: "2027-01-31" }, change, true);
+  assert.equal(RM.steps.count(), 2);
+  assert.equal(RM.steps.take(m, key, { end: "2027-01-31" }, change), false);
+  assert.equal(RM.steps.take(m, key, { lane: "a", end: "2027-02-07" }, () => false), false);
+  assert.equal(RM.steps.back(m, change), key);
+  assert.equal(x.end, "2027-01-17");
+  x.start = "2027-01-04"; /* undone in the list of changes */
+  assert.equal(RM.steps.prune(m), 0);
+  RM.steps.take(m, "milestone:M", { lane: "a" }, change);
+  RM.steps.back(m, change);
+  assert.equal(m.milestones[0].lane, null);
+});

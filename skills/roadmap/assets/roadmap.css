@@ -1,0 +1,77 @@
+/* What only the roadmap lays out: lanes and their names, the time axis, bars and milestones taken by hand.
+   The look is the schedule's: the shared bar role (the color of the group mixed into the node), the
+   diamond, the dashed line of today. Every color and font is a token of the theme. */
+
+.rm { --names: 170px; width: max-content; background: var(--surface); border: 1px solid var(--grid); user-select: none; -webkit-user-select: none; }
+.rm-head, .rm-body { display: flex; }
+.rm-head { position: sticky; top: 0; z-index: 5; height: 40px; background: var(--surface); border-bottom: 1px solid var(--grid); }
+.rm-corner, .rm-names { position: sticky; left: 0; z-index: 4; flex: none; width: var(--names); box-sizing: border-box; background: var(--surface); border-right: 1px solid var(--grid); }
+.rm-corner { display: flex; align-items: center; padding: 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.rm-axis, .rm-chart { position: relative; flex: none; overflow: hidden; }
+.rm-tick { position: absolute; padding-left: 4px; color: var(--ink-2); font: 11px/20px var(--font-data); white-space: nowrap; }
+.rm-tick.r1 { top: 0; color: var(--ink); }
+.rm-tick.r2 { top: 20px; }
+.rm-name { display: flex; align-items: center; box-sizing: border-box; padding: 0 8px; border-bottom: 1px solid var(--grid); border-left: 4px solid var(--c, var(--accent));
+           color: var(--ink); font-size: 12px; font-weight: 700; }
+.rm-lane { position: absolute; left: 0; right: 0; box-sizing: border-box; border-bottom: 1px solid var(--grid); }
+.rm-lane.is-target { background: color-mix(in oklab, var(--accent) var(--lane-mix), var(--surface)); }
+.rm-rule { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); pointer-events: none; }
+.rm-rule.week { opacity: .5; }
+.rm-today { position: absolute; top: 0; bottom: 0; z-index: 0; border-left: 2px dashed var(--ink); pointer-events: none; }
+
+/* a bar: the shared schedule bar in HTML, its name in it or beside it */
+.rm-item { position: absolute; z-index: 1; height: 22px; margin-top: 4px; box-sizing: border-box; cursor: grab;
+           background: color-mix(in oklab, var(--c, var(--accent)) var(--bar-mix), var(--node)); border: var(--stroke) solid var(--c, var(--accent));
+           border-radius: min(var(--radius), 7px); color: var(--ink); }
+.rm-item, .rm-mile { scroll-margin: 52px 24px 24px calc(var(--names, 170px) + 16px); } /* clear of the axis and the names */
+.rm-item.has-note, .rm-mile.has-note { position: absolute; } /* the shared number of a comment must not move them */
+.rm-label { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 6px; overflow: hidden; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.rm-label.beside { position: absolute; left: 100%; top: 0; margin-left: 10px; overflow: visible; padding: 0; pointer-events: auto; }
+.rm-label.beside.before { left: auto; right: 100%; margin: 0 10px 0 0; }
+/* the edges: taken outside the bar's ends, so that a short bar keeps a body */
+.rm-grip { position: absolute; top: -3px; bottom: -3px; width: 10px; cursor: ew-resize; }
+.rm-grip.start { right: 100%; margin-right: -1px; }
+.rm-grip.end { left: 100%; margin-left: -1px; }
+.rm-grip::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 3px; width: 4px; border-radius: 2px; background: var(--line); opacity: 0; }
+.rm-item:hover .rm-grip::after, .rm-item:focus-visible .rm-grip::after, .rm-item.is-picked .rm-grip::after { opacity: 1; }
+.rm-item.is-dragged .rm-grip::after { opacity: 1; background: var(--mark); }
+.rm-item.is-picked, .rm-item.is-dragged { z-index: 3; outline: 2px solid var(--mark); outline-offset: 1px; }
+.rm-item.is-dragged, .rm-mile.is-dragged { cursor: grabbing; z-index: 4; }
+/* a closed board session: nothing is taken by hand */
+.rm.locked .rm-item, .rm.locked .rm-mile { cursor: pointer; touch-action: auto; }
+/* by touch a bar is taken after it is picked: until then a swipe over it scrolls */
+.rm-item.is-picked, .rm-mile.is-picked, .rm-item.is-picked .rm-grip { touch-action: none; }
+
+.rm-mile { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; height: 22px; margin: 4px 0 0 -7px; color: var(--ink);
+           font-size: 12px; white-space: nowrap; cursor: grab; }
+.rm-diamond { width: 10px; height: 10px; margin: 0 2px; transform: rotate(45deg); background: var(--node); border: var(--stroke) solid var(--c, var(--accent)); }
+.rm-mile.is-picked { outline: none; }
+.rm-mile.is-picked .rm-diamond, .rm-mile.is-dragged .rm-diamond { outline: 2px solid var(--mark); outline-offset: 1px; }
+
+/* while dragging: where it was, where it would land, and its dates */
+.rm-chart.is-dragging { cursor: grabbing; }
+.rm-ghost, .rm-land { position: absolute; height: 22px; margin-top: 4px; box-sizing: border-box; border-radius: min(var(--radius), 7px); pointer-events: none; }
+.rm-ghost { border: 1px solid var(--line); opacity: .5; }
+.rm-land { z-index: 2; border: 2px dashed var(--mark); }
+.rm-ghost.mile, .rm-land.mile { width: 10px !important; height: 10px; margin: 10px 0 0 -5px; border-radius: 0; transform: rotate(45deg); }
+.rm-tip { position: absolute; z-index: 6; padding: 2px 8px; background: var(--node); border: var(--stroke) solid var(--mark); border-radius: min(var(--radius), 6px);
+          color: var(--ink); font-size: 12px; white-space: nowrap; pointer-events: none; }
+
+.rm-table { padding: 10px 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
+.rm-table .details { min-width: 620px; }
+.rm-date { white-space: nowrap; }
+.details th.rm-group { border-left: 4px solid var(--c, var(--accent)); padding-left: 8px; color: var(--ink); text-align: left; }
+.rm-fig { font-size: 13px; }
+.rm-desc { padding: 10px; border: 1px solid var(--grid); border-radius: min(var(--radius), 8px); white-space: pre-wrap; font-size: 13px; }
+.rm-error { margin: 8px 0 0; font-weight: 700; }
+.rm-error:empty { display: none; }
+.rm-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (pointer: coarse) {
+  .rm-grip { width: 22px; }
+  .rm-grip::after { left: 9px; }
+}
+@media (max-width: 620px) {
+  .rm { --names: 110px; }
+  .rm-name { padding: 0 4px; }
+}

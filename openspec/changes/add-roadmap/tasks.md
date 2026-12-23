@@ -1,11 +1,11 @@
 ## 1. Type
-- [ ] 1.1 Validator with fixtures (valid, invalid, parity), reference with a complete example, sample model
-- [ ] 1.2 Page: roadmap and list, moving and resizing by pointer, touch and keyboard, undo, panel fields; tests
-- [ ] 1.3 `SKILL.md`, README, metadata
+- [x] 1.1 Validator with fixtures (valid, invalid, parity), reference with a complete example, sample model
+- [x] 1.2 Page: roadmap and list, moving and resizing by pointer, touch and keyboard, undo, panel fields; tests
+- [x] 1.3 `SKILL.md`, README, metadata
 
 ## 2. Plugin
-- [ ] 2.1 Role map row, READMEs, `AGENTS.md`, manifest 1.2.0, neighbours named in the skills' descriptions
-- [ ] 2.2 The type passes the simulated board; the existing types are unchanged
+- [x] 2.1 Role map row, READMEs, `AGENTS.md`, manifest 1.2.0, neighbours named in the skills' descriptions
+- [x] 2.2 The type passes the simulated board; the existing types are unchanged
 
 ## 3. Checks
 - [ ] 3.1 Visual review of the sample, one pass

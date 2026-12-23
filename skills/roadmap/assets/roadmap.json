@@ -1,0 +1,12 @@
+{
+  "summary": "Roadmap: initiatives as bars on lanes over time, with milestones and today, which the person moves, lengthens and shortens by hand",
+  "models": ".roadmap.json",
+  "scripts": [],
+  "languages": ["it", "en"],
+  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
+  "styles": ["page/views.css"],
+  "edits": {
+    "item": {"list": "items", "fields": ["name", "lane", "start", "end", "status"]},
+    "milestone": {"list": "milestones", "fields": ["name", "date", "lane"]}
+  }
+}

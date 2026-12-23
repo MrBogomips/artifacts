@@ -76,7 +76,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 AGILE = "agile-board"
-VIEWS = (AGILE, "risk-board", "schedule", "status-report")  # HTML views: no zoom
+VIEWS = (AGILE, "risk-board", "roadmap", "schedule", "status-report")  # HTML views: no zoom
 AGILE_SAMPLE = os.path.join(ROOT, "evals", "agile-board", "sample", "booking.board.json")
 # Chrome drops clicks in the lower part of a sandboxed frame without these
 LAUNCH_FLAGS = ["--disable-site-isolation-trials", "--disable-features=IsolateSandboxedIframes"]

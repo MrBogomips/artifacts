@@ -1,0 +1,81 @@
+{
+ "note": "Without a day of today there is nothing to compare with.",
+ "model": {
+  "meta": {
+   "title": "Plan",
+   "lang": "en"
+  },
+  "lanes": [
+   {
+    "id": "web",
+    "name": "Web"
+   }
+  ],
+  "items": [
+   {
+    "id": "past-open",
+    "name": "Item past-open",
+    "lane": "web",
+    "start": "2026-11-02",
+    "end": "2026-11-29",
+    "status": "active"
+   },
+   {
+    "id": "past-planned",
+    "name": "Item past-planned",
+    "lane": "web",
+    "start": "2026-11-02",
+    "end": "2026-12-17"
+   },
+   {
+    "id": "past-done",
+    "name": "Item past-done",
+    "lane": "web",
+    "start": "2026-10-05",
+    "end": "2026-11-01",
+    "status": "done"
+   },
+   {
+    "id": "ends-today",
+    "name": "Item ends-today",
+    "lane": "web",
+    "start": "2026-12-01",
+    "end": "2026-12-18",
+    "status": "active"
+   },
+   {
+    "id": "started-planned",
+    "name": "Item started-planned",
+    "lane": "web",
+    "start": "2026-12-17",
+    "end": "2027-01-10"
+   },
+   {
+    "id": "starts-today",
+    "name": "Item starts-today",
+    "lane": "web",
+    "start": "2026-12-18",
+    "end": "2027-01-10"
+   },
+   {
+    "id": "late",
+    "name": "Item late",
+    "lane": "web",
+    "start": "2026-11-02",
+    "end": "2026-12-01",
+    "status": "late"
+   },
+   {
+    "id": "running",
+    "name": "Item running",
+    "lane": "web",
+    "start": "2026-12-01",
+    "end": "2027-02-01",
+    "status": "risk"
+   }
+  ]
+ },
+ "expected": {
+  "findings": []
+ }
+}

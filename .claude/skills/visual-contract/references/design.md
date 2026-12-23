@@ -239,12 +239,15 @@ The types below follow the same roles. An empty cell means the type does not use
 | UML timing | lifeline: name in a band beside its states | | lifeline | state line or value band over the time scale; message between lifelines | states and messages | ticks, durations, constraints |
 | Agile board | release card | story card, the area color on its edge | area of an epic: card edge, roadmap bar, filter; a sprint is a neutral zone, dashed for what is outside the sprints | | items, allocation per person and sprint | ids, estimates, dates, capacity |
 | Risk board | | risk id on the matrix; a dashed outline when it occurred | threat level: its cell's ground, always with the status mark and the word or the score; an opportunity's level is the word only | from a risk to its target | register, reviews | ids, scores, dates |
+| Roadmap | | initiative: a schedule bar with its status mark; milestone: a diamond | lane: its bars and its row; the lane a dragged bar would land on at the lane mix | | initiatives and milestones by lane | dates, lengths, ticks |
 | Schedule | | activity: a schedule bar, its done part full; milestone: a diamond, full when reached | phase: its bars and its row, with a thin full bar | dependency: orthogonal, with head and hops | activities with dates and float, milestones | durations, dates, ticks |
 | Status report | overall health and each dimension | decision needed, outcome, change | | | milestones, risks, sources | dates, amounts |
 
 The cards of the status report are neutral: on that page color belongs to the health.
 
 A level (low, medium, high) and a health (green, amber, red) take three status marks: done, risk, late. The word always stands beside the mark, or the score does in a matrix cell; a trend is an arrow and its word.
+
+On the roadmap `--mark` is the picked or dragged element only; today is the schedule's dashed `--ink` line.
 
 On the schedule `--mark` is the critical path and the picked element: a 2px outline and the word "critical". The baseline is an outline in `--line` under its bar, the status date a dashed line in `--ink`, days off a `--grid` ground.
 
