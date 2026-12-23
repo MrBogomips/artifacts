@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # VC-1 and the plugin boundary, as static checks.
 #  1. No hex, rgb(), hsl() or named color and no font family name in shared/ or skills/ outside
-#     shared/themes/ (sample models *.erd.json and *.uml.json are content and are ignored).
+#     shared/themes/ (sample models *.erd.json and *.uml.json are content and are ignored, as is a "health" value).
 #  2. No plugin file references the development harness (.claude/, .agents/, openspec/, tests/,
 #     evals/, _agents_workspace/).
 # Usage: validate-style-source.sh [plugin-root]
@@ -52,7 +52,11 @@ report() {
 
 report "$(scan 'hex color literal' '#[0-9a-fA-F]{3,8}([^0-9a-zA-Z_-]|$)')"
 report "$(scan 'rgb()/hsl() color literal' '(rgb|hsl)a?\(')"
-report "$(scan 'named color literal' "[\"'](${NAMED})[\"']|(color|fill|stroke|background|border|outline)[a-z-]*[[:space:]]*[:=][[:space:]]*[\"']?(${NAMED})([^a-z-]|\$)")"
+NAMED_RE="[\"'](${NAMED})[\"']|(color|fill|stroke|background|border|outline)[a-z-]*[[:space:]]*[:=][[:space:]]*[\"']?(${NAMED})([^a-z-]|\$)"
+# a health in a model ("health": "green") is data: only that pair is taken out of the line
+report "$(scan 'named color literal' "$NAMED_RE" | while IFS=: read -r f n what; do
+    sed -n "${n}p" "$f" | sed -E 's/"health": *"(green|amber|red)"//g' | grep -qE -e "$NAMED_RE" && printf '%s:%s:%s\n' "$f" "$n" "$what"
+done)"
 report "$(scan 'font family name outside the themes' "(^|[^A-Za-z0-9_-])(${FAMILIES})([^A-Za-z0-9_-]|\$)|font-family[[:space:]]*:[[:space:]]*[^v[:space:]]|font-family[[:space:]]*:[[:space:]]*v[^a]")"
 report "$(scan 'reference to the development harness' '(^|[^A-Za-z0-9_.-])(\.claude/|\.agents/|openspec/|tests/|evals/|_agents_workspace/)')"
 

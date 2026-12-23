@@ -1,0 +1,44 @@
+{
+ "model": {
+  "meta": {
+   "title": "T",
+   "lang": "en",
+   "period": {
+    "from": "2026-12-07",
+    "to": "2026-12-18"
+   }
+  },
+  "overall": {
+   "health": "green",
+   "reason": "On plan."
+  },
+  "dimensions": [
+   {
+    "id": "scope",
+    "name": "Scope",
+    "health": "green",
+    "reason": "r"
+   },
+   {
+    "id": "risks",
+    "name": "Risks",
+    "health": "red",
+    "reason": "r"
+   }
+  ],
+  "decisionsNeeded": [
+   {
+    "id": "D1",
+    "text": "x",
+    "owner": "Bo",
+    "by": "2026-12-20"
+   }
+  ]
+ },
+ "findings": [
+  [
+   "overall-better",
+   "overall:overall"
+  ]
+ ]
+}

@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "title": "Online shop replatforming: status report",
+    "project": "Online shop replatforming",
+    "lang": "en",
+    "period": {"from": "2026-12-07", "to": "2026-12-18"},
+    "previous": "2026-12-04",
+    "notes": ["Figures are as of 18 December 2026.", "Spend includes invoices received, not those expected."]
+  },
+  "overall": {"health": "amber", "trend": "down", "reason": "The payment provider integration is late and moves the launch by one week unless scope is cut."},
+  "summary": [
+    "The new catalog and search are live on the test environment with the full product range.",
+    "Checkout is complete except for payments: the provider's certification slipped.",
+    "Data migration rehearsal moved 98 percent of customer accounts without errors.",
+    "The budget holds: the forecast at completion stays within the approved total.",
+    "Two decisions are needed before 23 December to protect the launch date."
+  ],
+  "dimensions": [
+    {"id": "schedule", "name": "Schedule", "health": "amber", "trend": "down", "reason": "Payment certification is one week late; it drives the launch."},
+    {"id": "scope", "name": "Scope", "health": "green", "trend": "same", "reason": "One change approved, one under evaluation; the launch scope is stable."},
+    {"id": "budget", "name": "Budget", "health": "green", "trend": "same", "reason": "Forecast at completion is below the approved total."},
+    {"id": "risks", "name": "Risks", "health": "red", "trend": "down", "reason": "Three high risks are open and the certification one is about to occur."}
+  ],
+  "decisionsNeeded": [
+    {"id": "D1", "text": "Launch with card payments only and add the digital wallet in February.", "owner": "Dana", "by": "2026-12-23", "impact": "Keeps the launch date"},
+    {"id": "D2", "text": "Approve five extra days of the integration specialist in January.", "owner": "Alice", "by": "2026-12-22", "impact": "Recovers three days"}
+  ],
+  "outcomes": [
+    {"id": "O1", "text": "Catalog and search serve the full range on the test environment.", "evidence": "Test run of 16 December, 12 400 products"},
+    {"id": "O2", "text": "Customer accounts can be migrated with their order history.", "evidence": "Rehearsal of 11 December, 98 percent without errors"},
+    {"id": "O3", "text": "The warehouse receives orders from the new checkout.", "evidence": "End to end test signed by Chen"}
+  ],
+  "milestones": [
+    {"id": "M1", "name": "Design approved", "plan": "2026-10-16", "forecast": "2026-10-16", "done": true},
+    {"id": "M2", "name": "Catalog on test", "plan": "2026-11-27", "forecast": "2026-12-02", "done": true},
+    {"id": "M3", "name": "Payments certified", "plan": "2027-01-15", "forecast": "2027-01-22"},
+    {"id": "M4", "name": "Go live", "plan": "2027-02-12", "forecast": "2027-02-19"}
+  ],
+  "budget": {"unit": "EUR", "total": 420000, "planned": 236000, "spent": 228500, "forecast": 414000},
+  "risks": [
+    {"id": "R-001", "title": "Payment provider certification is late", "level": "high", "change": "Higher than last report", "response": "Weekly call with the provider; start certification with the sandbox build."},
+    {"id": "R-002", "title": "Customer account migration loses data", "level": "high", "change": "Lower", "response": "Two dry runs on a full copy with reconciliation reports."},
+    {"id": "R-004", "title": "Peak load is not validated before launch", "level": "high", "change": "Unchanged", "response": "Load test at twice last year's peak."}
+  ],
+  "scopeChanges": [
+    {"id": "C1", "text": "Gift cards added to the launch scope.", "state": "Approved"},
+    {"id": "C2", "text": "Store pickup at launch.", "state": "Under evaluation"}
+  ],
+  "decisionsTaken": [
+    {"id": "T1", "text": "The old shop stays read only for thirty days after launch.", "date": "2026-12-09"},
+    {"id": "T2", "text": "Product reviews are migrated, ratings are computed again.", "date": "2026-12-15"}
+  ],
+  "next": [
+    {"id": "N1", "text": "Complete the certification tests with the payment provider."},
+    {"id": "N2", "text": "Run the load test on the production-like environment."},
+    {"id": "N3", "text": "Second migration rehearsal with Bo's corrections."}
+  ],
+  "sources": [
+    {"name": "Risk register", "date": "2026-12-18", "read": true},
+    {"name": "Project schedule", "date": "2026-12-18", "read": true},
+    {"name": "Issue tracker", "date": "2026-12-18", "read": true, "link": "https://example.com/shop/issues"},
+    {"name": "Cost ledger", "date": "2026-12-15", "read": true},
+    {"name": "Payment provider portal", "read": false}
+  ]
+}

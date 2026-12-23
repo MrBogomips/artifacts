@@ -55,4 +55,4 @@ Quantitative risk analysis and issues; resource leveling, people, costs, earned 
 
 ## Impact
 
-`skills/risk-board/`, `skills/schedule/`, `skills/status-report/`, tests, fixtures, `evals/`, role map, READMEs, manifest. The existing types do not change.
+`skills/risk-board/`, `skills/schedule/`, `skills/status-report/`, tests, fixtures, `evals/`, role map, READMEs, manifest. The existing types do not change, apart from the agile board's dates in English, written as 16 Oct 2026.

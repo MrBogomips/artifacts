@@ -1,0 +1,26 @@
+{
+ "cases": [
+  {"name": "scale 5 thresholds are 8 and 15", "model": {"meta": {"title": "T"}, "risks": [
+     {"id": "a", "type": "threat", "risk": "r", "probability": 3, "impact": 5, "status": "open", "strategy": "mitigate"},
+     {"id": "b", "type": "threat", "risk": "r", "probability": 2, "impact": 4, "status": "open", "strategy": "mitigate"},
+     {"id": "c", "type": "threat", "risk": "r", "probability": 1, "impact": 5, "status": "open", "strategy": "mitigate"}]},
+   "levels": {"medium": 8, "high": 15}, "scores": {"a": [15, "high"], "b": [8, "medium"], "c": [5, "low"]},
+   "findings": [["noresponse", "a"], ["noowner", "a"]]},
+  {"name": "no meta.date: nothing is overdue", "model": {"meta": {"title": "T"}, "risks": [
+     {"id": "a", "type": "threat", "risk": "r", "probability": 1, "impact": 1, "status": "open", "strategy": "accept", "review": "2000-01-01"}]},
+   "levels": {"medium": 8, "high": 15}, "scores": {"a": [1, "low"]}, "findings": []},
+  {"name": "overdue is before the date; occurred is not open", "model": {"meta": {"title": "T", "date": "2026-12-18"}, "risks": [
+     {"id": "a", "type": "threat", "risk": "r", "probability": 5, "impact": 5, "status": "occurred", "review": "2026-12-17", "response": " "},
+     {"id": "b", "type": "threat", "risk": "r", "probability": 5, "impact": 5, "status": "closed", "review": "2026-12-01"},
+     {"id": "constructor", "type": "threat", "risk": "r", "probability": 2, "impact": 2, "status": "open", "review": "2026-12-18"}]},
+   "levels": {"medium": 8, "high": 15}, "scores": {"a": [25, "high"], "b": [25, "high"], "constructor": [4, "low"]},
+   "findings": [["overdue", "a"], ["nostrategy", "constructor"], ["occurred", "a"]]},
+  {"name": "targets and accept", "model": {"meta": {"title": "T", "scale": 10, "levels": {"high": 50}}, "risks": [
+     {"id": "a", "type": "threat", "risk": "r", "probability": 6, "impact": 9, "status": "open", "strategy": "accept", "owner": "o", "response": "x", "targetImpact": 9},
+     {"id": "b", "type": "threat", "risk": "r", "probability": 4, "impact": 4, "status": "open", "strategy": "avoid", "targetProbability": 2},
+     {"id": "c", "type": "opportunity", "risk": "r", "probability": 4, "impact": 4, "status": "open", "strategy": "exploit", "targetProbability": 4},
+     {"id": "d", "type": "opportunity", "risk": "r", "probability": 9, "impact": 9, "status": "open", "strategy": "accept", "targetProbability": 10}]},
+   "levels": {"medium": 30, "high": 50}, "scores": {"a": [54, "high"], "b": [16, "low"], "c": [16, "low"], "d": [81, "high"]},
+   "findings": [["target", "a"], ["target", "c"], ["accept", "a"]]}
+ ]
+}

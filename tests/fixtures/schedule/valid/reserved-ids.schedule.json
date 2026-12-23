@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "title": "Plan",
+  "start": "2026-01-05"
+ },
+ "activities": [
+  {
+   "id": "constructor",
+   "name": "Activity constructor",
+   "duration": 2
+  },
+  {
+   "id": "toString",
+   "name": "Activity toString",
+   "duration": 2,
+   "predecessors": [
+    {
+     "id": "constructor"
+    }
+   ]
+  },
+  {
+   "id": "hasOwnProperty",
+   "name": "Activity hasOwnProperty",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "toString"
+    }
+   ]
+  }
+ ]
+}

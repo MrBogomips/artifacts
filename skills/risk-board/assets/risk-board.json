@@ -1,0 +1,11 @@
+{
+  "summary": "Risk board: threats and opportunities on a probability and impact matrix, the register and the reviews due; the assessment and the response can be changed",
+  "models": ".risks.json",
+  "scripts": [],
+  "languages": ["it", "en"],
+  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
+  "styles": ["page/views.css"],
+  "edits": {
+    "risk": {"list": "risks", "fields": ["probability", "impact", "targetProbability", "targetImpact", "strategy", "response", "owner", "status", "review"]}
+  }
+}

@@ -76,6 +76,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 AGILE = "agile-board"
+VIEWS = (AGILE, "risk-board", "schedule", "status-report")  # HTML views: no zoom
 AGILE_SAMPLE = os.path.join(ROOT, "evals", "agile-board", "sample", "booking.board.json")
 # Chrome drops clicks in the lower part of a sandboxed frame without these
 LAUNCH_FLAGS = ["--disable-site-isolation-trials", "--disable-features=IsolateSandboxedIframes"]
@@ -175,7 +176,7 @@ class Run:
         self.check(got["mode"] == "dark", "the board's mode is not applied")
         self.check(got["canvas"] == TOKENS["dark"]["surface"] and got["ink"] == TOKENS["dark"]["text"], "neutrals not mapped")
         self.check(got["node"] == TOKENS["dark"]["surface"], "--node is not the surface in dark")
-        self.check(got["zoom"] == (self.kind != "agile-board") and not got["toggle"] and got["decide"], "on a board the toggle shows, or the zoom or the decision bar does not")
+        self.check(got["zoom"] == (self.kind not in VIEWS) and not got["toggle"] and got["decide"], "on a board the toggle shows, or the zoom or the decision bar does not")
         self.check(got["face"].startswith(FACES["font-sans"]), "the drawing does not take the board's face")
         await page.evaluate("s => window.send(s)", state("light", tokens=False))
         await page.wait_for_timeout(100)

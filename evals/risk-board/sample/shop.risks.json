@@ -1,0 +1,217 @@
+{
+ "meta": {
+  "title": "Online shop replatforming: risks",
+  "project": "Online shop replatforming",
+  "lang": "en",
+  "date": "2026-12-18",
+  "notes": [
+   "Reviewed every two weeks with the delivery team."
+  ]
+ },
+ "categories": [
+  {
+   "id": "dependency",
+   "name": "Dependency"
+  },
+  {
+   "id": "technical",
+   "name": "Technical"
+  },
+  {
+   "id": "scope",
+   "name": "Scope"
+  },
+  {
+   "id": "people",
+   "name": "People"
+  },
+  {
+   "id": "release",
+   "name": "Release"
+  }
+ ],
+ "risks": [
+  {
+   "id": "R-001",
+   "type": "threat",
+   "title": "Payment provider certification is late",
+   "risk": "If the payment provider certifies the new checkout late, the launch moves.",
+   "category": "dependency",
+   "probability": 4,
+   "impact": 5,
+   "status": "open",
+   "owner": "Alice",
+   "strategy": "mitigate",
+   "response": "Weekly call with the provider; start certification with the sandbox build.",
+   "targetProbability": 2,
+   "raised": "2026-09-14",
+   "review": "2026-12-11"
+  },
+  {
+   "id": "R-002",
+   "type": "threat",
+   "title": "Customer account migration loses data",
+   "risk": "If the account migration drops or merges records, customers cannot sign in at launch.",
+   "category": "technical",
+   "probability": 4,
+   "impact": 4,
+   "status": "open",
+   "owner": "Bo",
+   "strategy": "mitigate",
+   "response": "Two dry runs on a full copy with reconciliation reports.",
+   "targetProbability": 2,
+   "targetImpact": 4,
+   "raised": "2026-09-14",
+   "review": "2027-01-08"
+  },
+  {
+   "id": "R-003",
+   "type": "threat",
+   "title": "Search relevance is below the current shop",
+   "risk": "If search results are worse than today, conversion drops after launch.",
+   "category": "technical",
+   "probability": 3,
+   "impact": 4,
+   "status": "open",
+   "owner": "Chen",
+   "strategy": "mitigate",
+   "response": "Compare the 200 most frequent queries before each release.",
+   "targetImpact": 3,
+   "raised": "2026-10-02",
+   "review": "2027-01-15"
+  },
+  {
+   "id": "R-004",
+   "type": "threat",
+   "title": "Peak load is not validated before launch",
+   "risk": "If load tests do not cover the sales peak, the shop slows down or fails in the first campaign.",
+   "category": "release",
+   "probability": 3,
+   "impact": 5,
+   "status": "open",
+   "strategy": "mitigate",
+   "response": "Load test at twice last year's peak.",
+   "targetProbability": 1,
+   "raised": "2026-10-20",
+   "review": "2027-01-08"
+  },
+  {
+   "id": "R-005",
+   "type": "threat",
+   "title": "One developer knows the legacy checkout",
+   "risk": "If the only developer who knows the legacy checkout is unavailable, its rules are rebuilt by guesswork.",
+   "category": "people",
+   "probability": 3,
+   "impact": 4,
+   "status": "open",
+   "owner": "Dana",
+   "strategy": "mitigate",
+   "response": "Pair on the checkout rules and write them down.",
+   "targetProbability": 2,
+   "raised": "2026-09-30",
+   "review": "2027-01-22"
+  },
+  {
+   "id": "R-006",
+   "type": "threat",
+   "title": "Search ranking drops when addresses change",
+   "risk": "If old addresses are not redirected, organic traffic drops.",
+   "category": "release",
+   "probability": 3,
+   "impact": 4,
+   "status": "open",
+   "owner": "Chen",
+   "strategy": "mitigate",
+   "response": "Redirect map checked against last year's traffic.",
+   "targetProbability": 1,
+   "raised": "2026-10-02",
+   "review": "2027-01-15"
+  },
+  {
+   "id": "R-007",
+   "type": "threat",
+   "title": "Tax rules for new markets change",
+   "risk": "If tax rules for the new markets change before launch, pricing needs rework.",
+   "category": "scope",
+   "probability": 2,
+   "impact": 3,
+   "status": "open",
+   "owner": "Alice",
+   "strategy": "accept",
+   "raised": "2026-11-04",
+   "review": "2027-02-05"
+  },
+  {
+   "id": "R-008",
+   "type": "threat",
+   "title": "Old hosting contract ends before cutover",
+   "risk": "If the old hosting contract ends before the cutover, the current shop goes offline.",
+   "category": "dependency",
+   "probability": 2,
+   "impact": 5,
+   "status": "closed",
+   "response": "Contract extended to 2027-06-30.",
+   "raised": "2026-09-14"
+  },
+  {
+   "id": "R-009",
+   "type": "threat",
+   "title": "Warehouse API rate limits stock updates",
+   "risk": "If the warehouse API throttles requests, stock shown in the shop is stale.",
+   "category": "dependency",
+   "probability": 4,
+   "impact": 3,
+   "status": "occurred",
+   "owner": "Bo",
+   "strategy": "mitigate",
+   "response": "Cache stock and batch the updates; higher quota requested.",
+   "raised": "2026-10-12",
+   "review": "2026-12-21"
+  },
+  {
+   "id": "R-012",
+   "type": "threat",
+   "title": "Cookie consent lowers analytics coverage",
+   "risk": "If many visitors refuse consent, the launch results cannot be compared with last year's.",
+   "category": "scope",
+   "probability": 3,
+   "impact": 4,
+   "status": "open",
+   "owner": "Dana",
+   "raised": "2026-12-01",
+   "review": "2027-01-15"
+  },
+  {
+   "id": "R-010",
+   "type": "opportunity",
+   "title": "Shared design system reused",
+   "risk": "If the design system is adopted, the marketing site can reuse its components.",
+   "category": "scope",
+   "probability": 3,
+   "impact": 4,
+   "status": "open",
+   "owner": "Chen",
+   "strategy": "enhance",
+   "response": "Demo at the next sprint review.",
+   "targetProbability": 4,
+   "raised": "2026-10-20",
+   "review": "2027-01-08"
+  },
+  {
+   "id": "R-011",
+   "type": "opportunity",
+   "title": "One-page checkout raises conversion",
+   "risk": "If the one-page checkout ships at launch, conversion rises above the current rate.",
+   "category": "release",
+   "probability": 4,
+   "impact": 4,
+   "status": "open",
+   "owner": "Alice",
+   "strategy": "exploit",
+   "response": "A/B test against the two-step flow.",
+   "targetImpact": 5,
+   "raised": "2026-11-10",
+   "review": "2027-01-08"
+  }
+ ]
+}

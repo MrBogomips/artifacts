@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "title": "Plan",
+  "start": "2026-01-05"
+ },
+ "activities": [
+  {
+   "id": "A",
+   "name": "A",
+   "duration": 2
+  }
+ ],
+ "baselines": [
+  {
+   "id": "B-01",
+   "name": "b",
+   "approved": "2026-01-01",
+   "dates": {
+    "A": {
+     "start": "2026-02-02",
+     "finish": "2026-02-01"
+    }
+   }
+  }
+ ]
+}

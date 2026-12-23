@@ -30,7 +30,7 @@ The validator SHALL refuse a dependency cycle, an unknown predecessor and dates 
 - **THEN** no page is written and the error names the three
 
 ### Requirement: Findings to decide on
-The page and the validator SHALL report the same findings: deadlines that cannot be met, milestones later than their baseline, open ends, work due at the status date and not finished.
+The page and the validator SHALL report the same findings: deadlines that cannot be met, milestones not reached yet and later than their baseline, open ends, work due at the status date and not finished.
 
 #### Scenario: Deadline missed
 - **WHEN** an activity's early finish is after its deadline

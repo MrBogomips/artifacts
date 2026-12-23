@@ -1,0 +1,594 @@
+{
+ "meta": {
+  "title": "Online shop replatforming: schedule",
+  "project": "Online shop replatforming",
+  "lang": "en",
+  "statusDate": "2026-12-18",
+  "start": "2026-09-07",
+  "notes": [
+   "Progress as reported by Alice, Bo, Chen and Dana on 18 December.",
+   "Gift cards are in the launch scope since the second baseline."
+  ]
+ },
+ "calendar": {
+  "workdays": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "daysOff": [
+   "2026-12-08",
+   {
+    "from": "2026-12-24",
+    "to": "2026-12-25",
+    "name": "Christmas"
+   },
+   {
+    "from": "2026-12-31",
+    "to": "2027-01-01",
+    "name": "New Year"
+   },
+   "2027-01-06"
+  ]
+ },
+ "phases": [
+  {
+   "id": "design",
+   "name": "Design"
+  },
+  {
+   "id": "build",
+   "name": "Build"
+  },
+  {
+   "id": "integration",
+   "name": "Integration"
+  },
+  {
+   "id": "launch",
+   "name": "Migration and launch"
+  }
+ ],
+ "activities": [
+  {
+   "id": "M0",
+   "name": "Kick-off",
+   "phase": "design",
+   "duration": 0,
+   "start": "2026-09-07",
+   "finish": "2026-09-07",
+   "progress": 100
+  },
+  {
+   "id": "A01",
+   "name": "Requirements review",
+   "phase": "design",
+   "duration": 10,
+   "predecessors": [
+    {
+     "id": "M0"
+    }
+   ],
+   "start": "2026-09-08",
+   "finish": "2026-09-21",
+   "progress": 100
+  },
+  {
+   "id": "A02",
+   "name": "Customer journeys and prototype",
+   "phase": "design",
+   "duration": 12,
+   "predecessors": [
+    {
+     "id": "A01",
+     "type": "SS",
+     "lag": 5
+    }
+   ],
+   "start": "2026-09-15",
+   "finish": "2026-09-30",
+   "progress": 100
+  },
+  {
+   "id": "A03",
+   "name": "Solution design",
+   "phase": "design",
+   "duration": 19,
+   "predecessors": [
+    {
+     "id": "A01"
+    },
+    {
+     "id": "A02"
+    }
+   ],
+   "start": "2026-10-01",
+   "finish": "2026-10-16",
+   "progress": 100
+  },
+  {
+   "id": "M1",
+   "name": "Design approved",
+   "phase": "design",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "A03"
+    }
+   ],
+   "start": "2026-10-16",
+   "finish": "2026-10-16",
+   "progress": 100
+  },
+  {
+   "id": "A04",
+   "name": "Catalog service",
+   "phase": "build",
+   "duration": 30,
+   "predecessors": [
+    {
+     "id": "M1"
+    }
+   ],
+   "start": "2026-10-19",
+   "finish": "2026-12-02",
+   "progress": 100
+  },
+  {
+   "id": "A05",
+   "name": "Search",
+   "phase": "build",
+   "duration": 20,
+   "predecessors": [
+    {
+     "id": "A04",
+     "type": "SS",
+     "lag": 10
+    }
+   ],
+   "start": "2026-11-02",
+   "finish": "2026-12-02",
+   "progress": 100
+  },
+  {
+   "id": "M2",
+   "name": "Catalog on test",
+   "phase": "build",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "A04"
+    },
+    {
+     "id": "A05",
+     "type": "FF"
+    }
+   ],
+   "start": "2026-12-02",
+   "finish": "2026-12-02",
+   "progress": 100
+  },
+  {
+   "id": "A06",
+   "name": "Cart and checkout",
+   "phase": "build",
+   "duration": 37,
+   "predecessors": [
+    {
+     "id": "M1"
+    }
+   ],
+   "start": "2026-10-19",
+   "progress": 90,
+   "desc": "Payments excluded: they have their own activity."
+  },
+  {
+   "id": "A07",
+   "name": "Gift cards",
+   "phase": "build",
+   "duration": 10,
+   "predecessors": [
+    {
+     "id": "A06",
+     "type": "SS",
+     "lag": 25
+    }
+   ],
+   "start": "2026-12-01",
+   "progress": 60
+  },
+  {
+   "id": "A08",
+   "name": "Customer accounts",
+   "phase": "build",
+   "duration": 25,
+   "predecessors": [
+    {
+     "id": "M1"
+    }
+   ],
+   "start": "2026-10-19",
+   "finish": "2026-11-24",
+   "progress": 100
+  },
+  {
+   "id": "A09",
+   "name": "Payment provider integration",
+   "phase": "integration",
+   "duration": 26,
+   "predecessors": [
+    {
+     "id": "A06",
+     "type": "SS",
+     "lag": 10
+    }
+   ],
+   "start": "2026-11-02",
+   "progress": 75,
+   "desc": "The certification build waits for the provider's sandbox fixes."
+  },
+  {
+   "id": "A10",
+   "name": "Warehouse order integration",
+   "phase": "integration",
+   "duration": 12,
+   "predecessors": [
+    {
+     "id": "A06",
+     "type": "FF",
+     "lag": -3
+    }
+   ]
+  },
+  {
+   "id": "A11",
+   "name": "Payment certification",
+   "phase": "integration",
+   "duration": 13,
+   "predecessors": [
+    {
+     "id": "A09"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "Payments certified",
+   "phase": "integration",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "A11"
+    }
+   ],
+   "deadline": "2027-01-20"
+  },
+  {
+   "id": "A12",
+   "name": "Load test",
+   "phase": "integration",
+   "duration": 8,
+   "predecessors": [
+    {
+     "id": "M2"
+    },
+    {
+     "id": "A06"
+    }
+   ]
+  },
+  {
+   "id": "A13",
+   "name": "Migration rehearsal",
+   "phase": "launch",
+   "duration": 5,
+   "predecessors": [
+    {
+     "id": "A08"
+    }
+   ],
+   "start": "2026-12-07",
+   "finish": "2026-12-11",
+   "progress": 100
+  },
+  {
+   "id": "A14",
+   "name": "Migration corrections and second rehearsal",
+   "phase": "launch",
+   "duration": 10,
+   "predecessors": [
+    {
+     "id": "A13"
+    }
+   ],
+   "start": "2027-01-11"
+  },
+  {
+   "id": "A15",
+   "name": "Acceptance testing",
+   "phase": "launch",
+   "duration": 17,
+   "predecessors": [
+    {
+     "id": "M3"
+    },
+    {
+     "id": "A12"
+    },
+    {
+     "id": "A10"
+    },
+    {
+     "id": "A07"
+    }
+   ]
+  },
+  {
+   "id": "A16",
+   "name": "Staff training",
+   "phase": "launch",
+   "duration": 5,
+   "predecessors": [
+    {
+     "id": "A15",
+     "type": "FF",
+     "lag": -2
+    }
+   ]
+  },
+  {
+   "id": "A17",
+   "name": "Legal review of terms",
+   "phase": "launch",
+   "duration": 6
+  },
+  {
+   "id": "A18",
+   "name": "Analytics tagging",
+   "phase": "launch",
+   "duration": 5,
+   "predecessors": [
+    {
+     "id": "A06"
+    }
+   ]
+  },
+  {
+   "id": "A19",
+   "name": "Data migration and cutover",
+   "phase": "launch",
+   "duration": 3,
+   "predecessors": [
+    {
+     "id": "A14"
+    },
+    {
+     "id": "A15"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Go live",
+   "phase": "launch",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "A19"
+    },
+    {
+     "id": "A16"
+    },
+    {
+     "id": "A17"
+    }
+   ]
+  }
+ ],
+ "baselines": [
+  {
+   "id": "B-01",
+   "name": "Initial plan",
+   "approved": "2026-09-11",
+   "dates": {
+    "M0": {
+     "start": "2026-09-07",
+     "finish": "2026-09-07"
+    },
+    "A01": {
+     "start": "2026-09-08",
+     "finish": "2026-09-21"
+    },
+    "A02": {
+     "start": "2026-09-15",
+     "finish": "2026-09-30"
+    },
+    "A03": {
+     "start": "2026-10-01",
+     "finish": "2026-10-16"
+    },
+    "M1": {
+     "start": "2026-10-16",
+     "finish": "2026-10-16"
+    },
+    "A04": {
+     "start": "2026-10-19",
+     "finish": "2026-11-27"
+    },
+    "A05": {
+     "start": "2026-11-02",
+     "finish": "2026-11-27"
+    },
+    "M2": {
+     "start": "2026-11-27",
+     "finish": "2026-11-27"
+    },
+    "A06": {
+     "start": "2026-10-19",
+     "finish": "2026-12-28"
+    },
+    "A08": {
+     "start": "2026-10-19",
+     "finish": "2026-11-24"
+    },
+    "A09": {
+     "start": "2026-11-02",
+     "finish": "2026-12-15"
+    },
+    "A10": {
+     "start": "2026-12-21",
+     "finish": "2027-01-12"
+    },
+    "A11": {
+     "start": "2026-12-16",
+     "finish": "2027-01-08"
+    },
+    "M3": {
+     "start": "2027-01-08",
+     "finish": "2027-01-08"
+    },
+    "A12": {
+     "start": "2026-12-29",
+     "finish": "2027-01-12"
+    },
+    "A13": {
+     "start": "2026-12-07",
+     "finish": "2026-12-11"
+    },
+    "A14": {
+     "start": "2027-01-11",
+     "finish": "2027-01-22"
+    },
+    "A15": {
+     "start": "2027-01-11",
+     "finish": "2027-02-02"
+    },
+    "A16": {
+     "start": "2027-01-25",
+     "finish": "2027-01-29"
+    },
+    "A17": {
+     "start": "2026-12-21",
+     "finish": "2026-12-30"
+    },
+    "A18": {
+     "start": "2026-12-29",
+     "finish": "2027-01-07"
+    },
+    "A19": {
+     "start": "2027-02-03",
+     "finish": "2027-02-05"
+    },
+    "M4": {
+     "start": "2027-02-05",
+     "finish": "2027-02-05"
+    }
+   }
+  },
+  {
+   "id": "B-02",
+   "name": "With gift cards",
+   "approved": "2026-11-06",
+   "dates": {
+    "M0": {
+     "start": "2026-09-07",
+     "finish": "2026-09-07"
+    },
+    "A01": {
+     "start": "2026-09-08",
+     "finish": "2026-09-21"
+    },
+    "A02": {
+     "start": "2026-09-15",
+     "finish": "2026-09-30"
+    },
+    "A03": {
+     "start": "2026-10-01",
+     "finish": "2026-10-16"
+    },
+    "M1": {
+     "start": "2026-10-16",
+     "finish": "2026-10-16"
+    },
+    "A04": {
+     "start": "2026-10-19",
+     "finish": "2026-11-27"
+    },
+    "A05": {
+     "start": "2026-11-02",
+     "finish": "2026-11-27"
+    },
+    "M2": {
+     "start": "2026-11-27",
+     "finish": "2026-11-27"
+    },
+    "A06": {
+     "start": "2026-10-19",
+     "finish": "2026-12-28"
+    },
+    "A07": {
+     "start": "2026-12-01",
+     "finish": "2026-12-28"
+    },
+    "A08": {
+     "start": "2026-10-19",
+     "finish": "2026-11-24"
+    },
+    "A09": {
+     "start": "2026-11-02",
+     "finish": "2026-12-18"
+    },
+    "A10": {
+     "start": "2026-12-21",
+     "finish": "2027-01-12"
+    },
+    "A11": {
+     "start": "2026-12-23",
+     "finish": "2027-01-15"
+    },
+    "M3": {
+     "start": "2027-01-15",
+     "finish": "2027-01-15"
+    },
+    "A12": {
+     "start": "2026-12-29",
+     "finish": "2027-01-12"
+    },
+    "A13": {
+     "start": "2026-12-07",
+     "finish": "2026-12-11"
+    },
+    "A14": {
+     "start": "2027-01-11",
+     "finish": "2027-01-22"
+    },
+    "A15": {
+     "start": "2027-01-18",
+     "finish": "2027-02-09"
+    },
+    "A16": {
+     "start": "2027-02-01",
+     "finish": "2027-02-05"
+    },
+    "A17": {
+     "start": "2026-12-21",
+     "finish": "2026-12-30"
+    },
+    "A18": {
+     "start": "2026-12-29",
+     "finish": "2027-01-07"
+    },
+    "A19": {
+     "start": "2027-02-10",
+     "finish": "2027-02-12"
+    },
+    "M4": {
+     "start": "2027-02-12",
+     "finish": "2027-02-12"
+    }
+   }
+  }
+ ]
+}

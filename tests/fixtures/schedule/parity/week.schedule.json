@@ -1,0 +1,67 @@
+{
+ "note": "A week from Sunday to Thursday",
+ "model": {
+  "meta": {
+   "title": "A week from Sunday to Thursday",
+   "lang": "en",
+   "start": "2026-01-04"
+  },
+  "activities": [
+   {
+    "id": "A",
+    "name": "A",
+    "duration": 5
+   },
+   {
+    "id": "B",
+    "name": "B",
+    "duration": 2,
+    "predecessors": [
+     {
+      "id": "A"
+     }
+    ]
+   }
+  ],
+  "calendar": {
+   "workdays": [
+    7,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "expected": {
+  "finish": "2026-01-12",
+  "paths": [
+   [
+    "A",
+    "B"
+   ]
+  ],
+  "activities": {
+   "A": [
+    "2026-01-04",
+    "2026-01-08",
+    "2026-01-04",
+    "2026-01-08",
+    0
+   ],
+   "B": [
+    "2026-01-11",
+    "2026-01-12",
+    "2026-01-11",
+    "2026-01-12",
+    0
+   ]
+  },
+  "findings": [
+   {
+    "kind": "open-end",
+    "id": "B"
+   }
+  ]
+ }
+}

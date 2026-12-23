@@ -1,0 +1,21 @@
+{
+ "meta": {
+  "title": "Plan",
+  "start": "2026-01-05"
+ },
+ "activities": [
+  {
+   "id": "A",
+   "name": "A",
+   "duration": 2
+  }
+ ],
+ "calendar": {
+  "daysOff": [
+   {
+    "from": "2026-02-02",
+    "to": "2026-02-01"
+   }
+  ]
+ }
+}

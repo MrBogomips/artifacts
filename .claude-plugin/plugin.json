@@ -1,7 +1,7 @@
 {
   "name": "artifacts",
-  "version": "1.0.0",
-  "description": "Skills that turn a request, code, a schema or a backlog into a diagram (ERD, thirteen UML types) or an agile board, as one self-contained page: one shared look, light and dark, replaceable themes, ready for review with comments in AskStage.",
+  "version": "1.1.0",
+  "description": "Skills that turn a request, code, a schema or a backlog into a diagram (ERD, thirteen UML types), an agile board, a risk board, a schedule or a status report, as one self-contained page: one shared look, light and dark, replaceable themes, ready for review with comments in AskStage.",
   "author": {
     "name": "MrBogomips",
     "url": "https://github.com/MrBogomips"
@@ -30,6 +30,11 @@
     "agile-board",
     "sprint-planning",
     "roadmap",
+    "risk-register",
+    "gantt",
+    "critical-path",
+    "status-report",
+    "project-management",
     "theme",
     "dark-mode",
     "claude-code-plugin"

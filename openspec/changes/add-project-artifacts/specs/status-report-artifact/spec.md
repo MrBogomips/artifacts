@@ -29,7 +29,7 @@ A section with nothing to report SHALL say so, and the page SHALL list the sourc
 The page and the validator SHALL report a red health with no decision needed, an overall health better than the worst dimension, and a green dimension that its own figures contradict.
 
 #### Scenario: Late milestone under a green schedule
-- **WHEN** a milestone's forecast is later than its plan and the schedule is green
+- **WHEN** the forecast of a milestone not done yet is later than its plan and the schedule is green
 - **THEN** the finding names the milestone
 
 ### Requirement: Reviewed, not edited

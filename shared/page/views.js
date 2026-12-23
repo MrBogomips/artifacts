@@ -142,6 +142,13 @@
     }
   }
 
+  /* a model's date (YYYY-MM-DD) as the page's language writes it: 16 Oct 2026, 16/10/2026; '' without one */
+  A.date = function (iso) {
+    if (!iso) return '';
+    if (A.lang !== 'en') return iso.split('-').reverse().join('/');
+    return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  };
+
   A.views = {
     register: function (type, s) { spec = s; A.register(type, render); },
     /* the model the views draw now (the derived one), for the labels of an edit list */

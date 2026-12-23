@@ -1,0 +1,29 @@
+{
+ "meta": {
+  "title": "Portale clienti: stato",
+  "period": {
+   "from": "2026-12-01",
+   "to": "2026-12-18"
+  }
+ },
+ "overall": {
+  "health": "amber",
+  "reason": "Il collaudo è in ritardo."
+ },
+ "summary": [
+  "Il portale è in collaudo."
+ ],
+ "risks": [
+  {
+   "id": "constructor",
+   "title": "Ritardo",
+   "level": "low"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Registro",
+   "read": false
+  }
+ ]
+}

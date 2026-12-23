@@ -1,0 +1,82 @@
+{
+ "meta": {
+  "title": "Scale ten",
+  "lang": "en",
+  "date": "2026-12-18",
+  "scale": 10,
+  "levels": {
+   "medium": 20,
+   "high": 50
+  }
+ },
+ "risks": [
+  {
+   "id": "constructor",
+   "type": "threat",
+   "risk": "A risk with a long response.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open",
+   "response": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "owner": "Alice"
+  },
+  {
+   "id": "toString",
+   "type": "opportunity",
+   "risk": "An opportunity, category as free text.",
+   "category": "market",
+   "probability": 3,
+   "impact": 7,
+   "status": "open",
+   "strategy": "exploit"
+  },
+  {
+   "id": "R-001",
+   "type": "threat",
+   "risk": "Risk 1 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  },
+  {
+   "id": "R-002",
+   "type": "threat",
+   "risk": "Risk 2 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  },
+  {
+   "id": "R-003",
+   "type": "threat",
+   "risk": "Risk 3 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  },
+  {
+   "id": "R-004",
+   "type": "threat",
+   "risk": "Risk 4 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  },
+  {
+   "id": "R-005",
+   "type": "threat",
+   "risk": "Risk 5 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  },
+  {
+   "id": "R-006",
+   "type": "threat",
+   "risk": "Risk 6 in one cell.",
+   "probability": 10,
+   "impact": 10,
+   "status": "open"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "title": "T",
+  "lang": "en",
+  "period": {
+   "from": "2026-12-07",
+   "to": "2026-12-18"
+  }
+ },
+ "overall": {
+  "health": "green",
+  "reason": "On plan."
+ },
+ "next": [
+  {
+   "id": "N1",
+   "text": "a"
+  },
+  {
+   "id": "N1",
+   "text": "b"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "meta": {
+  "title": "",
+  "start": "2026-01-05"
+ },
+ "activities": [
+  {
+   "id": "A",
+   "name": "A",
+   "duration": 2
+  }
+ ]
+}

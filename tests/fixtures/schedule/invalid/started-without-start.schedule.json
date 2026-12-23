@@ -1,0 +1,14 @@
+{
+ "meta": {
+  "title": "Plan",
+  "start": "2026-01-05"
+ },
+ "activities": [
+  {
+   "id": "A",
+   "name": "Activity A",
+   "duration": 2,
+   "progress": 50
+  }
+ ]
+}

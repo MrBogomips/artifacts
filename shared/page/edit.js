@@ -111,7 +111,7 @@
      values (text of reasonable length, finite numbers, booleans, null) that the type accepts; the rest is dropped.
      The board holds whatever any program put in an answer, so nothing of it reaches the views unchecked. */
   function plainValue(v) {
-    return v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 200);
+    return v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 2000);
   }
   function clean(edits) {
     var out = {};
