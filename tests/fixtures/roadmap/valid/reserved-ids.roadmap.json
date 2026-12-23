@@ -1,0 +1,37 @@
+{
+ "meta": {
+  "title": "Ids"
+ },
+ "lanes": [
+  {
+   "id": "constructor",
+   "name": "C"
+  }
+ ],
+ "items": [
+  {
+   "id": "toString",
+   "name": "Item toString",
+   "lane": "constructor",
+   "start": "2026-01-05",
+   "end": "2026-02-01"
+  },
+  {
+   "id": "hasOwnProperty",
+   "name": "Item hasOwnProperty",
+   "lane": "constructor",
+   "start": "2026-01-05",
+   "end": "2026-02-01",
+   "status": "late",
+   "owner": "Bo"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "valueOf",
+   "name": "M",
+   "date": "2026-02-02",
+   "lane": null
+  }
+ ]
+}

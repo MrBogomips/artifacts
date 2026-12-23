@@ -15,6 +15,7 @@ A Claude Code plugin that turns a request into a finished diagram, planning boar
 | [`agile-board`](skills/agile-board/README.md) | Agile planning board: sprints with load against capacity, a roadmap of epics and releases, progress and people allocation; stories can be moved and re-estimated | not measured | not measured | 2026-12-23, validated |
 | [`erd`](skills/erd/README.md) | Entity relationship diagram in crow's foot notation, from a description, SQL DDL or an ORM model | -46.9% | -87.9% | 2026-11-17 |
 | [`risk-board`](skills/risk-board/README.md) | Risk board: threats and opportunities on a probability and impact matrix, the register and the reviews due; the assessment and the response can be changed | not measured | not measured | 2026-12-23, validated |
+| [`roadmap`](skills/roadmap/README.md) | Roadmap: initiatives as bars on lanes over time, with milestones and today, which the person moves, lengthens and shortens by hand | not measured | not measured | 2026-12-23, validated |
 | [`schedule`](skills/schedule/README.md) | Project schedule: a Gantt with baseline, milestones and critical path, its dates computed again as the person changes durations, progress and constraints | not measured | not measured | 2026-12-23, validated |
 | [`status-report`](skills/status-report/README.md) | Status report: overall health with its reason, the decisions needed and one card per dimension on one screen, then the detail and the sources | not measured | not measured | 2026-12-23, validated |
 | [`uml-activity-diagram`](skills/uml/README.md) | UML activity diagram of actions, object nodes, control nodes, partitions and flows, from a process, an algorithm or a workflow | not measured | not measured | 2026-12-23, validated |
@@ -61,11 +62,12 @@ Draw the sequence of a checkout: the client calls the order service, which ...
 Draw the life of an order as a state machine.
 Make a sprint board from docs/epics.md for a team of four.
 Show the risks in docs/RISKS.md as a risk board.
+Make a roadmap of these initiatives that I can rearrange.
 Make a Gantt of this plan and show me the critical path.
 Make a status report page for the sponsor from docs/status.md.
 ```
 
-Each skill writes a model (`<name>.<type>.json`, data only) and the page beside it (`<name>.<type>.html`). Ask for a change later and the skill edits the model and writes the page again. Details: [erd](skills/erd/README.md), [uml](skills/uml/README.md), [agile-board](skills/agile-board/README.md), [risk-board](skills/risk-board/README.md), [schedule](skills/schedule/README.md), [status-report](skills/status-report/README.md).
+Each skill writes a model (`<name>.<type>.json`, data only) and the page beside it (`<name>.<type>.html`). Ask for a change later and the skill edits the model and writes the page again. Details: [erd](skills/erd/README.md), [uml](skills/uml/README.md), [agile-board](skills/agile-board/README.md), [risk-board](skills/risk-board/README.md), [roadmap](skills/roadmap/README.md), [schedule](skills/schedule/README.md), [status-report](skills/status-report/README.md).
 
 ### Pages
 
@@ -80,7 +82,7 @@ The same page works as a question on an AskStage board, with nothing to set. It 
 
 ### Pages you can edit
 
-On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
+On a roadmap the reader drags the bars to move, lengthen or shorten them. On an agile board, a risk board and a schedule the reader changes the data on the page, and what depends on it is computed again: load, risk scores, dates and the critical path. The changes come back to the model from an AskStage answer, from a page published as an artifact (Save) or from the text of "Copy the changes".
 
 ### Themes
 

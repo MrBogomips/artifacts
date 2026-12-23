@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "title": "Online shop replatforming: roadmap",
+  "project": "Online shop replatforming",
+  "lang": "en",
+  "today": "2026-12-18",
+  "snap": "week",
+  "notes": [
+   "Dates are agreed month by month with the steering group."
+  ]
+ },
+ "lanes": [
+  {
+   "id": "store",
+   "name": "Storefront"
+  },
+  {
+   "id": "pay",
+   "name": "Payments"
+  },
+  {
+   "id": "ops",
+   "name": "Operations"
+  },
+  {
+   "id": "data",
+   "name": "Data and migration"
+  },
+  {
+   "id": "launch",
+   "name": "Launch and growth"
+  }
+ ],
+ "items": [
+  {
+   "id": "R-01",
+   "name": "Design system and journeys",
+   "lane": "store",
+   "start": "2026-07-06",
+   "end": "2026-10-18",
+   "status": "done",
+   "owner": "Alice"
+  },
+  {
+   "id": "R-02",
+   "name": "Catalog and search",
+   "lane": "store",
+   "start": "2026-10-19",
+   "end": "2026-12-06",
+   "status": "done",
+   "owner": "Bo"
+  },
+  {
+   "id": "R-03",
+   "name": "Cart and checkout",
+   "lane": "store",
+   "start": "2026-10-19",
+   "end": "2027-01-03",
+   "status": "active",
+   "owner": "Alice",
+   "desc": "The new checkout replaces the old one on the whole site."
+  },
+  {
+   "id": "R-04",
+   "name": "Gift cards",
+   "lane": "store",
+   "start": "2026-11-30",
+   "end": "2026-12-13",
+   "status": "active",
+   "owner": "Dana"
+  },
+  {
+   "id": "R-05",
+   "name": "Payment provider integration",
+   "lane": "pay",
+   "start": "2026-11-02",
+   "end": "2027-01-10",
+   "status": "late",
+   "owner": "Bo"
+  },
+  {
+   "id": "R-06",
+   "name": "Payment certification",
+   "lane": "pay",
+   "start": "2027-01-11",
+   "end": "2027-01-24",
+   "status": "risk",
+   "owner": "Chen"
+  },
+  {
+   "id": "R-07",
+   "name": "Buy now, pay later",
+   "lane": "pay",
+   "start": "2027-04-05",
+   "end": "2027-05-30",
+   "owner": "Chen"
+  },
+  {
+   "id": "R-08",
+   "name": "Warehouse orders",
+   "lane": "ops",
+   "start": "2026-11-23",
+   "end": "2027-01-31",
+   "status": "planned",
+   "owner": "Dana"
+  },
+  {
+   "id": "R-09",
+   "name": "Customer service console",
+   "lane": "ops",
+   "start": "2027-03-01",
+   "end": "2027-04-25",
+   "owner": "Alice"
+  },
+  {
+   "id": "R-10",
+   "name": "Analytics tagging",
+   "lane": "data",
+   "start": "2026-12-14",
+   "end": "2026-12-20",
+   "status": "planned",
+   "owner": "Chen"
+  },
+  {
+   "id": "R-11",
+   "name": "Data migration",
+   "lane": "data",
+   "start": "2026-12-07",
+   "end": "2027-02-21",
+   "status": "active",
+   "owner": "Bo"
+  },
+  {
+   "id": "R-12",
+   "name": "Reporting",
+   "lane": "data",
+   "start": "2027-02-22",
+   "end": "2027-04-11",
+   "owner": "Chen"
+  },
+  {
+   "id": "R-13",
+   "name": "Acceptance testing",
+   "lane": "launch",
+   "start": "2027-01-25",
+   "end": "2027-02-14",
+   "owner": "Dana"
+  },
+  {
+   "id": "R-14",
+   "name": "Launch campaign",
+   "lane": "launch",
+   "start": "2027-02-01",
+   "end": "2027-03-14",
+   "owner": "Alice"
+  },
+  {
+   "id": "R-15",
+   "name": "Loyalty programme",
+   "lane": "launch",
+   "start": "2027-03-15",
+   "end": "2027-06-27",
+   "owner": "Dana"
+  },
+  {
+   "id": "R-16",
+   "name": "Marketplace pilot",
+   "lane": "store",
+   "start": "2027-04-05",
+   "end": "2027-06-27",
+   "owner": "Bo"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Design approved",
+   "date": "2026-10-16",
+   "lane": "store"
+  },
+  {
+   "id": "M2",
+   "name": "Catalog on test",
+   "date": "2026-12-02",
+   "lane": "store"
+  },
+  {
+   "id": "M3",
+   "name": "Payments certified",
+   "date": "2027-01-22",
+   "lane": "pay"
+  },
+  {
+   "id": "M4",
+   "name": "Go live",
+   "date": "2027-02-19"
+  },
+  {
+   "id": "M5",
+   "name": "First quarter review",
+   "date": "2027-03-31"
+  }
+ ]
+}
