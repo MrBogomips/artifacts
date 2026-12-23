@@ -1,0 +1,12 @@
+{
+  "summary": "Agile planning board: sprints with load against capacity, a roadmap of epics and releases, progress and people allocation; stories can be moved and re-estimated",
+  "models": ".board.json",
+  "scripts": [],
+  "languages": ["it", "en"],
+  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
+  "styles": ["page/views.css"],
+  "edits": {
+    "item": {"list": "items", "fields": ["sprint", "assignee", "status", "release", "estimate", "size", "kind", "pinned"]},
+    "rule": {"list": "estimation.rules", "fields": ["value"]}
+  }
+}

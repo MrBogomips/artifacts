@@ -1,28 +1,9 @@
 #!/usr/bin/env bash
 # UML use case diagram model validation: every valid fixture passes, every invalid fixture fails with
-# its message, and the complete example in references/model.md is a valid model.
+# its message, and the complete example in the type's reference is a valid model.
 set -u
 . "$(dirname "$0")/lib.sh"
-need python3
-
-SKILL="$ROOT/skills/uml-use-case-diagram"
-VALIDATOR="$SKILL/scripts/uml_use_case_diagram_model.py"
-FIX="$ROOT/tests/fixtures/uml-use-case-diagram"
-
-for f in "$FIX"/valid/*.usecase.uml.json; do
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1) || fail "${f#"$ROOT"/}" "valid fixture rejected: $out"
-done
-
-expect() { # expect <fixture name> <expected message substring>
-    local f="$FIX/invalid/$1.usecase.uml.json" out
-    [ -f "$f" ] || { fail "tests/fixtures/uml-use-case-diagram/invalid/$1.usecase.uml.json" "missing fixture"; return; }
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1)
-    if [ $? -eq 0 ]; then
-        fail "${f#"$ROOT"/}" "invalid fixture accepted"
-    elif ! printf '%s' "$out" | grep -qF -- "$2"; then
-        fail "${f#"$ROOT"/}" "message lacks \"$2\": $out"
-    fi
-}
+model_suite uml uml-use-case-diagram .usecase.uml.json
 
 expect duplicate-id-actor-use-case 'duplicate id "order" (an actor and a use case share it'
 expect unknown-notation 'actor "a": notation "icon" is not allowed; use one of: figure, box'
@@ -62,12 +43,7 @@ ok = ok and len(load("six-subjects")["subjects"]) == 6
 sys.exit(0 if ok else 1)
 PY
 
-# the complete example in references/model.md is a valid model
-EX=$(mktemp "${TMPDIR:-/tmp}/uml-use-case-example.XXXXXX")
-trap 'rm -f "$EX"' EXIT
-awk '/^## Example/ {s=1} s && /^```json/ {j=1; next} j && /^```/ {exit} j {print}' \
-    "$SKILL/references/model.md" > "$EX"
-[ -s "$EX" ] || fail "skills/uml-use-case-diagram/references/model.md" "no json example found under \"## Example\""
-out=$(python3 -I "$VALIDATOR" "$EX" 2>&1) || fail "skills/uml-use-case-diagram/references/model.md" "the example is not valid: $out"
+# the complete example in the type's reference is a valid model
+example_is_valid skills/uml/references/use-case-diagram.md
 
 finish test-uml-use-case-diagram-model

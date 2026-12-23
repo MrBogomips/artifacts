@@ -1,0 +1,40 @@
+{
+  "title": "Invalid",
+  "nodes": [
+    {
+      "id": "a",
+      "name": "A"
+    },
+    {
+      "id": "b",
+      "name": "B"
+    }
+  ],
+  "components": [
+    {
+      "id": "c",
+      "name": "C"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "x",
+      "name": "x.jar",
+      "node": "a"
+    }
+  ],
+  "paths": [],
+  "dependencies": [],
+  "specifications": [
+    {
+      "id": "s",
+      "artifact": "a",
+      "properties": [
+        {
+          "name": "k",
+          "value": "v"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "A component diagram whose names are long",
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "CustomerAccountStatementRequestInterface"
+    },
+    {
+      "id": "j",
+      "name": "LongRunningOperationNotificationSubscription"
+    }
+  ],
+  "components": [
+    {
+      "id": "a",
+      "name": "Customer account statement generation service",
+      "stereotypes": [
+        "microservice",
+        "stateless"
+      ],
+      "requires": [
+        "j"
+      ],
+      "ports": [
+        {
+          "id": "p",
+          "name": "statementRequestsInbound",
+          "provides": [
+            "i"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Regulatory reporting adapter for the national authority",
+      "requires": [
+        "i"
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "assembly",
+      "from": "b",
+      "to": "a.p",
+      "interface": "i",
+      "label": "daily"
+    }
+  ]
+}

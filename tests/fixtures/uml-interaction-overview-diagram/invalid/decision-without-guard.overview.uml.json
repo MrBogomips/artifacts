@@ -1,0 +1,46 @@
+{
+  "title": "Greeting",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "r",
+      "kind": "ref",
+      "name": "Say hello"
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    },
+    {
+      "id": "d",
+      "kind": "decision"
+    },
+    {
+      "id": "r2",
+      "kind": "ref",
+      "name": "Other"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "r"
+    },
+    {
+      "from": "r",
+      "to": "d"
+    },
+    {
+      "from": "d",
+      "to": "e",
+      "guard": "yes"
+    },
+    {
+      "from": "d",
+      "to": "r2"
+    }
+  ]
+}

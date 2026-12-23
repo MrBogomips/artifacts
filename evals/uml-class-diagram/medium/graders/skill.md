@@ -2,5 +2,5 @@
 type: tool_used
 tool: Skill
 arm: with-only
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?uml-class-diagram"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?uml"'
 ---

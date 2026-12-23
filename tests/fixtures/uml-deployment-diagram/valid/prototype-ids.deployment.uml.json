@@ -1,0 +1,53 @@
+{
+  "title": "Ids that are also properties of an object",
+  "nodes": [
+    {
+      "id": "constructor",
+      "name": "constructor"
+    },
+    {
+      "id": "__proto__",
+      "name": "__proto__"
+    },
+    {
+      "id": "valueOf",
+      "name": "valueOf",
+      "parent": "__proto__"
+    }
+  ],
+  "components": [
+    {
+      "id": "hasOwnProperty",
+      "name": "hasOwnProperty"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "toString",
+      "name": "toString",
+      "node": "valueOf",
+      "manifests": [
+        "hasOwnProperty"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "from": "constructor",
+      "to": "valueOf",
+      "protocol": "TCP"
+    }
+  ],
+  "specifications": [
+    {
+      "id": "isPrototypeOf",
+      "artifact": "toString",
+      "properties": [
+        {
+          "name": "constructor",
+          "value": "1"
+        }
+      ]
+    }
+  ]
+}

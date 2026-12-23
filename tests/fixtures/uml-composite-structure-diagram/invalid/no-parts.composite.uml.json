@@ -1,0 +1,23 @@
+{
+  "title": "Invalid",
+  "classifier": {
+    "name": "C",
+    "ports": [
+      {
+        "id": "cp",
+        "provides": [
+          "i"
+        ]
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "I"
+    }
+  ],
+  "parts": [],
+  "connectors": [],
+  "collaborations": []
+}

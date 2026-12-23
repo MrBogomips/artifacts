@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The validators must fail, with a useful message, on bad input: a version mismatch, a theme with one
+# The validators must fail, with a useful message, on bad input: a bad manifest, a theme with one
 # token removed, a color literal / font family / harness path in a plugin file.
 set -u
 . "$(dirname "$0")/lib.sh"
@@ -18,15 +18,15 @@ expect_fail() { # expect_fail <label> <expected substring> <command...>
     fi
 }
 
-# version mismatch names both versions
-jq '.plugins[0].version = "9.9.9"' "$ROOT/.claude-plugin/marketplace.json" > "$TMP/market.json"
-expect_fail "manifests: version mismatch" 'marketplace "9.9.9" vs plugin.json' \
-    bash "$ROOT/tests/validate-manifests.sh" "$ROOT/.claude-plugin/plugin.json" "$TMP/market.json"
-
-# a second plugin entry
-jq '.plugins += [.plugins[0]]' "$ROOT/.claude-plugin/marketplace.json" > "$TMP/market2.json"
-expect_fail "manifests: two entries" "exactly one plugin" \
-    bash "$ROOT/tests/validate-manifests.sh" "$ROOT/.claude-plugin/plugin.json" "$TMP/market2.json"
+# a version that is not semver, and a marketplace manifest of its own
+mkdir -p "$TMP/manifest"
+jq '.version = "1.0"' "$ROOT/.claude-plugin/plugin.json" > "$TMP/manifest/plugin.json"
+expect_fail "manifests: version" "is not MAJOR.MINOR.PATCH" \
+    bash "$ROOT/tests/validate-manifests.sh" "$TMP/manifest/plugin.json"
+cp "$ROOT/.claude-plugin/plugin.json" "$TMP/manifest/plugin.json"
+echo '{}' > "$TMP/manifest/marketplace.json"
+expect_fail "manifests: marketplace" "marketplace only" \
+    bash "$ROOT/tests/validate-manifests.sh" "$TMP/manifest/plugin.json"
 
 # theme with one token removed (first occurrence only: the light block)
 mkdir -p "$TMP/themes"
@@ -98,5 +98,18 @@ printf '{"shared":["../outside.js"]}\n' > "$TMP/shared-plugin/skills/demo/assets
 expect_fail "shared scripts: path leaving shared/" 'type demo: shared script "../outside.js" leaves the shared/ folder' bash "$ROOT/tests/validate-shared-scripts.sh" "$TMP/shared-plugin"
 printf '{"shared":["notes.txt"]}\n' > "$TMP/shared-plugin/skills/demo/assets/demo.json"
 expect_fail "shared scripts: not a script" 'type demo: shared script "notes.txt" is not a .js file' bash "$ROOT/tests/validate-shared-scripts.sh" "$TMP/shared-plugin"
+# a skill of several types: the manifest's own name is the type
+printf '{"shared":["ok.js"]}\n' > "$TMP/shared-plugin/skills/demo/assets/demo.json"
+printf '{"shared":["gone.js"]}\n' > "$TMP/shared-plugin/skills/demo/assets/other.json"
+expect_fail "shared scripts: another type of a skill" 'type other: shared script "gone.js" does not exist' bash "$ROOT/tests/validate-shared-scripts.sh" "$TMP/shared-plugin"
+
+# an artifact skill that runs the assembler points to the theme choice rules
+mkdir -p "$TMP/theme-plugin/shared/references" "$TMP/theme-plugin/shared/scripts" "$TMP/theme-plugin/skills/demo"
+cp "$ROOT/shared/references/theme-choice.md" "$TMP/theme-plugin/shared/references/"
+: > "$TMP/theme-plugin/shared/scripts/project_theme.py"
+printf 'run artifact_page.py; on exit 3 read shared/references/theme-choice.md\n' > "$TMP/theme-plugin/skills/demo/SKILL.md"
+bash "$ROOT/tests/validate-theme-choice.sh" "$TMP/theme-plugin" >/dev/null 2>&1 || fail "theme choice: valid" "a skill that names the reference was rejected"
+printf 'run artifact_page.py\n' > "$TMP/theme-plugin/skills/demo/SKILL.md"
+expect_fail "theme choice: no pointer" 'skills/demo/SKILL.md: does not name shared/references/theme-choice.md' bash "$ROOT/tests/validate-theme-choice.sh" "$TMP/theme-plugin"
 
 finish test-checks-reject

@@ -2,7 +2,7 @@
 name: visual-reviewer
 description: "Independent check of the artifacts plugin against the visual contract: coherence among artifact types, theming, light and dark, the mode switch. Dispatched by the artifacts-orchestrator skill after a change is built, after a fix round, or on request to audit the plugin's current state. Reports findings; never edits plugin files."
 model: claude-opus-5-5
-effort: high
+effort: medium
 tools: Read, Grep, Glob, Bash, Write
 ---
 

@@ -1,0 +1,38 @@
+{
+  "title": "Online shop: paying for an order",
+  "description": "From the click on Pay to the confirmation, as the browser, the shop and the payment provider see it",
+  "unit": "ms",
+  "end": 1400,
+  "groups": [
+    { "id": "customer", "label": "Customer" },
+    { "id": "shop", "label": "Shop" },
+    { "id": "provider", "label": "Payment provider" }
+  ],
+  "lifelines": [
+    { "name": "Browser", "kind": "state", "type": "CheckoutPage", "group": "customer", "stereotypes": ["ui"],
+      "states": ["Idle", "Submitting", "Confirmed"],
+      "timeline": [ { "at": 0, "state": "Idle" }, { "at": 100, "state": "Submitting" }, { "at": 1200, "state": "Confirmed" } ] },
+    { "name": "Basket total", "kind": "value", "group": "customer",
+      "timeline": [ { "at": 0, "value": "59.90" }, { "at": 100, "value": "64.90 with shipping" } ] },
+    { "name": "Order", "kind": "state", "type": "Order", "group": "shop",
+      "states": ["Created", "Awaiting payment", "Paid", "Cancelled"],
+      "timeline": [ { "at": 0, "state": "Created" }, { "at": 150, "state": "Awaiting payment" }, { "at": 1100, "state": "Paid" } ] },
+    { "name": "Stock", "kind": "value", "group": "shop",
+      "timeline": [ { "at": 0, "value": "12 in stock" }, { "at": 150, "value": "11 in stock, 1 reserved" }, { "at": 1100, "value": "11 in stock" } ] },
+    { "name": "Gateway", "kind": "state", "type": "CardGateway", "group": "provider", "stereotypes": ["external"],
+      "states": ["Idle", "Authorizing", "Approved", "Declined"],
+      "timeline": [ { "at": 0, "state": "Idle" }, { "at": 300, "state": "Authorizing" }, { "at": 1000, "state": "Approved" }, { "at": 1300, "state": "Idle" } ] }
+  ],
+  "messages": [
+    { "message": "submit order", "kind": "sync", "from": "Browser", "to": "Order", "at": 100, "toAt": 150 },
+    { "message": "reserve", "kind": "async", "from": "Order", "to": "Stock", "at": 150 },
+    { "message": "authorize card", "kind": "sync", "from": "Order", "to": "Gateway", "at": 200, "toAt": 300 },
+    { "message": "approved", "kind": "reply", "from": "Gateway", "to": "Order", "at": 1000, "toAt": 1100 },
+    { "message": "order paid", "kind": "async", "from": "Order", "to": "Browser", "at": 1100, "toAt": 1200 }
+  ],
+  "constraints": [
+    { "kind": "duration", "lifeline": "Gateway", "from": 300, "to": 1000, "label": "{<= 800 ms}" },
+    { "kind": "duration", "lifeline": "Browser", "from": 100, "to": 1200, "label": "{<= 1000 ms}", "violated": true },
+    { "kind": "time", "lifeline": "Gateway", "at": 1300, "label": "{t <= 1300 ms}" }
+  ]
+}

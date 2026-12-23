@@ -1,7 +1,9 @@
 /* Page chrome of an artifact page, shared by every artifact type: the Dark mode toggle, the zoom
    controls (buttons, Ctrl or Cmd with the wheel, pinch, drag to pan), the keyboard shortcuts, the
-   view options of an artifact type, the counts line in the head, and the legend and details cards
-   under the drawing.
+   view options of an artifact type, the counts line in the bar, and the side panel that holds the
+   legend, the details table and the help.
+   The page is one window-high column: the bar, the drawing frame (it scrolls on its own and opens
+   fitted) and the panel beside it. A renderer that scrolls the drawing uses A.scroller, never the window.
    Loaded after core.js, whose boot sequence calls A.chrome.init / reset / drawn.
    No style value lives here: colors, fonts and geometry come from the role classes of page.css. */
 (function () {
@@ -10,6 +12,8 @@
   var A = window.Artifact;
   var STORE_KEY = 'artifacts.colorMode';
   var ZOOM_MIN = 0.3, ZOOM_MAX = 3, ZOOM_STEP = 1.2;
+  var START_MIN = 0.6; /* a drawing opens fitted, but never smaller than this */
+  var REVEAL_MARGIN = 24; /* room kept around an element that is brought into view */
   var root = document.documentElement;
 
   function byId(id) { return document.getElementById(id); }
@@ -23,6 +27,30 @@
       e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
     });
     return e;
+  };
+
+  /* Text for HTML built as a string (the views of views.js and the cards of the panel). */
+  A.esc = function (s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* Put `content` (an HTML string or a node) into `box` and leave the control in use alone: a text field,
+     a number or a range being edited makes the call a no-op (false); any other control that held the focus
+     gets it back, found by its id or its data-pick. */
+  A.fill = function (box, content) {
+    var a = document.activeElement, inside = !!a && a !== box && box.contains(a);
+    if (inside && a.matches('textarea, input[type=range], input[type=search], input[type=number]')) return false;
+    var id = inside && a.id, key = inside && a.getAttribute('data-pick');
+    /* the same text as last time: leave what is there (a press, a scroll position, a typed value stay put) */
+    if (typeof content === 'string' && box.__filled === content) return true;
+    box.__filled = typeof content === 'string' ? content : null;
+    if (typeof content === 'string') box.innerHTML = content;
+    else { box.textContent = ''; if (content) box.appendChild(content); }
+    var back = (id && byId(id)) || (key && box.querySelector('[data-pick="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]'));
+    if (back) back.focus({ preventScroll: true });
+    return true;
   };
 
   /* ---------- the Dark mode toggle (VC-6) ----------
@@ -76,7 +104,7 @@
 
   /* ---------- zoom ---------- */
 
-  var scale = 1, fitting = false, base = null, svg = null;
+  var scale = 1, fitting = true, fitFloor = START_MIN, base = null, svg = null;
 
   function applyScale() {
     var level = byId('zoom-level');
@@ -87,33 +115,70 @@
     updateStrip();
   }
 
-  function fitScale() {
+  /* the scale at which the whole drawing fits its frame, not below `floor`. Fit only ever scales down:
+     a drawing smaller than its frame stays at its drawn size */
+  function fitScale(floor) {
     var frame = byId('frame'), drawing = byId('drawing');
     if (!frame || !base) return 1;
     var cs = window.getComputedStyle(drawing);
     var room = frame.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    /* Fit only ever scales down: a drawing narrower than its frame stays at its drawn size */
-    return Math.min(1, Math.max(ZOOM_MIN, room / base.w));
+    var tall = frame.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    return Math.min(1, Math.max(floor, Math.min(room / base.w, tall / base.h)));
   }
 
-  function zoomTo(next, fit) {
-    fitting = fit;
+  function zoomTo(next) {
+    fitting = false;
     scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next));
     applyScale();
   }
 
+  /* fit the drawing, and keep it fitted when the window changes size */
+  function fit(floor) {
+    fitting = true;
+    fitFloor = floor;
+    scale = fitScale(floor);
+    applyScale();
+  }
+
+  /* the host changed the frame's size (the board took the bar's toggle): fit again, if still fitted */
+  A.refit = function () { if (fitting) fit(fitFloor); };
+
+  /* the drawing frame is the only thing that scrolls: a renderer that brings a part of the drawing into
+     view uses these. top(): the y, in window coordinates, of the top edge of what the frame shows;
+     by(dy): scroll the frame down by dy (up when negative) and let the head strip follow. */
+  A.scroller = {
+    top: function () { var f = byId('frame'); return f ? f.getBoundingClientRect().top + f.clientTop : 0; },
+    by: function (dy) { var f = byId('frame'); if (f) { f.scrollTop += dy; updateStrip(); } }
+  };
+
+  /* bring an element of the drawing into the frame with some margin around it (an element larger than
+     the frame is aligned to its top left) */
+  function shift(startGap, endGap) {
+    if (startGap < 0) return startGap;
+    return endGap > 0 ? Math.min(endGap, startGap) : 0;
+  }
+
+  A.reveal = function (el) {
+    var frame = byId('frame');
+    if (!frame || !el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect(), f = frame.getBoundingClientRect(), m = REVEAL_MARGIN;
+    var left = f.left + frame.clientLeft, top = f.top + frame.clientTop;
+    frame.scrollLeft += shift(r.left - left - m, r.right - (left + frame.clientWidth) + m);
+    frame.scrollTop += shift(r.top - top - m, r.bottom - (top + frame.clientHeight) + m);
+    updateStrip();
+  };
+
   /* Zoom so that the point of the drawing under (clientX, clientY) stays under it: the frame scrolls
-     sideways and the page scrolls vertically (the frame grows with the drawing) by what the scale
-     change moved. */
+     both ways by what the scale change moved. */
   function zoomAt(next, clientX, clientY) {
-    if (!svg || !base) { zoomTo(next, false); return; }
+    if (!svg || !base) { zoomTo(next); return; }
     var rect = svg.getBoundingClientRect(), before = scale;
-    zoomTo(next, false);
+    zoomTo(next);
     var ratio = scale / before;
     if (ratio === 1) return;
     var frame = byId('frame');
     frame.scrollLeft += (clientX - rect.left) * (ratio - 1);
-    window.scrollBy(0, (clientY - rect.top) * (ratio - 1));
+    frame.scrollTop += (clientY - rect.top) * (ratio - 1);
   }
 
   function textEntry(t) {
@@ -138,7 +203,7 @@
       if (!moved && Math.abs(ev.clientX - start.x) < PAN_THRESHOLD && Math.abs(ev.clientY - start.y) < PAN_THRESHOLD) return;
       if (!moved) { moved = true; frame.classList.add('panning'); }
       frame.scrollLeft -= ev.clientX - last.x;
-      window.scrollBy(0, -(ev.clientY - last.y));
+      frame.scrollTop -= ev.clientY - last.y;
       last = { x: ev.clientX, y: ev.clientY };
     });
     function end() {
@@ -198,11 +263,11 @@
   }
 
   function initZoom() {
-    byId('zoom-in').addEventListener('click', function () { zoomTo(scale * ZOOM_STEP, false); });
-    byId('zoom-out').addEventListener('click', function () { zoomTo(scale / ZOOM_STEP, false); });
-    byId('zoom-fit').addEventListener('click', function () { zoomTo(fitScale(), true); });
-    byId('zoom-actual').addEventListener('click', function () { zoomTo(1, false); });
-    window.addEventListener('resize', function () { if (fitting) zoomTo(fitScale(), true); });
+    byId('zoom-in').addEventListener('click', function () { zoomTo(scale * ZOOM_STEP); });
+    byId('zoom-out').addEventListener('click', function () { zoomTo(scale / ZOOM_STEP); });
+    byId('zoom-fit').addEventListener('click', function () { fit(ZOOM_MIN); });
+    byId('zoom-actual').addEventListener('click', function () { zoomTo(1); });
+    window.addEventListener('resize', A.refit);
     var frame = byId('frame');
     if (frame) { initPan(frame); initWheelAndPinch(frame); }
     applyScale();
@@ -216,11 +281,11 @@
          top, bottom          the vertical span of the section (an interaction's frame)
          headTop, headBottom  the vertical span of its head row
          draw(g)              adds the head row to the SVG group g, in the drawing's own coordinates
-         late [{y, draw}]     heads that join the row only once they have scrolled up behind the page head
+         late [{y, draw}]     heads that join the row only once they have scrolled up out of the frame
                               (a head placed lower in the drawing than the row): y is the drawing y of the
                               bottom of the head, draw(g) adds it at the row's own height
-     While the page scrolls and the head row of a section has gone up behind the page head, one strip, fixed
-     under the page head and as wide as the frame, shows that section's head row at the current zoom and
+     While the frame scrolls and the head row of a section has gone up out of it, one strip, fixed
+     at the top of the frame and as wide as it, shows that section's head row at the current zoom and
      horizontal scroll; it is pushed up as the section ends and gone when none applies. The strip is part of
      the page, so it takes the mode and the theme with it. A type that never calls A.headStrip has no strip.
      The spec is dropped with the drawing (reset), so a type declares it again on every drawing. */
@@ -238,7 +303,7 @@
     document.body.appendChild(strip);
     var frame = byId('frame');
     if (frame) frame.addEventListener('scroll', updateStrip, { passive: true });
-    window.addEventListener('scroll', updateStrip, { passive: true });
+    window.addEventListener('scroll', updateStrip, { passive: true }); /* a short window scrolls the whole page */
     window.addEventListener('resize', updateStrip);
   }
 
@@ -249,9 +314,9 @@
 
   function updateStrip() {
     if (!strip || !stripSpec || !svg || !base) { hideStrip(); return; }
-    var frame = byId('frame'), head = document.querySelector('.page-head');
+    var frame = byId('frame');
     var fr = frame.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    var top = Math.max(0, head ? head.getBoundingClientRect().bottom : 0);
+    var top = fr.top + frame.clientTop;
     var active = -1;
     stripSpec.sections.forEach(function (s, i) {
       var headsBottom = sr.top + s.headBottom * scale, bottom = sr.top + s.bottom * scale;
@@ -293,16 +358,16 @@
   /* ---------- keyboard shortcuts ----------
      On the document, ignored while a text field has the focus and when Ctrl, Cmd or Alt is held (the
      browser's own shortcuts). The shared keys are fixed; an artifact type adds its own with
-     A.shortcuts.add(key, label, handler) and the hint line under the drawing lists them all. */
+     A.shortcuts.add(key, label, handler) and the Help card of the panel lists them all. */
 
   var typeKeys = [];
   var SHARED_KEYS = [
-    { keys: ['+', '='], show: '+', label: 'zoom in', run: function () { zoomTo(scale * ZOOM_STEP, false); } },
-    { keys: ['-', '_'], show: '\u2212', label: 'zoom out', run: function () { zoomTo(scale / ZOOM_STEP, false); } },
-    { keys: ['f'], show: 'F', label: 'fit', run: function () { zoomTo(fitScale(), true); } },
-    { keys: ['0'], show: '0', label: '1:1', run: function () { zoomTo(1, false); } },
-    { keys: ['t'], show: 'T', label: 'dark mode', run: function () { var b = byId('mode-toggle'); if (b) b.click(); } },
-    { keys: ['Escape'], show: 'Esc', label: 'release the highlight', run: function () { A.hl.clear(); } }
+    { zoom: true, keys: ['+', '='], show: '+', label: 'zoom in', run: function () { zoomTo(scale * ZOOM_STEP); } },
+    { zoom: true, keys: ['-', '_'], show: '\u2212', label: 'zoom out', run: function () { zoomTo(scale / ZOOM_STEP); } },
+    { zoom: true, keys: ['f'], show: 'F', label: 'fit', run: function () { fit(ZOOM_MIN); } },
+    { zoom: true, keys: ['0'], show: '0', label: '1:1', run: function () { zoomTo(1); } },
+    { keys: ['t'], show: 'T', label: 'dark mode', run: function () { var b = byId('mode-toggle'); if (b && b.offsetParent !== null) b.click(); } },
+    { keys: ['Escape'], show: 'Esc', label: 'close the panel, release the highlight', run: closeAll }
   ];
 
   A.shortcuts = {
@@ -315,26 +380,35 @@
     }
   };
 
+  /* the shared keys that apply: a page of views has nothing to zoom */
+  function keysNow() {
+    return SHARED_KEYS.filter(function (k) { return !(k.zoom && A.bodyViews); }).concat(typeKeys);
+  }
+
+  A.setHint = function (text) {
+    var p = byId('hint');
+    if (p) p.textContent = text;
+  };
+
   function renderShortcutHint() {
     var p = byId('shortcut-hint');
     if (!p) return;
     p.textContent = '';
-    p.appendChild(document.createTextNode('Keys: '));
-    SHARED_KEYS.concat(typeKeys).forEach(function (k, i) {
+    p.appendChild(document.createTextNode(A.t('Keys: ')));
+    keysNow().forEach(function (k, i) {
       if (i) p.appendChild(document.createTextNode(' \u00b7 '));
       p.appendChild(A.h('kbd', 'kbd', k.show));
-      p.appendChild(document.createTextNode(' ' + k.label));
+      p.appendChild(document.createTextNode(' ' + A.t(k.label)));
     });
-    p.hidden = false;
   }
 
   function initShortcuts() {
     document.addEventListener('keydown', function (ev) {
       if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || textEntry(ev.target)) return;
       var key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key, hit = null;
-      SHARED_KEYS.concat(typeKeys).forEach(function (k) { if (!hit && k.keys.indexOf(key) >= 0) hit = k; });
+      keysNow().forEach(function (k) { if (!hit && k.keys.indexOf(key) >= 0) hit = k; });
       if (!hit) return;
-      if (hit.keys[0] === 'Escape' && !A.hl.isPinned()) return;
+      if (hit.keys[0] === 'Escape' && !A.hl.isPinned() && !A.panel.isOpen()) return;
       ev.preventDefault();
       hit.run();
     });
@@ -427,6 +501,8 @@
     box.hidden = !box.children.length;
     syncOptions();
   };
+  /* show the values of A.view again after a script changed them (the hash routing of views.js) */
+  A.viewOptions.sync = syncOptions;
 
   /* ---------- the counts line, the legend card and the details card ---------- */
 
@@ -437,9 +513,112 @@
     el.hidden = !text;
   };
 
-  function showBelow() {
-    var below = byId('below');
-    if (below) below.hidden = byId('legend-card').hidden && byId('details-card').hidden;
+  /* ---------- the side panel ----------
+     One panel beside the drawing, closed until asked. It holds one tab card at a time (legend, details,
+     help; board.js adds comments) and, in a question page, the card of the picked element above it.
+     A tab is a button with data-panel="<name>" in the bar and a section with data-card="<name>" in the
+     panel. A tab whose content is empty (a diagram with no legend) is hidden from the bar. */
+
+  var panelTab = null, pickOn = false, hasContent = { legend: false, details: false }, typeTabs = [];
+
+  /* the tabs a type or a shared script supplies (A.panel.tabs): a button in the bar, a card in the panel */
+  function tabOf(name) {
+    return typeTabs.filter(function (t) { return t.id === name; })[0] || null;
+  }
+
+  function drawTab(t) {
+    if (t.card.hidden) return;
+    byId('panel').querySelector('[data-card="' + t.id + '"] .card-title').textContent = t.label();
+    A.fill(t.card.querySelector('.card-body'), t.draw());
+  }
+
+  function syncPanel() {
+    var panel = byId('panel');
+    if (!panel) return;
+    panel.hidden = !panelTab && !pickOn;
+    panel.setAttribute('data-show', panelTab || '');
+    byId('pick-card').hidden = !pickOn;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-card]'), function (c) { c.hidden = c.getAttribute('data-card') !== panelTab; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (b) {
+      var name = b.getAttribute('data-panel');
+      b.setAttribute('aria-pressed', name === panelTab ? 'true' : 'false');
+      if (name in hasContent) b.hidden = !hasContent[name];
+    });
+    typeTabs.forEach(function (t) { if (t.id === panelTab) drawTab(t); });
+    /* the panel took room from the drawing: keep the picked element in view (views reflow on their own) */
+    var picked = A.hl.pinnedInfo();
+    if (picked && picked.el && !A.bodyViews) A.reveal(picked.el);
+  }
+
+  A.panel = {
+    isOpen: function () { return !!panelTab || pickOn; },
+    tab: function () { return panelTab; },
+    /* open the tab `name` (the same name again closes it); name null closes the tab */
+    toggle: function (name) { panelTab = panelTab === name ? null : name; syncPanel(); },
+    show: function (name) { panelTab = name; syncPanel(); },
+    /* the card of the picked element above the tab (board.js) */
+    pick: function (on) { pickOn = !!on; syncPanel(); },
+    close: function () { panelTab = null; pickOn = false; syncPanel(); },
+
+    /* Tabs of a type of views, or of a shared script (edit.js): [{id, label(), draw(), when(), order}].
+       label() is the text of the button and the title of the card and may change (a count); draw() gives
+       the card's content, an HTML string or a node, and is called whenever the card is open and the page
+       refreshes; when() says whether the tab shows. Tabs sit before Help, by `order`. */
+    tabs: function (list) {
+      var help = document.querySelector('[data-panel="help"]'), bar = help.parentNode, panel = byId('panel');
+      list.forEach(function (t) {
+        t.order = t.order === undefined ? 50 : t.order;
+        t.btn = A.h('button', 'tool', t.label());
+        t.btn.type = 'button';
+        t.btn.setAttribute('data-panel', t.id);
+        t.btn.addEventListener('click', function () { A.panel.toggle(t.id); });
+        t.card = A.h('section', 'panel-card', [A.h('h2', 'card-title', t.label()), A.h('div', 'card-body', [])]);
+        t.card.setAttribute('data-card', t.id);
+        t.card.hidden = true;
+        panel.insertBefore(t.card, byId('help-card'));
+        typeTabs.push(t);
+      });
+      typeTabs.sort(function (a, b) { return a.order - b.order; });
+      typeTabs.forEach(function (t) { bar.insertBefore(t.btn, help); });
+      A.panel.refresh();
+    },
+    /* the labels and the visibility of the type's tabs again, and the open card's content */
+    refresh: function () {
+      typeTabs.forEach(function (t) {
+        var on = !t.when || t.when();
+        t.btn.textContent = t.label();
+        t.btn.hidden = !on;
+        if (!on && panelTab === t.id) panelTab = null;
+      });
+      syncPanel();
+    }
+  };
+
+  /* close the panel and end the pin; the focus goes back to what the user came from */
+  function closeAll() {
+    var picked = A.hl.pinnedInfo(), tab = document.querySelector('[data-panel][aria-pressed="true"]');
+    var back = picked && picked.el && picked.el.focus && picked.el.hasAttribute('tabindex') ? picked.el : tab;
+    var inside = panelHasFocus();
+    A.panel.close();
+    A.hl.clear();
+    if (back && inside) back.focus();
+  }
+
+  function panelHasFocus() {
+    var panel = byId('panel');
+    return !!panel && panel.contains(document.activeElement);
+  }
+
+  function initPanel() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (b) {
+      b.addEventListener('click', function () { A.panel.toggle(b.getAttribute('data-panel')); });
+    });
+    var x = byId('panel-x');
+    if (x) x.addEventListener('click', closeAll);
+    var panel = byId('panel');
+    /* Esc inside the panel (a text field takes no shortcut) closes it too */
+    if (panel) panel.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); closeAll(); } });
+    syncPanel();
   }
 
   /* sections: [{title, items: [{sample: <svg> built with the drawing's own roles, text}]}] */
@@ -455,8 +634,8 @@
         box.appendChild(A.h('div', 'legend-row', [it.sample, A.h('span', '', it.text)]));
       });
     });
-    byId('legend-card').hidden = !any;
-    showBelow();
+    hasContent.legend = any;
+    syncPanel();
   };
 
   /* spec: {title, columns: [labels], rows: [{cells: [string | Node], link: connector id}]}. Each row is
@@ -473,21 +652,21 @@
       return tr;
     }));
     box.appendChild(A.h('table', 'details', [A.h('thead', '', head), body]));
-    byId('details-card').hidden = !spec.rows.length;
-    showBelow();
+    hasContent.details = !!spec.rows.length;
+    syncPanel();
   };
 
   /* ---------- hooks for the core's boot sequence ---------- */
 
   A.chrome = {
-    init: function () { initToggle(); initZoom(); initShortcuts(); },
+    init: function () { initToggle(); initZoom(); initShortcuts(); initPanel(); },
     reset: function () {
       A.setMeta('');
       byId('legend').textContent = '';
       byId('details').textContent = '';
-      byId('legend-card').hidden = true;
-      byId('details-card').hidden = true;
-      showBelow();
+      hasContent.legend = false;
+      hasContent.details = false;
+      syncPanel();
       svg = null;
       base = null;
       stripSpec = null;
@@ -495,10 +674,11 @@
     },
     /* a drawing was mounted: take its drawn size from its viewBox and apply the current zoom */
     drawn: function (mount) {
+      if (A.bodyViews) { svg = null; base = null; return; } /* views are HTML: no drawing to scale */
       svg = mount.querySelector('svg');
       var vb = svg && svg.viewBox && svg.viewBox.baseVal;
       base = vb && vb.width ? { w: vb.width, h: vb.height } : null;
-      if (fitting) scale = fitScale();
+      if (fitting) scale = fitScale(fitFloor);
       applyScale();
     }
   };

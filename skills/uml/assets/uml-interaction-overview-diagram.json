@@ -1,0 +1,6 @@
+{
+  "summary": "UML interaction overview diagram: a flow of control whose nodes are interactions, drawn in place or referred to, from scenarios or sequence models",
+  "models": ".overview.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-flow.js", "uml/uml-diagram.js"]
+}

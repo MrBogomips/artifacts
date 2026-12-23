@@ -1,0 +1,117 @@
+{
+  "title": "Two in place",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "x",
+      "kind": "interaction",
+      "name": "First",
+      "participants": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m0"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m1"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m2"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m3"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m4"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m5"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m6"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m7"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "m9"
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "kind": "interaction",
+      "name": "Second",
+      "participants": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "ping"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "pong",
+          "kind": "reply"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "x"
+    },
+    {
+      "from": "x",
+      "to": "y"
+    },
+    {
+      "from": "y",
+      "to": "e"
+    }
+  ]
+}

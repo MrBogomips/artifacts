@@ -1,0 +1,118 @@
+{
+  "title": "Review",
+  "description": "No partitions.",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "read",
+      "kind": "action",
+      "name": "Read the change",
+      "outputs": [
+        "notes"
+      ]
+    },
+    {
+      "id": "d",
+      "kind": "decision"
+    },
+    {
+      "id": "fix",
+      "kind": "call",
+      "name": "Fix the findings",
+      "inputs": [
+        "notes"
+      ]
+    },
+    {
+      "id": "m",
+      "kind": "merge"
+    },
+    {
+      "id": "ok",
+      "kind": "object",
+      "name": "Approved change",
+      "state": "merged"
+    },
+    {
+      "id": "send",
+      "kind": "send",
+      "name": "Notify the author"
+    },
+    {
+      "id": "wait",
+      "kind": "accept",
+      "name": "Author replies"
+    },
+    {
+      "id": "t",
+      "kind": "time",
+      "name": "after 2 days"
+    },
+    {
+      "id": "x",
+      "kind": "flowFinal"
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "d",
+      "fromPin": "notes"
+    },
+    {
+      "from": "d",
+      "to": "fix",
+      "guard": "changes needed"
+    },
+    {
+      "from": "d",
+      "to": "m",
+      "guard": "fine"
+    },
+    {
+      "from": "fix",
+      "to": "m"
+    },
+    {
+      "from": "m",
+      "to": "ok",
+      "kind": "object"
+    },
+    {
+      "from": "ok",
+      "to": "send",
+      "kind": "object"
+    },
+    {
+      "from": "send",
+      "to": "wait"
+    },
+    {
+      "from": "wait",
+      "to": "t"
+    },
+    {
+      "from": "t",
+      "to": "x"
+    },
+    {
+      "from": "send",
+      "to": "e"
+    },
+    {
+      "from": "x",
+      "to": "read"
+    }
+  ]
+}

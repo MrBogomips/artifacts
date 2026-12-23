@@ -15,11 +15,14 @@
      p.rels    [{id, from, to (nodes or zones), kind, self, labels: {center, from, to}, points, ...}]
      p.zones   [{id, label, group, nodes, parent, headRoom, minW, avoid, ...}]  a zone holds nodes and, through
                `parent`, other zones (nested to any depth); headRoom: room above its content (default: the
-               zone label's); minW: least width; avoid: boxes, relative to the zone, that connectors keep
+               zone label's); pad: room at its sides and below its content (default: the zone padding);
+               elkOptions: elkjs options for its box; minW: least width; avoid: boxes, relative to the zone, that connectors keep
                off (default: the label); items: its nodes and child zones in drawing order, for the nested
                grid (p.items for the root). A zone may be the end of a relationship (isZone: true, with
                padTop, padR and generic 0 and, for a folder, tab, as a node's); a package that holds
                packages is one.
+   p.elkOptions: extra elkjs layout options for the root (a type that needs another cycle breaking);
+   p.labelsInside: a label is never placed left of the drawing (a type with long transition labels).
    A layout sets the position of every node and zone, `points` of every relationship (running from
    its `from` end to its `to` end) and, for every label, its box in `labelAt`. */
 (function () {
@@ -94,15 +97,16 @@
 
   /* The spacing ELK keeps: it applies to every box that holds nodes, the root and each zone, because
      ELK does not pass these options down. */
-  function spacing() {
+  function spacing(p) {
+    var k = (p && p.spaceScale) || 1; /* a type that draws terminals (ports, balls, sockets) beyond its boxes asks for more room */
     return {
-      'elk.spacing.nodeNode': String(G.nodeNode),
+      'elk.spacing.nodeNode': String(Math.round(G.nodeNode * k)),
       'elk.spacing.edgeNode': String(G.edgeNode),
-      'elk.spacing.edgeEdge': String(G.edgeEdge),
+      'elk.spacing.edgeEdge': String(Math.max(G.edgeEdge, (p && p.edgeEdge) || 0)),
       'elk.spacing.edgeLabel': String(Math.round(G.pad)),
-      'elk.layered.spacing.nodeNodeBetweenLayers': String(G.layerGap),
+      'elk.layered.spacing.nodeNodeBetweenLayers': String(Math.round(G.layerGap * k)),
       'elk.layered.spacing.edgeNodeBetweenLayers': String(G.edgeNode),
-      'elk.layered.spacing.edgeEdgeBetweenLayers': String(G.edgeEdge)
+      'elk.layered.spacing.edgeEdgeBetweenLayers': String(Math.max(G.edgeEdge, (p && p.edgeEdge) || 0))
     };
   }
 
@@ -123,7 +127,7 @@
      its part. A node's rank is the length of the longest such chain above it (cycles are ignored). Any
      other kind (association, dependency, link) orders nothing. */
   function ranks(p) {
-    var preds = {}, rank = {}, state = {};
+    var preds = Object.create(null), rank = Object.create(null), state = Object.create(null);
     p.nodes.forEach(function (c) { preds[c.name] = []; });
     p.zones.forEach(function (z) { preds['zone:' + z.id] = []; });
     p.rels.forEach(function (r) {
@@ -190,12 +194,34 @@
       pts[j][coord] = value;
       return;
     }
-    var mid = (pts[idx][other] + pts[j][other]) / 2, a = {}, b = {};
+    var mid = (pts[idx][other] + pts[j][other]) / 2, a = Object.create(null), b = Object.create(null);
     a[other] = mid; a[coord] = value;
     b[other] = mid; b[coord] = old;
     pts[idx][coord] = value;
     if (idx === 0) pts.splice(1, 0, a, b); else pts.splice(n - 1, 0, b, a);
   }
+  U.moveAlong = moveAlong;
+
+  /* The side of node c (L, R, T, B) that the point lies on, or null. */
+  U.sideAt = function (c, pt) {
+    var tol = 0.75;
+    if (Math.abs(pt.x - c.x) < tol) return 'L';
+    if (Math.abs(pt.x - (c.x + c.w)) < tol) return 'R';
+    if (Math.abs(pt.y - c.y) < tol) return 'T';
+    if (Math.abs(pt.y - (c.y + c.h)) < tol) return 'B';
+    return null;
+  };
+
+  /* The coordinates ts of the ends on one side, clamped to rg = {lo, hi}, a `step` apart when they fit
+     (else evenly), keeping their order. */
+  U.spreadEnds = function (ts, rg, step) {
+    var n = ts.length, out = ts.map(function (t) { return Math.max(rg.lo, Math.min(rg.hi, t)); }), i;
+    if (n < 2) return out;
+    step = Math.min(step, (rg.hi - rg.lo) / (n - 1));
+    for (i = 1; i < n; i++) out[i] = Math.max(out[i], out[i - 1] + step);
+    for (i = n - 1; i >= 0; i--) out[i] = Math.min(out[i], i === n - 1 ? rg.hi : out[i + 1] - step);
+    return out;
+  };
 
   /* Where an end may sit along the top side of a node with a folder tab: clamped to [lo, hi] and kept
      off the corner where the tab meets the body. Returns the x. */
@@ -492,7 +518,7 @@
     goals = goals.map(withStub).filter(function (a) { return free(a) && !blocked({ x: a.q.x, y: a.q.y }, a.s); });
     if (!starts.length || !goals.length) return null;
 
-    var xs = {}, ys = {}, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    var xs = Object.create(null), ys = Object.create(null), minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     function line(x, y) { xs[Math.round(x * 2)] = x; ys[Math.round(y * 2)] = y; }
     obstacles.forEach(function (o) {
       line(o.x, o.y); line(o.x + o.w, o.y + o.h);
@@ -525,12 +551,12 @@
       return c;
     }
 
-    var goalAt = {};
+    var goalAt = Object.create(null);
     goals.forEach(function (g) {
       var d = dirIndex(-g.q.dx, -g.q.dy);
       goalAt[ix(g.s.x) + ',' + iy(g.s.y) + ',' + d] = g;
     });
-    var best = {}, heap = new Heap();
+    var best = Object.create(null), heap = new Heap();
     starts.forEach(function (a) {
       var d = dirIndex(a.q.dx, a.q.dy), key = ix(a.s.x) + ',' + iy(a.s.y) + ',' + d;
       var cost = stub + (a.q.kept ? 0 : G.unit * 3);
@@ -647,33 +673,33 @@
     var rank = ranks(p);
     var root = {
       id: 'root',
-      layoutOptions: assign({
+      layoutOptions: assign(assign({
         'elk.algorithm': 'layered',
-        'elk.direction': 'DOWN',
+        'elk.direction': p.direction || 'DOWN',
         'elk.edgeRouting': 'ORTHOGONAL',
         'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
         'elk.padding': padding(G.margin, G.margin),
         'elk.layered.edgeLabels.sideSelection': 'ALWAYS_UP',
         'elk.separateConnectedComponents': 'true',
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES'
-      }, spacing()),
+      }, spacing(p)), p.elkOptions || {}),
       children: [],
       edges: p.rels.filter(function (r) { return !r.self; }).map(function (r) { return elkEdge(r, rank); })
     };
-    var boxes = {};
+    var boxes = Object.create(null);
     p.zones.forEach(function (z) {
-      var opts = assign({ 'elk.padding': padding(z.headRoom === undefined ? ZM.padTop : z.headRoom, ZM.pad) }, spacing());
+      var opts = assign({ 'elk.padding': padding(z.headRoom === undefined ? ZM.padTop : z.headRoom, z.pad === undefined ? ZM.pad : z.pad) }, spacing(p));
       if (z.minW) {
         opts['elk.nodeSize.constraints'] = 'MINIMUM_SIZE';
         opts['elk.nodeSize.minimum'] = '(' + Math.ceil(z.minW) + ',0)';
       }
-      boxes[z.id] = { id: 'zone:' + z.id, layoutOptions: opts, children: [] };
+      boxes[z.id] = { id: 'zone:' + z.id, layoutOptions: assign(opts, z.elkOptions || {}), children: [] };
     });
     p.zones.forEach(function (z) { (z.parent ? boxes[z.parent.id] : root).children.push(boxes[z.id]); });
     p.nodes.forEach(function (c) { (c.zone ? boxes[c.zone.id].children : root.children).push(elkNode(c)); });
     return elk.layout(root).then(function (out) {
       var at = { root: { x: 0, y: 0 } };
-      var byName = {};
+      var byName = Object.create(null);
       p.nodes.forEach(function (c) { byName[c.name] = c; });
       function place(node, off) {
         if (node.id.indexOf('zone:') !== 0) {
@@ -688,7 +714,7 @@
         (node.children || []).forEach(function (n) { place(n, at[node.id]); });
       }
       out.children.forEach(function (ch) { place(ch, at.root); });
-      var edges = {};
+      var edges = Object.create(null);
       (out.edges || []).forEach(function (ed) { edges[ed.id] = ed; });
       p.rels.forEach(function (r) {
         if (r.self) return;
@@ -705,6 +731,49 @@
       U.clearZoneLabels(p);
       U.avoidWriting(p, false);
       return { width: out.width, height: out.height };
+    });
+  };
+
+  /* Lay the drawing out downwards and rightwards and keep the direction that the page's first view (Fit in a
+     frame of 1200 by 750, no larger than life) shows larger, rightwards only when it shows it at least 15% larger.
+     `run(p)` is the layout (a promise of its size); `after(p, size)`, when given, adjusts the result and returns the
+     size. The drawing is left laid out in the direction kept.
+     When `run` carries `run.trial` (the driver's own run does: an attempt with the library that rejects when it
+     cannot run, and says nothing), every attempt is silent and one that fails is dropped; only when none runs does
+     `run(p)` lay the drawing out and say why. `opts.grid`, with `run.grid`, adds the type's grid as a third
+     candidate, which must also beat the best by 15%. */
+  U.bestDirection = function (p, run, after, frame, opts) {
+    frame = frame || { w: 1200, h: 750 };
+    var silent = typeof run.trial === 'function', names = ['DOWN', 'RIGHT'], tries = [], last = null;
+    if (silent && opts && opts.grid && typeof run.grid === 'function') names.push('grid');
+    function extent(size) {
+      var w = size.width, h = size.height, m = G.margin;
+      p.nodes.forEach(function (c) { w = Math.max(w, c.x + c.w + (c.padR || 0) + m); h = Math.max(h, c.y + c.h + m); });
+      p.zones.forEach(function (z) { w = Math.max(w, z.x + z.w + m); h = Math.max(h, z.y + z.h + m); });
+      p.rels.forEach(function (r) { (r.points || []).forEach(function (q) { w = Math.max(w, q.x + m); h = Math.max(h, q.y + m); }); });
+      return { w: w, h: h };
+    }
+    function go(name) {
+      if (name === 'grid') { p.direction = 'DOWN'; return run.grid(p); }
+      p.direction = name;
+      return silent ? run.trial(p) : run(p);
+    }
+    function trial(name) {
+      return Promise.resolve(go(name)).then(function (size) { return after ? after(p, size) : size; }).then(function (size) {
+        var e = extent(size);
+        return { name: name, size: size, scale: Math.min(1, frame.w / e.w, frame.h / e.h) };
+      });
+    }
+    function attempt(name) {
+      var t = trial(name);
+      return silent ? t.then(function (r) { tries.push(r); last = name; }, function () { last = null; }) : t.then(function (r) { tries.push(r); last = name; });
+    }
+    return names.reduce(function (chain, name) { return chain.then(function () { return attempt(name); }); }, Promise.resolve()).then(function () {
+      if (!tries.length) { p.direction = 'DOWN'; return run(p); }
+      var best = tries[0];
+      tries.forEach(function (t) { if (t !== tries[0] && t.scale > best.scale * 1.15) best = t; });
+      if (best.name === last) return best.size;
+      return trial(best.name).then(function (r) { return r.size; }, function () { p.direction = 'DOWN'; return run(p); });
     });
   };
 
@@ -836,7 +905,7 @@
     });
 
     /* attachment points, spread along the bottom or top side of the source and the target's side */
-    var sides = {};
+    var sides = Object.create(null);
     function add(c, side, l, end) {
       var k = c.name + '|' + side;
       (sides[k] = sides[k] || { c: c, side: side, items: [] }).items.push({ l: l, end: end });
@@ -890,7 +959,7 @@
      of its source that faces the target and entering the facing side of the target, ends spread along
      a side; a path may cross a box it does not belong to, which the notice says. */
   U.layoutGridNested = function (p) {
-    var kids = {}, loose = [];
+    var kids = Object.create(null), loose = [];
     p.zones.forEach(function (z) { kids[z.id] = []; });
     p.zones.forEach(function (z) { (z.parent ? kids[z.parent.id] : loose).push(z); });
     p.nodes.forEach(function (c) { (c.zone ? kids[c.zone.id] : loose).push(c); });
@@ -912,7 +981,7 @@
         at: items.map(function (it, k) { return { it: it, x: xs[k % cols], y: ys[Math.floor(k / cols)] }; }) };
     }
 
-    var grids = {};
+    var grids = Object.create(null);
     function measure(z) { /* children first: a zone's size comes from its content */
       itemsOf(z).forEach(function (it) { if (it.isZone) measure(it); });
       var g = arrange(itemsOf(z));
@@ -933,7 +1002,7 @@
     put(itemsOf(null), top, G.margin, G.margin);
 
     /* connectors: sides facing each other, ends spread along a side */
-    var ends = {};
+    var ends = Object.create(null);
     function box(e) { return { x: e.x, y: e.y, w: e.w, h: e.h }; }
     function key(e, side) { return endId(e) + '|' + side; }
     var links = [];
@@ -969,7 +1038,7 @@
       if (side === 'B') return { x: t, y: e.y + e.h };
       return { x: side === 'L' ? e.x : e.x + e.w, y: t };
     }
-    var lane = {};
+    var lane = Object.create(null);
     links.forEach(function (l) {
       var r = l.r, pa = onSide(r.from, l.sa, l.ata), pb = onSide(r.to, l.sb, l.atb);
       var n = (lane[l.sa + l.sb + l.vertical] = (lane[l.sa + l.sb + l.vertical] || 0) + 1) - 1;
@@ -1012,6 +1081,8 @@
     var minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x), minY = Math.min(a.y, b.y), maxY = Math.max(a.y, b.y);
     return maxX >= rc.x && minX <= rc.x + rc.w && maxY >= rc.y && minY <= rc.y + rc.h;
   }
+  U.intersects = intersects;
+  U.segmentHits = segmentHits;
 
   /* The box that the end shape at `pt` of a connector, running along `dir`, occupies. */
   function markBox(pt, dir, reach) {
@@ -1058,6 +1129,7 @@
         var c = cost(rc) + i * 0.5 + (cd.extra || 0);
         if (!best || c < best.cost) best = { cost: c, rc: rc };
       });
+      if (p.labelsInside && best.rc.x < 0) best.rc.x = 0; /* a wide label beside a line near the left edge stays in the drawing */
       lab.at = best.rc;
       placed.push(best.rc);
     }

@@ -1,0 +1,50 @@
+{
+  "title": "Invalid",
+  "classifier": {
+    "ports": [
+      {
+        "id": "cp",
+        "provides": [
+          "i"
+        ]
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "I"
+    }
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "name": "a",
+      "provides": [
+        "i"
+      ],
+      "ports": [
+        {
+          "id": "ap",
+          "requires": [
+            "i"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "provides": [
+        "i"
+      ]
+    },
+    {
+      "id": "n",
+      "name": "n",
+      "parent": "a"
+    }
+  ],
+  "connectors": [],
+  "collaborations": []
+}

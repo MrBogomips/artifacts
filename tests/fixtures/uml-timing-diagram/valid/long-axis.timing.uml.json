@@ -1,0 +1,160 @@
+{
+  "title": "One day of a boiler",
+  "unit": "s",
+  "start": 0,
+  "end": 86400,
+  "lifelines": [
+    {
+      "name": "Boiler",
+      "kind": "state",
+      "states": [
+        "Off",
+        "Idle",
+        "Heating"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Off"
+        },
+        {
+          "at": 21600,
+          "state": "Heating"
+        },
+        {
+          "at": 43200,
+          "state": "Idle"
+        },
+        {
+          "at": 43200.25,
+          "state": "Heating"
+        },
+        {
+          "at": 43200.5,
+          "state": "Idle"
+        },
+        {
+          "at": 43200.75,
+          "state": "Heating"
+        },
+        {
+          "at": 43201,
+          "state": "Idle"
+        },
+        {
+          "at": 64800,
+          "state": "Heating"
+        },
+        {
+          "at": 86000,
+          "state": "Off"
+        }
+      ]
+    },
+    {
+      "name": "Setpoint",
+      "kind": "value",
+      "timeline": [
+        {
+          "at": 0,
+          "value": "18 C"
+        },
+        {
+          "at": 21600,
+          "value": "21 C"
+        },
+        {
+          "at": 43200,
+          "value": "20 C"
+        },
+        {
+          "at": 64800,
+          "value": "22 C"
+        },
+        {
+          "at": 82800,
+          "value": "16 C"
+        }
+      ]
+    },
+    {
+      "name": "Pump",
+      "kind": "state",
+      "states": [
+        "Stopped",
+        "Running"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Stopped"
+        },
+        {
+          "at": 21601,
+          "state": "Running"
+        },
+        {
+          "at": 43200,
+          "state": "Stopped"
+        },
+        {
+          "at": 64801,
+          "state": "Running"
+        },
+        {
+          "at": 86000,
+          "state": "Stopped"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message": "start",
+      "kind": "async",
+      "from": "Boiler",
+      "to": "Pump",
+      "at": 21600,
+      "toAt": 21601
+    },
+    {
+      "message": "stop",
+      "kind": "async",
+      "from": "Boiler",
+      "to": "Pump",
+      "at": 43200
+    },
+    {
+      "message": "start",
+      "kind": "async",
+      "from": "Boiler",
+      "to": "Pump",
+      "at": 64800,
+      "toAt": 64801
+    },
+    {
+      "message": "stop",
+      "kind": "async",
+      "from": "Boiler",
+      "to": "Pump",
+      "at": 86000
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "duration",
+      "lifeline": "Boiler",
+      "from": 43200,
+      "to": 43201,
+      "label": "{burst <= 1 s}"
+    },
+    {
+      "kind": "duration",
+      "lifeline": "Boiler",
+      "from": 21600,
+      "to": 43200,
+      "label": "{<= 6 h}",
+      "violated": true
+    }
+  ]
+}

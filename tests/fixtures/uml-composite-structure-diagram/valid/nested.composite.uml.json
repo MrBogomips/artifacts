@@ -1,0 +1,52 @@
+{
+  "title": "A part that holds parts",
+  "classifier": {
+    "name": "Car"
+  },
+  "interfaces": [
+    {
+      "id": "drive",
+      "name": "Drive"
+    }
+  ],
+  "parts": [
+    {
+      "id": "engine",
+      "name": "engine",
+      "type": "Engine",
+      "ports": [
+        {
+          "id": "p",
+          "provides": [
+            "drive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "gearbox",
+      "type": "Gearbox",
+      "parent": "engine"
+    },
+    {
+      "id": "cyl",
+      "name": "cylinders",
+      "type": "Cylinder",
+      "multiplicity": "4",
+      "parent": "engine"
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "connector",
+      "from": "gear",
+      "to": "cyl"
+    },
+    {
+      "kind": "delegation",
+      "from": "engine.p",
+      "to": "gear"
+    }
+  ]
+}

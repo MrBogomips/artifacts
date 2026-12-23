@@ -1,0 +1,51 @@
+{
+  "title": "Two lanes",
+  "partitions": [
+    {
+      "id": "a",
+      "name": "Customer"
+    },
+    {
+      "id": "b",
+      "name": "Shop"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "partition": "a"
+    },
+    {
+      "id": "ask",
+      "kind": "action",
+      "name": "Ask",
+      "partition": "a"
+    },
+    {
+      "id": "ans",
+      "kind": "action",
+      "name": "Answer",
+      "partition": "zz"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "partition": "b"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "e"
+    }
+  ]
+}

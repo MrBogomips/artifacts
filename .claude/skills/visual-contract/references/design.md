@@ -29,11 +29,12 @@ Artifacts are built for Artifact pages first. The rules that follow from that me
 
 - Every color is a token with a light and a dark value, in the shape of the theme files in `shared/themes/`: light on `:root`, dark under the system preference, dark again under an explicit choice. A value that is not a color (a length, a mix, an opacity) is one value for both modes. No component rule holds a literal color.
 - The page sets `body { background: var(--canvas); color: var(--ink) }`. The host paints its own ground behind the page, so a transparent body shows the wrong theme.
-- The page body never scrolls sideways. A drawing wider than the screen sits in its own `overflow-x: auto` frame and starts at its drawn size; only the viewer's own zoom scales it, and Fit is a button, never the starting state.
+- The page is one compact bar, the drawing and at most one side panel, at the height of the window. The page body never scrolls sideways. The drawing sits in its own scrolling frame and opens fitted to it, never enlarged and never under 60% of its drawn size; after that only the viewer's own zoom scales it.
 - Text in a drawing is 10.5px or larger at drawn size.
 - A theme names system font stacks, or loads web fonts from Google Fonts only; every font token has a fallback stack. A theme with system fonts only makes no font request. No script library is needed to draw; shapes are inline SVG.
-- The light/dark control is a two-state toggle labelled "Dark mode". With no stored choice it shows the viewer's system preference; turning it on or off sets `data-theme="dark"` or `data-theme="light"` on the root element. The theme files keep their system-preference block, so a page without script still follows the system. The toggle's track is `--grid` when off and `--accent` when on, its thumb is `--node` with a `--line` outline, and keyboard focus draws a 2px `--mark` ring offset 2px, so on, off and focused are told apart by position, by a color that reaches 3:1 against `--surface`, and by the ring. A page's view options reuse the toggle's roles: a switch is a small copy of the toggle (a 30 by 18 track in place of 38 by 22, with 12px text), and a choice is a row of segments, the selected one on an `--accent` ground with `--node` text and the others on `--grid` with `--ink` text, every segment outlined in `--line` and focus drawn as the same ring.
-- Under the drawing a page may carry two cards on `--surface` with a `--grid` border and `--panel-radius` corners: a legend card that explains every notation, line kind, chip and group the drawing uses, drawn with the same roles, and a details table that lists the drawing's connections, linked to the drawing by highlighting. Side by side above 900px, stacked below; the table scrolls inside its card.
+- On a page opened on its own, the light/dark control is a two-state toggle labelled "Dark mode"; inside AskStage the board's mode applies and the toggle is hidden. With no stored choice it shows the viewer's system preference; turning it on or off sets `data-theme="dark"` or `data-theme="light"` on the root element. The theme files keep their system-preference block, so a page without script still follows the system. The toggle's track is `--grid` when off and `--accent` when on, its thumb is `--node` with a `--line` outline, and keyboard focus draws a 2px `--mark` ring offset 2px, so on, off and focused are told apart by position, by a color that reaches 3:1 against `--surface`, and by the ring. A page's view options reuse the toggle's roles: a switch is a small copy of the toggle (a 30 by 18 track in place of 38 by 22, with 12px text), and a choice is a row of segments, the selected one on an `--accent` ground with `--node` text and the others on `--grid` with `--ink` text, every segment outlined in `--line` and focus drawn as the same ring.
+- Inside AskStage the page's controls (bar, panel, fields, decision) take the board's look from the tokens it sends, through run-time `--ask-*` properties with the theme's tokens as fallbacks, in the board's three type sizes (15px text, 13px small controls, 11.5px mono labels). The drawing takes the board's fonts and keeps its roles and sizes, and its zoom controls stay in the bar.
+- The side panel is on `--surface` with a `--grid` border and shows the picked element, the legend or the details table. The legend explains every notation, line kind, chip and group the drawing uses, drawn with the same roles; the table lists the drawing's connections, linked to the drawing by highlighting. The panel docks at the right, and at the bottom below 620px; the table scrolls inside it.
 
 ## Roles and tokens
 
@@ -42,7 +43,7 @@ An artifact skill references these names and no others. A need that none of them
 | Token | Role |
 |---|---|
 | `--canvas` | The page ground. |
-| `--surface` | The panels: the frame a drawing sits on, the page head, the cards, the ground of a zone before its tint. |
+| `--surface` | The panels: the frame a drawing sits on, the bar, the side panel, the ground of a zone before its tint. |
 | `--node` | The body of a node. |
 | `--ink` | Primary text. |
 | `--ink-2` | Secondary text: sublabels, identifiers, multiplicities, edge labels. |
@@ -56,7 +57,7 @@ An artifact skill references these names and no others. A need that none of them
 | `--group-1` … `--group-5` | Categorical groups, assigned in order of first appearance. A drawing may have up to sixteen groups: the five colors cycle from the sixth group, and every zone carries its label, which tells two zones of one color apart. More than sixteen: merge groups or split the drawing. |
 | `--key-primary`, `--key-foreign`, `--key-unique`, `--key-stereotype` | The text of a chip; its ground is the same color mixed into `--node`. The first three are an ERD column's keys; the fourth is a UML stereotype. A chip carries its color in `--k`, as a node carries its group in `--c`. |
 | `--font-display`, `--font-body`, `--font-data` | Titles; labels; identifiers, numbers and code. |
-| `--radius`, `--stroke`, `--arrowhead`, `--panel-radius`, `--zone-radius` | Node corners; line weight; arrowhead length (also the unit of a drawing's spacing); the frame around a drawing and the cards; the corners of a zone. |
+| `--radius`, `--stroke`, `--arrowhead`, `--panel-radius`, `--zone-radius` | Node corners; line weight; arrowhead length (also the unit of a drawing's spacing); the boxes of the page; the corners of a zone. |
 | `--fill-mix`, `--stroke-mix`, `--band-mix`, `--bar-mix`, `--lane-mix` | How much of a node's group color goes into its body, outline, header band, the unfinished part of a schedule bar, and a lane header. |
 | `--zone-mix`, `--chip-mix`, `--highlight-mix` | How much of a group color goes into its zone's ground; how much of a chip's color goes into its ground; how much of `--mark` goes into the ground of a highlighted row. |
 | `--dim` | Opacity of the nodes and connectors that are not highlighted while one element is. |
@@ -182,7 +183,7 @@ An abstract class name is italic. Nothing is smaller than 10.5px. The default th
 - A lifeline is not a connector: a message that crosses one does not hop, and messages of a sequence diagram never cross each other because each has its own row, so line hops are not used there.
 - No connector runs through a zone's label: a type's layout keeps the room of the label (the top left of the zone, 16 across and 20 down) clear, moving a run past it, so the label needs no halo.
 - Shapes sit on a grid: shared baselines, even gaps. A connector label sits above the run it names, centered.
-- The frame around a drawing, and each card under it, have `--panel-radius` corners and a `--grid` border on `--surface`.
+- The frame of the drawing and the side panel fill the page on `--surface`, parted by a `--grid` hairline. A box that stands inside them (a notice, a card) has `--panel-radius` corners at most.
 
 ## Status marks
 
@@ -208,7 +209,7 @@ A design sets stroke, fill and type. It never changes a shape that a notation de
 
 ## The same roles in each artifact type
 
-This is the coherence map. A new artifact type gets a column here before it gets a skill.
+This is the coherence map. A new artifact type gets a column or a row here before it gets a skill.
 
 | Role | WBS | Gantt | Component diagram | UML class | UML object | UML package | UML sequence | UML use case | UML communication | ERD | BPMN |
 |---|---|---|---|---|---|---|---| --- |---|---|---|
@@ -223,6 +224,21 @@ This is the coherence map. A new artifact type gets a column here before it gets
 | Status mark | on each task | beside each task name | | | | | | | | | |
 | Data face | codes, effort | week labels | | types and parameters of members, defaults, multiplicities | slot types and values | member keywords (interface, enumeration) | message numbers, guards, frame tags, gate names, participant types | extension points, multiplicities | message numbers, guards, iterations | column types | |
 | Connector | tree lines, no head | dependency, with head | call or data flow, with head and label | the six UML kinds, with notation ends and hops | link: a solid line, an open arrowhead at a navigable end, role names at the ends, a name at the middle, with hops | dependency: a dashed line, an open arrowhead at the supplier, the keyword of an import, access or merge at the middle, with hops | message: horizontal, numbered, with the UML ends, no hops; the lifeline is a dashed line | association: a solid line, no mark, multiplicities at the ends; include and extend: the dashed keyword dependency, an open arrowhead at the included or extended use case, the extend's condition in brackets after the keyword; generalization: a solid line, a hollow triangle at the parent; ends meet the ellipse outline; with hops | link: a solid line, no mark and no name, a loop for a self link, with hops; messages: short arrows beside its middle, the UML ends, the numbered labels stacked by the arrow | relation, with notation ends | sequence flow, with head |
+
+The types below follow the same roles. An empty cell means the type does not use the role; highlight is always the element, its connectors and what is at their other ends; the chip is always a stereotype in `--key-stereotype` unless the cell says otherwise.
+
+| Type | Node with header band | Plain node | Group color and zone | Connector | Details table | Data face |
+|---|---|---|---|---|---|---|
+| UML component | component: name, stereotypes and the component icon; a body only for ports | artifact, with its icon | the component that contains others: its zone; one outside: neutral, dashed | assembly (ball in socket), delegation with an open arrowhead, dashed dependency | relationships | port and interface names |
+| UML composite structure | part: `name : Type`; the multiplicity is a chip | collaboration: a dashed ellipse | the classifier, then nested parts, as zones | plain connector, assembly, delegation, dashed role binding | relationships | multiplicities |
+| UML deployment | deployment specification: its values as rows | node and device: a box with depth; artifact and component, with their icons | the node that holds others: its box is the zone ground | communication path with its protocol, dashed dependency and «manifest» | relationships | specification values, multiplicities |
+| UML state machine | state: entry, do, exit and internal transitions as rows | pseudostates and final state: the notation's glyphs | composite state: a zone, its regions split by a dashed rule | transition: open arrowhead, `event [guard] / effect` | transitions | behaviors, history marks |
+| UML activity | | action, object, signal, time event; control glyphs; pins on the edge | lane: `lane-head` and its color; interruptible region: a dashed boundary | control and object flow: open arrowhead, guard in brackets; the interrupting edge with its zigzag | flows | pins, object states, weights |
+| UML interaction overview | participant heads inside an interaction in place | interaction or `ref` frame; control glyphs | | flow: open arrowhead, guard; messages inside keep the sequence diagram's ends | flows | message numbers |
+| UML timing | lifeline: name in a band beside its states | | lifeline | state line or value band over the time scale; message between lifelines | states and messages | ticks, durations, constraints |
+| Agile board | release card | story card, the area color on its edge | area of an epic: card edge, roadmap bar, filter; a sprint is a neutral zone, dashed for what is outside the sprints | | items, allocation per person and sprint | ids, estimates, dates, capacity |
+
+On the agile board a chip is an item's type, its release or a fixed sprint, `--mark` is today and the release dates on the roadmap, and every item carries its status mark. It has no connectors: dependencies are listed in the picked item's card.
 
 ## Making a theme
 

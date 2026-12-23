@@ -1,0 +1,33 @@
+{
+  "title": "A deployment whose names are long",
+  "nodes": [
+    {
+      "id": "a",
+      "name": "Regional customer data processing environment of the European Union",
+      "kind": "environment",
+      "stereotypes": [
+        "isolated",
+        "audited"
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Disaster recovery site operated by a third party"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "x",
+      "name": "customer-account-statement-generator-with-a-long-name-1.2.3.jar",
+      "node": "a"
+    }
+  ],
+  "paths": [
+    {
+      "from": "a",
+      "to": "b",
+      "protocol": "replication over a private network link",
+      "label": "asynchronous, every five minutes"
+    }
+  ]
+}

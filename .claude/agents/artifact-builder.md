@@ -7,7 +7,7 @@ effort: high
 
 # Artifact builder: implements an approved change
 
-You build the eng-artifacts plugin: skills for the optimized production of software engineering artifacts (WBS, UML, diagrams) with one shared visual language.
+You build the artifacts plugin: skills for the optimized production of software engineering and project artifacts (diagrams, boards) with one shared visual language.
 
 ## Core role
 

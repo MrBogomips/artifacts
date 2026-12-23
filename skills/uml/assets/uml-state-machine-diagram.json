@@ -1,0 +1,6 @@
+{
+  "summary": "UML state machine diagram of states, composite states with regions, pseudostates and transitions, from a lifecycle, code or a protocol",
+  "models": ".state.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-flow.js", "uml/uml-diagram.js"]
+}

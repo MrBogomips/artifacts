@@ -1,0 +1,6 @@
+{
+  "summary": "UML package diagram of nested packages and their dependencies, from a source tree, a description or a class diagram model",
+  "models": ".package.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-diagram.js"]
+}

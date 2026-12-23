@@ -1,0 +1,29 @@
+{
+  "title": "Invalid",
+  "nodes": [
+    {
+      "id": "a",
+      "name": "<script>alert(1)</script>"
+    },
+    {
+      "id": "b",
+      "name": "B"
+    }
+  ],
+  "components": [
+    {
+      "id": "c",
+      "name": "C"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "x",
+      "name": "x.jar",
+      "node": "a"
+    }
+  ],
+  "paths": [],
+  "dependencies": [],
+  "specifications": []
+}

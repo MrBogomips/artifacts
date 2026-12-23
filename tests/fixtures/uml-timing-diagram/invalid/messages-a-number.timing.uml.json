@@ -1,0 +1,51 @@
+{
+  "title": "Request and answer",
+  "unit": "ms",
+  "lifelines": [
+    {
+      "name": "Client",
+      "kind": "state",
+      "states": [
+        "Idle",
+        "Waiting"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Idle"
+        },
+        {
+          "at": 10,
+          "state": "Waiting"
+        },
+        {
+          "at": 60,
+          "state": "Idle"
+        }
+      ]
+    },
+    {
+      "name": "Server",
+      "kind": "state",
+      "states": [
+        "Idle",
+        "Busy"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Idle"
+        },
+        {
+          "at": 20,
+          "state": "Busy"
+        },
+        {
+          "at": 50,
+          "state": "Idle"
+        }
+      ]
+    }
+  ],
+  "messages": 5
+}

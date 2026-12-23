@@ -1,0 +1,247 @@
+{
+  "title": "Online shop: fulfilling an order",
+  "description": "From the customer's order to the closing of it: the shop validates and charges, the warehouse picks and ships, and a cancellation stops the packing.",
+  "partitions": [
+    {
+      "id": "customer",
+      "name": "Customer"
+    },
+    {
+      "id": "shop",
+      "name": "Shop"
+    },
+    {
+      "id": "warehouse",
+      "name": "Warehouse"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "initial",
+      "partition": "customer"
+    },
+    {
+      "id": "place",
+      "name": "Place order",
+      "partition": "customer",
+      "outputs": [
+        "order"
+      ]
+    },
+    {
+      "id": "validate",
+      "name": "Validate order",
+      "partition": "shop",
+      "inputs": [
+        "order"
+      ]
+    },
+    {
+      "id": "valid",
+      "kind": "decision",
+      "partition": "shop"
+    },
+    {
+      "id": "refuse",
+      "kind": "send",
+      "name": "Send refusal",
+      "partition": "shop"
+    },
+    {
+      "id": "stop",
+      "kind": "flowFinal",
+      "partition": "shop"
+    },
+    {
+      "id": "split",
+      "kind": "fork",
+      "partition": "shop"
+    },
+    {
+      "id": "charge",
+      "kind": "call",
+      "name": "Charge card",
+      "partition": "shop"
+    },
+    {
+      "id": "reserve",
+      "name": "Reserve stock",
+      "partition": "warehouse"
+    },
+    {
+      "id": "pick",
+      "name": "Pick items",
+      "partition": "warehouse"
+    },
+    {
+      "id": "pack",
+      "name": "Pack parcel",
+      "partition": "warehouse",
+      "outputs": [
+        "parcel"
+      ]
+    },
+    {
+      "id": "cancelled",
+      "kind": "accept",
+      "name": "Order cancelled",
+      "partition": "warehouse"
+    },
+    {
+      "id": "restock",
+      "name": "Return items to shelf",
+      "partition": "warehouse"
+    },
+    {
+      "id": "stop2",
+      "kind": "flowFinal",
+      "partition": "warehouse"
+    },
+    {
+      "id": "parcel",
+      "kind": "object",
+      "name": "Parcel",
+      "state": "packed",
+      "partition": "warehouse"
+    },
+    {
+      "id": "sync",
+      "kind": "join",
+      "partition": "shop"
+    },
+    {
+      "id": "ship",
+      "name": "Ship parcel",
+      "partition": "warehouse",
+      "stereotypes": [
+        "external"
+      ]
+    },
+    {
+      "id": "delivered",
+      "kind": "accept",
+      "name": "Parcel delivered",
+      "partition": "customer"
+    },
+    {
+      "id": "wait",
+      "kind": "time",
+      "name": "after 7 days",
+      "partition": "customer"
+    },
+    {
+      "id": "rate",
+      "name": "Rate the shop",
+      "partition": "customer"
+    },
+    {
+      "id": "done",
+      "kind": "final",
+      "partition": "customer"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "place"
+    },
+    {
+      "from": "place",
+      "to": "validate",
+      "kind": "object",
+      "fromPin": "order",
+      "toPin": "order"
+    },
+    {
+      "from": "validate",
+      "to": "valid"
+    },
+    {
+      "from": "valid",
+      "to": "refuse",
+      "guard": "invalid"
+    },
+    {
+      "from": "refuse",
+      "to": "stop"
+    },
+    {
+      "from": "valid",
+      "to": "split",
+      "guard": "valid"
+    },
+    {
+      "from": "split",
+      "to": "charge"
+    },
+    {
+      "from": "split",
+      "to": "reserve"
+    },
+    {
+      "from": "reserve",
+      "to": "pick",
+      "weight": 2
+    },
+    {
+      "from": "pick",
+      "to": "pack"
+    },
+    {
+      "from": "pack",
+      "to": "parcel",
+      "kind": "object",
+      "fromPin": "parcel"
+    },
+    {
+      "from": "charge",
+      "to": "sync"
+    },
+    {
+      "from": "parcel",
+      "to": "sync",
+      "kind": "object"
+    },
+    {
+      "from": "sync",
+      "to": "ship"
+    },
+    {
+      "from": "ship",
+      "to": "delivered"
+    },
+    {
+      "from": "delivered",
+      "to": "wait"
+    },
+    {
+      "from": "wait",
+      "to": "rate"
+    },
+    {
+      "from": "rate",
+      "to": "done"
+    },
+    {
+      "from": "cancelled",
+      "to": "restock",
+      "interrupting": true
+    },
+    {
+      "from": "restock",
+      "to": "stop2"
+    }
+  ],
+  "regions": [
+    {
+      "id": "packing",
+      "name": "Packing",
+      "nodes": [
+        "pick",
+        "pack",
+        "cancelled"
+      ]
+    }
+  ]
+}

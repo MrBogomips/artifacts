@@ -1,0 +1,189 @@
+{
+  "title": "Online shop components",
+  "description": "The shop platform, the clients that use it and the services it relies on.",
+  "interfaces": [
+    {
+      "id": "orders",
+      "name": "Orders"
+    },
+    {
+      "id": "catalogue",
+      "name": "Catalogue"
+    },
+    {
+      "id": "search",
+      "name": "Search"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory"
+    },
+    {
+      "id": "payments",
+      "name": "Payments"
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications"
+    },
+    {
+      "id": "audit",
+      "name": "Audit"
+    }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "name": "Web client",
+      "stereotypes": [
+        "ui"
+      ],
+      "requires": [
+        "orders",
+        "catalogue"
+      ]
+    },
+    {
+      "id": "shop",
+      "name": "Shop platform",
+      "ports": [
+        {
+          "id": "checkout",
+          "name": "checkout",
+          "provides": [
+            "orders"
+          ]
+        },
+        {
+          "id": "browse",
+          "name": "browse",
+          "provides": [
+            "catalogue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "name": "Order service",
+      "parent": "shop",
+      "requires": [
+        "inventory",
+        "notifications",
+        "audit"
+      ],
+      "ports": [
+        {
+          "id": "api",
+          "name": "api",
+          "provides": [
+            "orders"
+          ]
+        },
+        {
+          "id": "pay",
+          "name": "pay",
+          "requires": [
+            "payments"
+          ]
+        }
+      ],
+      "artifacts": [
+        "order-service.jar"
+      ]
+    },
+    {
+      "id": "catalogue",
+      "name": "Catalogue",
+      "parent": "shop",
+      "provides": [
+        "search"
+      ]
+    },
+    {
+      "id": "stock",
+      "name": "Stock",
+      "parent": "shop",
+      "provides": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "Payment gateway",
+      "stereotypes": [
+        "external"
+      ],
+      "provides": [
+        "payments"
+      ]
+    },
+    {
+      "id": "notifier",
+      "name": "Notifier",
+      "provides": [
+        "notifications"
+      ]
+    },
+    {
+      "id": "mailer",
+      "name": "SMTP mailer",
+      "artifacts": [
+        "mailer.zip"
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "assembly",
+      "from": "web",
+      "to": "shop.checkout",
+      "interface": "orders"
+    },
+    {
+      "kind": "delegation",
+      "from": "shop.checkout",
+      "to": "order.api"
+    },
+    {
+      "kind": "assembly",
+      "from": "web",
+      "to": "shop.browse",
+      "interface": "catalogue"
+    },
+    {
+      "kind": "delegation",
+      "from": "shop.browse",
+      "to": "catalogue"
+    },
+    {
+      "kind": "assembly",
+      "from": "order.pay",
+      "to": "gateway",
+      "interface": "payments"
+    },
+    {
+      "kind": "assembly",
+      "from": "order",
+      "to": "stock",
+      "interface": "inventory"
+    },
+    {
+      "kind": "assembly",
+      "from": "order",
+      "to": "notifier",
+      "interface": "notifications"
+    },
+    {
+      "kind": "dependency",
+      "from": "catalogue",
+      "to": "stock",
+      "label": "reads stock"
+    },
+    {
+      "kind": "realization",
+      "from": "mailer",
+      "to": "notifier"
+    }
+  ]
+}

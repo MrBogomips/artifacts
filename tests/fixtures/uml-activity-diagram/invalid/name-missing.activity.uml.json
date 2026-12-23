@@ -1,0 +1,36 @@
+{
+  "title": "Make tea",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "boil",
+      "kind": "action",
+      "name": "Boil water"
+    },
+    {
+      "id": "pour",
+      "kind": "action"
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "boil"
+    },
+    {
+      "from": "boil",
+      "to": "pour"
+    },
+    {
+      "from": "pour",
+      "to": "e"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Reserved words as ids",
+  "partitions": [
+    {
+      "id": "constructor",
+      "name": "Lane"
+    },
+    {
+      "id": "__proto__",
+      "name": "Other"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "toString",
+      "kind": "initial",
+      "partition": "constructor"
+    },
+    {
+      "id": "hasOwnProperty",
+      "name": "Act",
+      "partition": "constructor"
+    },
+    {
+      "id": "valueOf",
+      "kind": "decision",
+      "partition": "__proto__"
+    },
+    {
+      "id": "prototype",
+      "name": "One",
+      "partition": "__proto__"
+    },
+    {
+      "id": "isPrototypeOf",
+      "name": "Two",
+      "partition": "constructor"
+    },
+    {
+      "id": "propertyIsEnumerable",
+      "kind": "final",
+      "partition": "constructor"
+    }
+  ],
+  "flows": [
+    {
+      "from": "toString",
+      "to": "hasOwnProperty"
+    },
+    {
+      "from": "hasOwnProperty",
+      "to": "valueOf"
+    },
+    {
+      "from": "valueOf",
+      "to": "prototype",
+      "guard": "a"
+    },
+    {
+      "from": "valueOf",
+      "to": "isPrototypeOf",
+      "guard": "b"
+    },
+    {
+      "from": "prototype",
+      "to": "propertyIsEnumerable"
+    },
+    {
+      "from": "isPrototypeOf",
+      "to": "propertyIsEnumerable"
+    }
+  ]
+}

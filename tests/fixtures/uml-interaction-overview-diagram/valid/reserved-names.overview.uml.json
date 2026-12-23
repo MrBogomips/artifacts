@@ -1,0 +1,54 @@
+{
+  "title": "Reserved words as ids",
+  "nodes": [
+    {
+      "id": "constructor",
+      "kind": "initial"
+    },
+    {
+      "id": "toString",
+      "kind": "interaction",
+      "name": "Talk",
+      "participants": [
+        {
+          "id": "__proto__",
+          "name": "A"
+        },
+        {
+          "id": "valueOf",
+          "name": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "__proto__",
+          "to": "valueOf",
+          "label": "hi"
+        }
+      ]
+    },
+    {
+      "id": "hasOwnProperty",
+      "kind": "ref",
+      "name": "Elsewhere"
+    },
+    {
+      "id": "prototype",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "constructor",
+      "to": "toString"
+    },
+    {
+      "from": "toString",
+      "to": "hasOwnProperty"
+    },
+    {
+      "from": "hasOwnProperty",
+      "to": "prototype"
+    }
+  ]
+}

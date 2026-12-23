@@ -1,0 +1,178 @@
+{
+  "title": "Online shop: checking out",
+  "description": "How the checkout scenarios chain: the payment is drawn in place, the others are interactions defined elsewhere.",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "initial"
+    },
+    {
+      "id": "cart",
+      "kind": "ref",
+      "name": "Review cart"
+    },
+    {
+      "id": "pay",
+      "kind": "interaction",
+      "name": "Pay by card",
+      "participants": [
+        {
+          "id": "shopper",
+          "name": "Shopper"
+        },
+        {
+          "id": "shop",
+          "name": "Shop"
+        },
+        {
+          "id": "gateway",
+          "name": "Payment gateway"
+        }
+      ],
+      "messages": [
+        {
+          "from": "shopper",
+          "to": "shop",
+          "label": "pay(card)"
+        },
+        {
+          "from": "shop",
+          "to": "gateway",
+          "label": "authorise(amount)"
+        },
+        {
+          "from": "gateway",
+          "to": "shop",
+          "label": "approved",
+          "kind": "reply"
+        },
+        {
+          "from": "shop",
+          "to": "shopper",
+          "label": "receipt",
+          "kind": "async"
+        }
+      ]
+    },
+    {
+      "id": "ok",
+      "kind": "decision"
+    },
+    {
+      "id": "retry",
+      "kind": "ref",
+      "name": "Offer another payment method"
+    },
+    {
+      "id": "split",
+      "kind": "fork"
+    },
+    {
+      "id": "ship",
+      "kind": "ref",
+      "name": "Ship the order"
+    },
+    {
+      "id": "mail",
+      "kind": "interaction",
+      "name": "Confirm by e-mail",
+      "participants": [
+        {
+          "id": "shop",
+          "name": "Shop"
+        },
+        {
+          "id": "mailer",
+          "name": "Mailer"
+        }
+      ],
+      "messages": [
+        {
+          "from": "shop",
+          "to": "mailer",
+          "label": "send(confirmation)",
+          "kind": "async"
+        },
+        {
+          "from": "mailer",
+          "to": "shop",
+          "label": "queued",
+          "kind": "reply"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "kind": "join"
+    },
+    {
+      "id": "end",
+      "kind": "final"
+    },
+    {
+      "id": "abort",
+      "kind": "flowFinal"
+    },
+    {
+      "id": "back",
+      "kind": "merge"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "back"
+    },
+    {
+      "from": "back",
+      "to": "cart"
+    },
+    {
+      "from": "cart",
+      "to": "pay"
+    },
+    {
+      "from": "pay",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "split",
+      "guard": "paid"
+    },
+    {
+      "from": "ok",
+      "to": "abort",
+      "guard": "abandoned"
+    },
+    {
+      "from": "ok",
+      "to": "retry",
+      "guard": "declined"
+    },
+    {
+      "from": "retry",
+      "to": "back"
+    },
+    {
+      "from": "split",
+      "to": "ship"
+    },
+    {
+      "from": "split",
+      "to": "mail"
+    },
+    {
+      "from": "ship",
+      "to": "sync"
+    },
+    {
+      "from": "mail",
+      "to": "sync"
+    },
+    {
+      "from": "sync",
+      "to": "end"
+    }
+  ]
+}

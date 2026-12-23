@@ -1,0 +1,111 @@
+{
+  "title": "Make tea",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial",
+      "partition": "p0"
+    },
+    {
+      "id": "boil",
+      "kind": "action",
+      "name": "Boil water",
+      "partition": "p0"
+    },
+    {
+      "id": "pour",
+      "kind": "action",
+      "name": "Pour",
+      "partition": "p0"
+    },
+    {
+      "id": "e",
+      "kind": "final",
+      "partition": "p0"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "boil"
+    },
+    {
+      "from": "boil",
+      "to": "pour"
+    },
+    {
+      "from": "pour",
+      "to": "e"
+    }
+  ],
+  "partitions": [
+    {
+      "id": "p0",
+      "name": "P0"
+    },
+    {
+      "id": "p1",
+      "name": "P1"
+    },
+    {
+      "id": "p2",
+      "name": "P2"
+    },
+    {
+      "id": "p3",
+      "name": "P3"
+    },
+    {
+      "id": "p4",
+      "name": "P4"
+    },
+    {
+      "id": "p5",
+      "name": "P5"
+    },
+    {
+      "id": "p6",
+      "name": "P6"
+    },
+    {
+      "id": "p7",
+      "name": "P7"
+    },
+    {
+      "id": "p8",
+      "name": "P8"
+    },
+    {
+      "id": "p9",
+      "name": "P9"
+    },
+    {
+      "id": "p10",
+      "name": "P10"
+    },
+    {
+      "id": "p11",
+      "name": "P11"
+    },
+    {
+      "id": "p12",
+      "name": "P12"
+    },
+    {
+      "id": "p13",
+      "name": "P13"
+    },
+    {
+      "id": "p14",
+      "name": "P14"
+    },
+    {
+      "id": "p15",
+      "name": "P15"
+    },
+    {
+      "id": "p16",
+      "name": "P16"
+    }
+  ]
+}

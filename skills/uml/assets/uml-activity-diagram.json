@@ -1,0 +1,6 @@
+{
+  "summary": "UML activity diagram of actions, object nodes, control nodes, partitions and flows, from a process, an algorithm or a workflow",
+  "models": ".activity.uml.json",
+  "scripts": ["elkjs"],
+  "shared": ["uml/uml-layout.js", "uml/uml-notation.js", "uml/uml-flow.js", "uml/uml-diagram.js"]
+}

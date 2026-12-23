@@ -1,28 +1,9 @@
 #!/usr/bin/env bash
 # UML object diagram model validation: every valid fixture passes, every invalid fixture fails with
-# its message, and the complete example in references/model.md is a valid model.
+# its message, and the complete example in the type's reference is a valid model.
 set -u
 . "$(dirname "$0")/lib.sh"
-need python3
-
-SKILL="$ROOT/skills/uml-object-diagram"
-VALIDATOR="$SKILL/scripts/uml_object_diagram_model.py"
-FIX="$ROOT/tests/fixtures/uml-object-diagram"
-
-for f in "$FIX"/valid/*.object.uml.json; do
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1) || fail "${f#"$ROOT"/}" "valid fixture rejected: $out"
-done
-
-expect() { # expect <fixture name> <expected message substring>
-    local f="$FIX/invalid/$1.object.uml.json" out
-    [ -f "$f" ] || { fail "tests/fixtures/uml-object-diagram/invalid/$1.object.uml.json" "missing fixture"; return; }
-    out=$(python3 -I "$VALIDATOR" "$f" 2>&1)
-    if [ $? -eq 0 ]; then
-        fail "${f#"$ROOT"/}" "invalid fixture accepted"
-    elif ! printf '%s' "$out" | grep -qF -- "$2"; then
-        fail "${f#"$ROOT"/}" "message lacks \"$2\": $out"
-    fi
-}
+model_suite uml uml-object-diagram .object.uml.json
 
 expect duplicate-id 'duplicate object id "loan1"'
 expect unknown-object-in-link 'links[0] (a -> ghost): unknown object "ghost" in "to"'
@@ -52,12 +33,7 @@ ok = ok and "packages" not in n
 sys.exit(0 if ok else 1)
 PY
 
-# the complete example in references/model.md is a valid model
-EX=$(mktemp "${TMPDIR:-/tmp}/uml-object-example.XXXXXX")
-trap 'rm -f "$EX"' EXIT
-awk '/^## Example/ {s=1} s && /^```json/ {j=1; next} j && /^```/ {exit} j {print}' \
-    "$SKILL/references/model.md" > "$EX"
-[ -s "$EX" ] || fail "skills/uml-object-diagram/references/model.md" "no json example found under \"## Example\""
-out=$(python3 -I "$VALIDATOR" "$EX" 2>&1) || fail "skills/uml-object-diagram/references/model.md" "the example is not valid: $out"
+# the complete example in the type's reference is a valid model
+example_is_valid skills/uml/references/object-diagram.md
 
 finish test-uml-object-diagram-model

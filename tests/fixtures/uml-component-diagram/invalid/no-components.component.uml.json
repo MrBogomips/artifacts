@@ -1,0 +1,15 @@
+{
+  "title": "Invalid",
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "I"
+    },
+    {
+      "id": "j",
+      "name": "J"
+    }
+  ],
+  "components": [],
+  "connectors": []
+}

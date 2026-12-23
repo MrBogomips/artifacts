@@ -1,0 +1,83 @@
+{
+  "title": "Two in place",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "x",
+      "kind": "interaction",
+      "name": "First",
+      "participants": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "ping"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "pong",
+          "kind": "reply"
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "kind": "interaction",
+      "name": "Second",
+      "participants": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "ping"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "pong",
+          "kind": "reply"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "x"
+    },
+    {
+      "from": "x",
+      "to": "y"
+    },
+    {
+      "from": "y",
+      "to": "e"
+    }
+  ]
+}

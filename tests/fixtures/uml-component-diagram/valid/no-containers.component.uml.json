@@ -1,0 +1,51 @@
+{
+  "title": "No containers",
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "Quotes"
+    },
+    {
+      "id": "j",
+      "name": "Audit"
+    }
+  ],
+  "components": [
+    {
+      "id": "client",
+      "name": "Client",
+      "requires": [
+        "i"
+      ]
+    },
+    {
+      "id": "server",
+      "name": "Server",
+      "provides": [
+        "i"
+      ],
+      "ports": [
+        {
+          "id": "p",
+          "name": "p",
+          "requires": [
+            "i"
+          ]
+        }
+      ]
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "assembly",
+      "from": "client",
+      "to": "server",
+      "interface": "i"
+    },
+    {
+      "kind": "dependency",
+      "from": "client",
+      "to": "server"
+    }
+  ]
+}

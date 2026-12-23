@@ -1,0 +1,101 @@
+{
+  "title": "Largest inline interaction",
+  "nodes": [
+    {
+      "id": "s",
+      "kind": "initial"
+    },
+    {
+      "id": "x",
+      "kind": "interaction",
+      "name": "Eight messages",
+      "participants": [
+        {
+          "id": "p0",
+          "name": "P0"
+        },
+        {
+          "id": "p1",
+          "name": "P1"
+        },
+        {
+          "id": "p2",
+          "name": "P2"
+        },
+        {
+          "id": "p3",
+          "name": "P3"
+        },
+        {
+          "id": "p4",
+          "name": "P4"
+        },
+        {
+          "id": "p5",
+          "name": "P5"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p0",
+          "to": "p5",
+          "label": "m0"
+        },
+        {
+          "from": "p0",
+          "to": "p1",
+          "label": "m1",
+          "kind": "async"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "m2",
+          "kind": "async"
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "m3",
+          "kind": "async"
+        },
+        {
+          "from": "p3",
+          "to": "p4",
+          "label": "m4",
+          "kind": "async"
+        },
+        {
+          "from": "p5",
+          "to": "p0",
+          "label": "back",
+          "kind": "reply"
+        },
+        {
+          "from": "p1",
+          "to": "p0",
+          "label": "x"
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "y"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "kind": "final"
+    }
+  ],
+  "flows": [
+    {
+      "from": "s",
+      "to": "x"
+    },
+    {
+      "from": "x",
+      "to": "e"
+    }
+  ]
+}

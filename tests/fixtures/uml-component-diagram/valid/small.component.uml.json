@@ -1,0 +1,9 @@
+{
+  "title": "Smallest",
+  "components": [
+    {
+      "id": "a",
+      "name": "Only component"
+    }
+  ]
+}

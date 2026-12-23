@@ -1,7 +1,7 @@
 {
-  "name": "eng-artifacts",
-  "version": "0.9.0",
-  "description": "Skills for the optimized production of software engineering artifacts (entity relationship diagrams and UML class, object, package, sequence, use case and communication diagrams so far; WBS and other diagrams to follow) as self-contained pages that share one visual language, switch between light and dark, and can be re-themed as a whole.",
+  "name": "artifacts",
+  "version": "1.0.0",
+  "description": "Skills that turn a request, code, a schema or a backlog into a diagram (ERD, thirteen UML types) or an agile board, as one self-contained page: one shared look, light and dark, replaceable themes, ready for review with comments in AskStage.",
   "author": {
     "name": "MrBogomips",
     "url": "https://github.com/MrBogomips"
@@ -20,6 +20,16 @@
     "sequence-diagram",
     "use-case-diagram",
     "communication-diagram",
+    "component-diagram",
+    "deployment-diagram",
+    "composite-structure-diagram",
+    "state-machine-diagram",
+    "activity-diagram",
+    "interaction-overview-diagram",
+    "timing-diagram",
+    "agile-board",
+    "sprint-planning",
+    "roadmap",
     "theme",
     "dark-mode",
     "claude-code-plugin"

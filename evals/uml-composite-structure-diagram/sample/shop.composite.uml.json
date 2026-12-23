@@ -1,0 +1,35 @@
+{
+  "title": "Order service, internal structure",
+  "description": "The parts of the order service and how they work together.",
+  "classifier": {
+    "name": "OrderService",
+    "stereotypes": ["service"],
+    "ports": [
+      { "id": "api", "name": "api", "provides": ["orders"] },
+      { "id": "pay", "name": "pay", "requires": ["payments"] }
+    ]
+  },
+  "interfaces": [
+    { "id": "orders", "name": "Orders" },
+    { "id": "payments", "name": "Payments" },
+    { "id": "stock", "name": "StockLevels" }
+  ],
+  "parts": [
+    { "id": "handler", "name": "handler", "type": "OrderHandler", "ports": [ { "id": "in", "name": "in", "provides": ["orders"] } ], "requires": ["stock"] },
+    { "id": "pricing", "name": "pricing", "type": "PriceCalculator" },
+    { "id": "lines", "name": "lines", "type": "OrderLine", "multiplicity": "1..*" },
+    { "id": "gateway", "name": "gateway", "type": "PaymentClient", "ports": [ { "id": "out", "name": "out", "requires": ["payments"] } ] },
+    { "id": "store", "name": "store", "type": "OrderStore", "provides": ["stock"] }
+  ],
+  "connectors": [
+    { "kind": "delegation", "from": "self.api", "to": "handler.in" },
+    { "kind": "delegation", "from": "gateway.out", "to": "self.pay" },
+    { "kind": "assembly", "from": "handler", "to": "store", "interface": "stock" },
+    { "kind": "connector", "from": "handler", "to": "pricing", "label": "prices" },
+    { "kind": "connector", "from": "handler", "to": "lines" },
+    { "kind": "connector", "from": "handler", "to": "gateway", "label": "charges", "fromMultiplicity": "1", "toMultiplicity": "0..1" }
+  ],
+  "collaborations": [
+    { "id": "checkout", "name": "Checkout", "type": "Purchase", "bindings": [ { "role": "buyer", "part": "handler" }, { "role": "seller", "part": "store" } ] }
+  ]
+}

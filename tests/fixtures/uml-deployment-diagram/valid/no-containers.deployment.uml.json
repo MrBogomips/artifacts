@@ -1,0 +1,23 @@
+{
+  "title": "No nesting",
+  "nodes": [
+    {
+      "id": "a",
+      "name": "Client",
+      "kind": "device"
+    },
+    {
+      "id": "b",
+      "name": "Server"
+    }
+  ],
+  "paths": [
+    {
+      "from": "a",
+      "to": "b",
+      "protocol": "TCP",
+      "fromMultiplicity": "*",
+      "toMultiplicity": "1"
+    }
+  ]
+}

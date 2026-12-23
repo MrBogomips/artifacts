@@ -1,0 +1,19 @@
+{
+  "title": "One lamp",
+  "lifelines": [
+    {
+      "name": "Lamp",
+      "kind": "state",
+      "states": [
+        "Off",
+        "On"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "Off"
+        }
+      ]
+    }
+  ]
+}

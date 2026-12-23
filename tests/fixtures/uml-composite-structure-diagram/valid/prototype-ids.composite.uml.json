@@ -1,0 +1,71 @@
+{
+  "title": "Ids that are also properties of an object",
+  "classifier": {
+    "name": "constructor",
+    "ports": [
+      {
+        "id": "toString",
+        "provides": [
+          "valueOf"
+        ]
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "valueOf",
+      "name": "valueOf"
+    }
+  ],
+  "parts": [
+    {
+      "id": "constructor",
+      "name": "constructor",
+      "ports": [
+        {
+          "id": "hasOwnProperty",
+          "provides": [
+            "valueOf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "__proto__",
+      "name": "__proto__",
+      "requires": [
+        "valueOf"
+      ]
+    },
+    {
+      "id": "isPrototypeOf",
+      "name": "isPrototypeOf",
+      "parent": "constructor"
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "delegation",
+      "from": "self.toString",
+      "to": "constructor.hasOwnProperty"
+    },
+    {
+      "kind": "assembly",
+      "from": "__proto__",
+      "to": "constructor.hasOwnProperty",
+      "interface": "valueOf"
+    }
+  ],
+  "collaborations": [
+    {
+      "id": "toString",
+      "name": "toString",
+      "bindings": [
+        {
+          "role": "constructor",
+          "part": "__proto__"
+        }
+      ]
+    }
+  ]
+}

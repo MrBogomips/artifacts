@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The sample model of a derived skill. For every evals/<skill>/RESULTS.md whose newest adopted entry is a
-# validation (a derived skill, decision `adopt (validated, not measured; ...)`), the `Sample:` path must
-# exist, lie under evals/<skill>/sample/, and be accepted by the skill's validator
-# (skills/<skill>/scripts/<skill with - as _>_model.py). A problem is named by its skill.
+# The sample model of a validated type. For every evals/<type>/RESULTS.md whose newest adopted entry is a
+# validation (decision `adopt (validated, not measured...)`), the `Sample:` path must exist, lie under
+# evals/<type>/sample/, and be accepted by the type's validator: scripts/<type with - as _>_model.py of the
+# skill that holds assets/<type>.js. A problem is named by its type.
 #
 #   bash tests/test-derived-samples.sh              the repository, then the fixture cases
 #   bash tests/test-derived-samples.sh --root <dir> one repository root only (the fixture cases use it)
@@ -37,7 +37,7 @@ for skill in sorted(os.listdir(evals)) if os.path.isdir(evals) else []:
 }
 
 check_root() { # check_root <root>
-    local root=$1 skill status sample validator out
+    local root=$1 skill status sample validator out folder asset
     while IFS='|' read -r skill status sample; do
         [ -n "$skill" ] || continue
         if [ "$status" = error ]; then
@@ -59,9 +59,17 @@ check_root() { # check_root <root>
             fail "$skill" "the sample $sample does not exist"
             continue
         fi
-        validator="$root/skills/$skill/scripts/${skill//-/_}_model.py"
+        folder=""
+        for asset in "$root"/skills/*/assets/"$skill.js"; do
+            [ -f "$asset" ] && folder=$(dirname "$(dirname "$asset")")
+        done
+        if [ -z "$folder" ]; then
+            fail "$skill" "no skill holds assets/$skill.js"
+            continue
+        fi
+        validator="$folder/scripts/${skill//-/_}_model.py"
         if [ ! -f "$validator" ]; then
-            fail "$skill" "no validator at skills/$skill/scripts/${skill//-/_}_model.py"
+            fail "$skill" "no validator at ${folder#"$root"/}/scripts/${skill//-/_}_model.py"
             continue
         fi
         if ! out=$(python3 -I "$validator" "$root/$sample" 2>&1); then
@@ -90,8 +98,10 @@ build_case() { # build_case <case> <model fixture or -> <sample path in the scra
     local name=$1 model=$2 dest=$3 root="$TMP/$1" skill=uml-derived-sample
     rm -rf "$root"
     cp -R "$FIX/$name" "$root"
-    mkdir -p "$root/skills/$skill/scripts"
-    cp "$ROOT/skills/uml-class-diagram/scripts/uml_class_diagram_model.py" "$root/skills/$skill/scripts/${skill//-/_}_model.py"
+    mkdir -p "$root/skills/demo/scripts" "$root/skills/demo/assets" "$root/shared/scripts"
+    : > "$root/skills/demo/assets/$skill.js"
+    cp "$ROOT/shared/scripts/model_checks.py" "$root/shared/scripts/"
+    cp "$ROOT/skills/uml/scripts/uml_class_diagram_model.py" "$root/skills/demo/scripts/${skill//-/_}_model.py"
     if [ "$dest" != "-" ]; then
         mkdir -p "$(dirname "$root/$dest")"
         cp "$CD_FIX/$model" "$root/$dest"
@@ -122,7 +132,17 @@ run_case no-sample-line 1 "no Sample line"
 
 # a skill whose validator is missing is named too
 build_case valid valid/small.uml.json evals/uml-derived-sample/sample/library.uml.json
-rm "$TMP/valid/skills/uml-derived-sample/scripts/uml_derived_sample_model.py"
+rm "$TMP/valid/skills/demo/scripts/uml_derived_sample_model.py"
 run_case valid 1 "no validator"
+# and one whose renderer no skill holds
+rm "$TMP/valid/skills/demo/assets/uml-derived-sample.js"
+run_case valid 1 "no skill holds"
+
+# a validation that names no anchor is checked like any other
+build_case valid valid/small.uml.json evals/uml-derived-sample/sample/library.uml.json
+sed 's/; derived from uml-class-diagram//; /^- Anchor:/d' "$FIX/valid/evals/uml-derived-sample/RESULTS.md" > "$TMP/valid/evals/uml-derived-sample/RESULTS.md"
+run_case valid 0 ""
+rm "$TMP/valid/evals/uml-derived-sample/sample/library.uml.json"
+run_case valid 1 "does not exist"
 
 finish test-derived-samples

@@ -1,0 +1,78 @@
+{
+  "title": "Long names",
+  "classifier": {
+    "name": "CustomerAccountStatementGenerationService",
+    "stereotypes": [
+      "microservice"
+    ],
+    "ports": [
+      {
+        "id": "in",
+        "name": "statementRequestsInbound",
+        "provides": [
+          "r"
+        ]
+      }
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "r",
+      "name": "CustomerAccountStatementRequestInterface"
+    }
+  ],
+  "parts": [
+    {
+      "id": "a",
+      "name": "regulatoryReportingAdapter",
+      "type": "NationalAuthorityReportingAdapterImplementation",
+      "multiplicity": "0..*",
+      "ports": [
+        {
+          "id": "p",
+          "name": "in",
+          "provides": [
+            "r"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "type": "B"
+    }
+  ],
+  "connectors": [
+    {
+      "kind": "delegation",
+      "from": "self.in",
+      "to": "a.p"
+    },
+    {
+      "kind": "connector",
+      "from": "a",
+      "to": "b",
+      "label": "asynchronous, every five minutes",
+      "fromMultiplicity": "1",
+      "toMultiplicity": "0..*"
+    }
+  ],
+  "collaborations": [
+    {
+      "id": "c",
+      "name": "RegulatoryReporting",
+      "type": "ReportingPattern",
+      "bindings": [
+        {
+          "role": "reporter",
+          "part": "a"
+        },
+        {
+          "role": "archive",
+          "part": "b"
+        }
+      ]
+    }
+  ]
+}

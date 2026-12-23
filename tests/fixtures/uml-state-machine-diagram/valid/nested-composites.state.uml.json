@@ -1,0 +1,47 @@
+{
+  "title": "Nested",
+  "states": [
+    {
+      "id": "i",
+      "kind": "initial"
+    },
+    {
+      "id": "o",
+      "name": "Outer"
+    },
+    {
+      "id": "m",
+      "name": "Middle",
+      "parent": "o"
+    },
+    {
+      "id": "n",
+      "name": "Inner",
+      "parent": "m"
+    },
+    {
+      "id": "i2",
+      "kind": "initial",
+      "parent": "o"
+    },
+    {
+      "id": "i3",
+      "kind": "initial",
+      "parent": "m"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "i",
+      "to": "o"
+    },
+    {
+      "from": "i2",
+      "to": "m"
+    },
+    {
+      "from": "i3",
+      "to": "n"
+    }
+  ]
+}

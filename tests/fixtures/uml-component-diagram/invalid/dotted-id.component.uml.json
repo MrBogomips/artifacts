@@ -1,0 +1,69 @@
+{
+  "title": "Invalid",
+  "interfaces": [
+    {
+      "id": "i",
+      "name": "I"
+    },
+    {
+      "id": "j",
+      "name": "J"
+    }
+  ],
+  "components": [
+    {
+      "id": "a",
+      "name": "A",
+      "requires": [
+        "i"
+      ]
+    },
+    {
+      "id": "b",
+      "name": "B",
+      "provides": [
+        "i"
+      ],
+      "ports": [
+        {
+          "id": "p",
+          "name": "p",
+          "provides": [
+            "i"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outer",
+      "name": "Outer",
+      "ports": [
+        {
+          "id": "q",
+          "name": "q",
+          "provides": [
+            "i"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "name": "Inner",
+      "parent": "outer",
+      "ports": [
+        {
+          "id": "r",
+          "provides": [
+            "i"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x.y",
+      "name": "Dotted"
+    }
+  ],
+  "connectors": []
+}

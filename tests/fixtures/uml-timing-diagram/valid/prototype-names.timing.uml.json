@@ -1,0 +1,58 @@
+{
+  "title": "Names that are also properties of an object",
+  "groups": [
+    {
+      "id": "constructor",
+      "label": "Group"
+    }
+  ],
+  "lifelines": [
+    {
+      "name": "constructor",
+      "kind": "state",
+      "group": "constructor",
+      "states": [
+        "toString",
+        "valueOf"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "toString"
+        },
+        {
+          "at": 10,
+          "state": "valueOf"
+        }
+      ]
+    },
+    {
+      "name": "__proto__",
+      "kind": "state",
+      "group": "constructor",
+      "states": [
+        "toString",
+        "hasOwnProperty"
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "state": "hasOwnProperty"
+        },
+        {
+          "at": 20,
+          "state": "toString"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "message": "constructor",
+      "kind": "sync",
+      "from": "constructor",
+      "to": "__proto__",
+      "at": 10
+    }
+  ]
+}
