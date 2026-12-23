@@ -33,7 +33,8 @@ The validator warns, and the page lists under "To decide", compared with `meta.t
 ## What the person changes on the page
 
 An initiative's `name`, `lane`, `start`, `end`, `status`; a milestone's `name`, `date`, `lane`. They add and
-remove initiatives and milestones; a new one has those fields only, and an id that goes on the model's series.
+remove initiatives and milestones; a new one has those fields only, and its id continues the model's series
+(after `R-03` comes `R-04`).
 
 ## Example
 

@@ -22,20 +22,22 @@
   function figures(d, line) {
     return `<span class="rm-fig"><b>${d.items.length}</b> ${esc(t("initiativesN"))}</span><span class="rm-fig"><b>${d.milestones.length}</b> ${esc(t("milestonesN"))}</span>` +
       (d.meta.today ? `<span class="muted">${esc(t("today"))} ${esc(A.date(d.meta.today))}</span>` : "") +
-      (line ? `<span class="rm-say" id="rm-say">${esc(line)}</span>` : "");
+      (line ? `<span class="rm-say" id="rm-say" title="${esc(line)}">${esc(line)}</span>` : "");
   }
 
   function adds() {
-    const button = (kind, label) => `<button type="button" class="tool" data-add="${kind}"${A.board.locked() ? " disabled" : ""}>${esc(label)}</button>`;
-    return `<span class="rm-add" role="group" aria-label="${esc(t("add"))}"><span>${esc(t("add"))}</span>${button("item", t("initiative"))}${button("milestone", t("milestone"))}</span>`;
+    const button = (kind, label) => `<button type="button" class="tool" data-add="${kind}"${A.board.locked() ? " disabled" : ""}>+ ${esc(label)}</button>`;
+    return `<span class="rm-add" role="group" aria-label="${esc(t("add"))}">${button("item", t("initiative"))}${button("milestone", t("milestone"))}</span>`;
   }
 
   function filters(d, st, steps) {
     const select = (id, label, values, cur) => `<select class="field" id="${id}" aria-label="${esc(label)}" title="${esc(label)}">` +
       values.map(([v, text]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(text)}</option>`).join("") + "</select>";
-    return adds() + select("rm-zoom", t("zoom"), [["", t("zoomAll")], ["year", t("year")], ["quarter", t("quarter")], ["month", t("month")]], st.zoom) +
-      select("rm-snap", t("snap"), ["day", "week", "month"].map((s) => [s, t("snap_" + s)]), st.snap) +
-      `<button type="button" class="tool" id="rm-undo"${steps && !A.board.locked() ? "" : " disabled"}>${esc(t("Undo"))}</button>`;
+    const narrow = window.innerWidth <= 620; /* two rows at most: short words */
+    return adds() + select("rm-zoom", t("zoom"), [["", t(narrow ? "zoomAllShort" : "zoomAll")], ["year", t("year")], ["quarter", t("quarter")], ["month", t("month")]], st.zoom) +
+      select("rm-snap", t("snap"), ["day", "week", "month"].map((s) => [s, t((narrow ? "short_" : "snap_") + s)]), st.snap) +
+      `<button type="button" class="tool" id="rm-undo" aria-label="${esc(t("Undo"))}" title="${esc(t("Undo"))}"${steps && !A.board.locked() ? "" : " disabled"}>` +
+      `<span class="rm-wide">${esc(t("Undo"))}</span><span class="rm-narrow" aria-hidden="true">↶</span></button>`;
   }
 
   function findingsPanel(d) {

@@ -63,6 +63,16 @@
     run = null;
   }
 
+  /* the model the page was saved as: after a Save the steps are of another one, and taking one back could
+     not give back what the saved model no longer holds. True when steps were dropped for it */
+  let saved = null;
+  function rebase(base) {
+    const dropped = saved !== null && saved !== base && steps.length > 0;
+    if (saved !== null && saved !== base) { steps.length = 0; run = null; }
+    saved = base;
+    return dropped;
+  }
+
   function back(model, change) {
     if (!prune(model)) return null;
     const step = steps[steps.length - 1];
@@ -72,5 +82,5 @@
     return step.key;
   }
 
-  RM.steps = { take, record, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
+  RM.steps = { take, record, rebase, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
 })();

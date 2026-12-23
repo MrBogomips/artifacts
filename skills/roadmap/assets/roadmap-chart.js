@@ -4,8 +4,10 @@
 (function () {
   "use strict";
   const A = window.Artifact, RM = (window.RM = window.RM || {}), esc = (s) => A.esc(s), t = (k, v) => A.t(k, v);
-  const LINE = 30, PAD = 6, CHAR = 6.4, BESIDE = 14, MARGIN = 12, WIDE = 40; /* a bar this wide shows its handles at rest */ /* a line of bars; a character of a bar's name; the gap to a name beside */
+  const LINE = 30, PAD = 6, CHAR = 6.4, MARGIN = 12, WIDE = 40; /* a bar this wide shows its handles at rest */ /* a line of bars; a character of a bar's name; the gap to a name beside */
   const SPAN = { year: 366, quarter: 92, month: 31 };
+  /* by touch a handle is wider: a name beside its bar, and the next bar, keep clear of it */
+  const coarse = () => window.matchMedia("(pointer: coarse)").matches;
   const READABLE = 1.1; /* pixels a day, below which a whole period in the width cannot be read */
 
   function scaleOf(days, width, zoom) {
@@ -21,9 +23,9 @@
     const top = RM.stack(marks.map((m) => ({ id: m.id, start: spot(m) - 8, end: spot(m) + nameWidth(m.name) })));
     const bars = (lane ? d.items.filter((i) => i.lane === lane.id) : []).map((i) => {
       const left = x(RM.dayOf(i.start)), width = x(RM.dayOf(i.end) + 1) - left, inside = width >= nameWidth(i.name);
-      const out = inside ? 0 : BESIDE + nameWidth(i.name);
+      const out = inside ? 0 : (coarse() ? 30 : 14) + nameWidth(i.name), gap = coarse() ? 22 : PAD;
       const before = !inside && left + width + out > chart && left >= out; /* no room after it: the name goes before */
-      return { item: i, left, width, inside, before, start: left - PAD - (before ? out : 0), end: left + width + PAD + (before ? 0 : out) };
+      return { item: i, left, width, inside, before, start: left - gap - (before ? out : 0), end: left + width + gap + (before ? 0 : out) };
     });
     const under = RM.stack(bars.map((b) => ({ id: b.item.id, start: b.start, end: b.end })));
     bars.forEach((b) => { b.line = top.lines + under.line.get(b.item.id); });
@@ -53,10 +55,12 @@
     const tick = (day, row, text) => `<span class="rm-tick r${row}" style="left:${l.x(day)}px">${esc(text)}</span>`;
     const rule = (day, cls) => `<i class="rm-rule${cls}" style="left:${l.x(day)}px"></i>`;
     for (let day = RM.floor(l.first, "month"); day <= l.last; day = RM.addUnits(day, 1, "month")) {
-      if (day < l.first) continue;
-      const m = new Date(day * 86400000).getUTCMonth();
-      grid += rule(day, m % 3 ? "" : " strong");
-      if (weeks) labels += tick(day, 1, month(day, { month: "short", year: "numeric" }));
+      const m = new Date(day * 86400000).getUTCMonth(), from = Math.max(day, l.first);
+      if (day < l.first && !weeks) continue;
+      if (day >= l.first) grid += rule(day, m % 3 ? "" : " strong");
+      /* the name stays at the left edge of the view while its month is in it */
+      if (weeks) labels += `<span class="rm-month" style="left:${l.x(from)}px;width:${l.x(RM.addUnits(day, 1, "month")) - l.x(from)}px">` +
+        `<span class="rm-tick r1">${esc(month(day, { month: "short", year: "numeric" }))}</span></span>`;
       else {
         if (m % 3 === 0 || day === l.first) labels += tick(day, 1, `${t("q")}${Math.floor(m / 3) + 1} ${new Date(day * 86400000).getUTCFullYear()}`);
         if (l.ppd * 30 >= 28) labels += tick(day, 2, month(day, { month: "short" }));

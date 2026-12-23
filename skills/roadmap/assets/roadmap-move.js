@@ -87,9 +87,10 @@
     return { line, lines: ends.length };
   }
 
-  /* a new bar from the unit of `day`: four weeks, or two months */
-  function fresh(day, snap) {
-    const start = floor(day, snap);
+  /* a new bar, four weeks or two months long, from the unit that holds `day`, or `ahead` from the first one
+     that begins that day or later */
+  function fresh(day, snap, ahead) {
+    const low = floor(day, snap), start = ahead && low < day ? next(day, 1, snap) : low;
     return within({ start, end: snap === "month" ? addUnits(start, 2, snap) - 1 : start + 27 });
   }
 

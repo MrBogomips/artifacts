@@ -22,7 +22,7 @@ A comment on an element removed afterwards stays in the comments and in the answ
 
 - Add: a button "Add" in the strip with Initiative and Milestone; a double click on an empty place of a lane adds an initiative there. From the button, it goes to the picked element's lane or the first one, starting at the first snap unit that begins today or later, or in the visible period when today is not visible. Four snap units long for weeks and days as weeks, two for months. The panel opens with the name selected, ready to be typed.
 - Remove: a button in the picked element's panel, and Delete or Backspace on a focused bar or diamond. No question is asked: a line in the strip says what was removed, and Undo takes it back.
-- Undo steps cover both. A new element's name is "New initiative" or "New milestone" in the page's language until it is typed; an empty name is refused as today.
+- Undo steps cover both. Saving the page clears them: Undo is then disabled and says why. A new element's name is "New initiative" or "New milestone" in the page's language until it is typed; an empty name is refused as today.
 - The model may end up with no items; the page then says how to add one.
 
 ## Token roles

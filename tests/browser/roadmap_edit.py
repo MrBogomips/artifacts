@@ -30,8 +30,10 @@ async def adding(page, p):
     await frame.click('[data-add="item"]')
     await page.wait_for_timeout(300)
     new = await edits(p)
-    check("Add gives one initiative on the first lane, on the week of today", new == {"item:R-17": {"+": True, "name": "New initiative",
-          "lane": "store", "start": "2026-12-14", "end": "2027-01-10"}}, new)
+    check("Add gives one initiative on the first lane, on the first week beginning today or later", new == {"item:R-17": {"+": True,
+          "name": "New initiative", "lane": "store", "start": "2026-12-21", "end": "2027-01-17"}}, new)
+    check("so it is not at once a point to decide on", "New initiative" not in await frame.evaluate(
+          "JSON.stringify(RM.findings(Artifact.model).map((f) => Artifact.model.items.find((i) => i.id === f.id).name))"), new)
     focus = await frame.evaluate("[document.activeElement.id, String(document.activeElement.value).slice(document.activeElement.selectionStart, "
                                  "document.activeElement.selectionEnd)]")
     check("it is picked with its name ready to be typed", focus == ["rm-f-name", "New initiative"]
@@ -50,7 +52,7 @@ async def adding(page, p):
     await page.wait_for_timeout(100)
     await frame.click("#rm-undo")
     await page.wait_for_timeout(100)
-    check("Undo takes back the move, then the name", (await edits(p))["item:R-17"]["start"] == "2026-12-14"
+    check("Undo takes back the move, then the name", (await edits(p))["item:R-17"]["start"] == "2026-12-21"
           and (await edits(p))["item:R-17"]["name"] == "New initiative", await edits(p))
     await frame.click("#rm-undo")
     await page.wait_for_timeout(200)
@@ -99,6 +101,8 @@ async def removing(page, p):
     check("Backspace removes a milestone", await gone(p, "milestone:M1") and (await edits(p)).get("milestone:M1", 0) is None, await edits(p))
     await frame.click('[data-add="milestone"]')
     await page.wait_for_timeout(300)
+    check("a new milestone is on the day the first week begins", [e.get("date") for k, e in (await edits(p)).items()
+          if k.startswith("milestone:") and e] == ["2026-12-21"], await edits(p))
     check("a new milestone has its name ready", await frame.evaluate("document.activeElement.value") == "New milestone",
           await edits(p))
     await bar(p, "item:R-04").click()
@@ -207,6 +211,12 @@ async def saved(browser, html):
     await page.keyboard.press("Delete")
     await page.wait_for_timeout(300)
     await page.screenshot(path=str(html.parent / "added.png"))
+    await page.select_option("#rm-zoom", "month")
+    await bar(page, "item:R-05").focus()
+    await page.keyboard.press("Enter")
+    await page.wait_for_timeout(300)
+    view = "[document.getElementById('frame').scrollLeft, document.getElementById('rm-zoom').value, (document.getElementById('rm-f-name') || {}).value]"
+    before = await page.evaluate(view)
     await page.click("#save-page")
     await page.wait_for_function("() => window.__doc")
     doc = await page.evaluate("JSON.parse(window.__doc.split('id=\"model\">')[1].split('</script>')[0])")
@@ -214,13 +224,32 @@ async def saved(browser, html):
     await page.wait_for_timeout(300)
     check("Save publishes the model with what was added and without what was removed", "R-17" in ids and "R-02" not in ids
           and await page.evaluate("Artifact.edit.count()") == 0 and not errors, (ids, errors))
+    after = await page.evaluate(view)
+    check("Save keeps the scroll, the zoom and the open card", before == after and before[2], (before, after))
+    await page.select_option("#rm-zoom", "")
+    await page.wait_for_timeout(300)
+    check("after Save the strip's Undo has nothing, and says why", await page.is_disabled("#rm-undo")
+          and "Saved" in await said(page), await said(page))
+    await page.keyboard.press("Control+z")
+    await page.wait_for_timeout(200)
+    check("Ctrl Z after Save brings nothing back and takes nothing away", await gone(page, "item:R-02") and not await gone(page, "item:R-17")
+          and await edits(page) == {} and not errors, errors)
     await page.click('[data-add="item"]')
     await page.wait_for_timeout(300)
+    await bar(page, "item:R-18").focus()
+    await page.keyboard.press("Delete")
+    await page.wait_for_timeout(200)
+    await page.click('[data-add="item"]')
+    await page.wait_for_timeout(300)
+    check("an id given is not given again after a removal", list(await edits(page)) == ["item:R-19"], await edits(page))
+    await page.click("#rm-undo")
+    await page.click("#rm-undo")
+    await page.wait_for_timeout(200)
     check("after Save a new id goes on from the saved ones", list(await edits(page)) == ["item:R-18"], await edits(page))
     for key in await page.evaluate("Artifact.model.items.map((i) => 'item:' + i.id)"):
         await page.evaluate("k => Artifact.edit.remove(k)", key)
     await page.wait_for_timeout(300)
-    check("with no initiative left the page says how to add one", "Add" in await page.locator(".rm-empty").inner_text() and not errors, errors)
+    check("with no initiative left the page says how to add one", "+ Initiative" in await page.locator(".rm-empty").inner_text() and not errors, errors)
     cut = await page.evaluate("[...document.querySelectorAll('.rm-mile > span')].filter((s) => s.getBoundingClientRect().right > "
                               "s.closest('.rm-chart').getBoundingClientRect().right + 1).map((s) => s.textContent)")
     check("no milestone's name is cut at the end of the period", not cut, cut)

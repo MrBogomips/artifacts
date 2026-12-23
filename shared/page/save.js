@@ -60,12 +60,14 @@
   function save() {
     if (!capability || busy || !A.edit.count()) return;
     var model = A.model;
+    var saved = false;
     busy = true;
     message = A.t('Saving\u2026');
     sync();
     Promise.resolve().then(function () { return capability.publish(documentHtml(model)); }).then(function () {
       A.base = model;
       message = A.t('Saved');
+      saved = true;
     }, function (err) {
       var code = err && err.code;
       if (code === 'not_granted' || code === 'not_writer') { capability = null; message = ''; }
@@ -75,6 +77,7 @@
       busy = false;
       A.panel.refresh();
       sync();
+      if (saved) A.redraw(); /* what a type keeps against the saved model (undo steps) follows */
     });
   }
 

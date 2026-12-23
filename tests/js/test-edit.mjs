@@ -194,3 +194,19 @@ test("the list of changes names what was added and removed, each with its Undo",
   assert.match(html, /<b>Two<\/b><div>Removed<\/div>.*data-undo="item:R-02"/);
   assert.match(html, /<b>Fresh<\/b><div>Added<\/div>.*data-undo="item:R-04"/);
 });
+
+test("an id is not given again, however its element left, nor one a comment names", () => {
+  const A = page(), values = { name: "N", lane: "x", start: "2026-01-01", end: "2026-01-02" };
+  A.edit.change({ "item:R-09": { "+": true, ...values } });
+  A.edit.change({ "item:R-09": null });
+  assert.equal(A.edit.add("item", values), "R-10");
+  A.board.commented = () => ["item:R-20", "milestone:milestone-3", "item:__proto__"];
+  assert.equal(A.edit.add("item", values), "R-21");
+  assert.equal(A.edit.add("milestone", { name: "M", date: "2026-01-01" }), "milestone-4");
+});
+
+test("an id after a very long number is the next one, to the digit", () => {
+  const A = page({ base: { ...shared.base, items: [{ id: "T20261223183749123456", name: "n" }] } });
+  const values = { name: "N", lane: "x", start: "2026-01-01", end: "2026-01-02" };
+  assert.equal(A.edit.add("item", values), "T20261223183749123457");
+});

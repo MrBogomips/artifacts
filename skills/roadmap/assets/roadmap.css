@@ -12,6 +12,8 @@
 .rm-tick { position: absolute; padding-left: 4px; color: var(--ink-2); font: 11px/20px var(--font-data); white-space: nowrap; }
 .rm-tick.r1 { top: 0; color: var(--ink); }
 .rm-tick.r2 { top: 20px; }
+.rm-month { overflow: clip; position: absolute; top: 0; height: 20px; }
+.rm-month > .rm-tick { position: sticky; left: var(--names); display: inline-block; }
 .rm-name { display: flex; align-items: center; box-sizing: border-box; padding: 0 8px; border-bottom: 1px solid var(--grid); border-left: 4px solid var(--c, var(--accent));
            color: var(--ink); font-size: 12px; font-weight: 700; }
 .rm-lane { position: absolute; left: 0; right: 0; box-sizing: border-box; border-bottom: 1px solid var(--grid); }
@@ -67,9 +69,12 @@
 .rm-view { width: max-content; }
 .rm-legend { position: sticky; left: 0; width: fit-content; max-width: min(100%, 100vw - 40px); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 0; color: var(--ink-2); }
 .rm-key-today { display: inline-block; height: 11px; }
-.rm-say { color: var(--ink-2); font-size: 13px; }
+.rm-say { min-height: 20px; line-height: 20px; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 13px; }
 /* on a narrow page the shared strip scrolls sideways: the line wraps under the figures instead */
-#strip-filters:has(.rm-add), #strip-figures:has(.rm-say) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+#strip-filters:has(.rm-add) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+/* one line whatever it says, so that the chart never moves under the hand: its width is not the message's */
+#strip-figures:has(.rm-say) { flex: 1 1 260px; flex-wrap: nowrap; overflow: hidden; }
+.rm-narrow { display: none; }
 .rm-table { padding: 10px 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
 .rm-table .details { min-width: 620px; }
 .rm-date { white-space: nowrap; }
@@ -86,8 +91,19 @@
 @media (pointer: coarse) {
   .rm-grip { width: 22px; }
   .rm-grip::after { left: 9px; }
+  .rm-label.beside { margin-left: 26px; }
+  .rm-label.beside.before { margin: 0 26px 0 0; }
 }
 @media (max-width: 620px) {
   .rm-view { --names: 110px; }
+  /* the strip in two rows: the line, then short controls; no counts, no day of today */
+  #strip-figures .rm-fig, #strip-figures .muted { display: none; }
+  .strip > #strip-figures:has(.rm-say) { flex: 1 0 100%; }
+  .strip > #strip-filters:has(.rm-add) { flex-wrap: nowrap; gap: 4px; width: 100%; }
+  .rm-add { flex-wrap: nowrap; gap: 4px; }
+  #strip-filters .tool { padding-left: 6px; padding-right: 6px; }
+  #strip-filters select.field { width: 68px; padding-left: 2px; padding-right: 0; }
+  .rm-wide { display: none; }
+  .rm-narrow { display: inline; }
   .rm-name { padding: 0 4px; }
 }

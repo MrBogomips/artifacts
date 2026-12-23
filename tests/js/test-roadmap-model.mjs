@@ -111,6 +111,18 @@ test("a new bar starts on the unit of its day: four weeks, or two months", () =>
   assert.deepEqual(span("2026-12-18", "month"), ["2026-12-01", "2027-01-31"]);
 });
 
+test("a Save clears the steps: what was saved is no longer taken back", () => {
+  const { m, key, change } = fresh();
+  const base = {};
+  RM.steps.rebase(base);
+  RM.steps.take(m, key, { end: "2027-01-31" }, change);
+  assert.equal(RM.steps.rebase(base), false);
+  assert.equal(RM.steps.count(), 1);
+  assert.equal(RM.steps.rebase({}), true);
+  assert.equal(RM.steps.count(), 0);
+  assert.equal(RM.steps.rebase({}), false); /* nothing left to say anything about */
+});
+
 test("adding and removing are steps: taken back, and dropped when undone elsewhere", () => {
   const m = model(), calls = [];
   const change = (p) => { calls.push(plain(p)); const [key] = Object.keys(p); m.items = m.items.filter((x) => "item:" + x.id !== key);
@@ -129,4 +141,13 @@ test("adding and removing are steps: taken back, and dropped when undone elsewhe
   RM.steps.record(key, {}, null); /* removed, then put back from the list of changes */
   m.items = model().items;
   assert.equal(RM.steps.prune(m), 0);
+});
+
+test("from the button a new bar starts on the first unit that begins that day or later", () => {
+  const span = (day, snap) => { const b = RM.fresh(RM.dayOf(day), snap, true); return [RM.isoOf(b.start), RM.isoOf(b.end)]; };
+  assert.deepEqual(span("2026-12-18", "week"), ["2026-12-21", "2027-01-17"]);
+  assert.deepEqual(span("2026-12-21", "week"), ["2026-12-21", "2027-01-17"]);
+  assert.deepEqual(span("2026-12-18", "month"), ["2027-01-01", "2027-02-28"]);
+  assert.deepEqual(span("2026-12-01", "month"), ["2026-12-01", "2027-01-31"]);
+  assert.deepEqual(span("2026-12-18", "day"), ["2026-12-18", "2027-01-14"]);
 });

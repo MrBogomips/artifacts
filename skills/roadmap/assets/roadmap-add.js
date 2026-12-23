@@ -23,11 +23,12 @@
       return (picked && picked.lane) || d.lanes[0].id;
     }
 
-    function add(kind, lane, day) {
+    /* `ahead`: from a button, so that the new one is not already late; a double click keeps its place */
+    function add(kind, lane, day, ahead) {
       if (A.board.locked()) return;
-      const item = kind === "item", bar = RM.fresh(day, host.snap());
+      const item = kind === "item", bar = RM.fresh(day, host.snap(), ahead);
       const values = item ? { name: t("newItem"), lane, start: RM.isoOf(bar.start), end: RM.isoOf(bar.end) }
-        : { name: t("newMilestone"), lane, date: RM.isoOf(day) };
+        : { name: t("newMilestone"), lane, date: RM.isoOf(ahead ? bar.start : day) };
       const id = A.edit.add(kind, values);
       if (!id) return host.tell(A.edit.refused());
       const key = kind + ":" + id;
@@ -52,7 +53,7 @@
     document.addEventListener("click", (ev) => {
       const button = ev.target.closest && ev.target.closest("[data-add], [data-rm-remove]");
       if (!button || button.disabled) return;
-      if (button.dataset.add) add(button.dataset.add, laneOfPick(), dayInSight());
+      if (button.dataset.add) add(button.dataset.add, laneOfPick(), dayInSight(), true);
       else remove(button.getAttribute("data-rm-remove"), false);
     });
     document.addEventListener("dblclick", (ev) => {

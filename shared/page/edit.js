@@ -149,7 +149,9 @@
     if (A.board.locked()) return false;
     refused = A.edit.refusal(next) || '';
     if (refused) { A.panel.refresh(); return false; }
+    remember(); /* what is about to leave */
     A.model = next;
+    remember();
     copied = '';
     if (A.save) A.save.clear();
     redrawLater();
@@ -187,7 +189,8 @@
 
   /* ---------- elements added and removed ---------- */
 
-  var given = Object.create(null); /* the keys this page has seen in a model: a new id is none of them */
+  /* the keys this page has seen in a model: a new id is none of them, so that a comment never moves to another element */
+  var given = Object.create(null);
   var ELEMENT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/; /* what the validators take (model_checks.py) */
 
   function remember() {
@@ -198,8 +201,9 @@
 
   /* the model's own series (R-16 gives R-17, with as many zeros), else <kind>-1 and so on */
   function newId(kind, spec) {
-    var series = null, n = 0, width = 0, id;
+    var series = null, n = BigInt(0), width = 0, id; /* BigInt: an id may end in more digits than a number holds */
     remember();
+    (A.board.commented ? A.board.commented() : []).forEach(function (key) { given[key] = true; });
     listOf(A.base, spec.list).forEach(function (x) {
       var m = /^(.*?)(\d+)$/.exec(x.id);
       if (m) series = m[1];
@@ -207,7 +211,7 @@
     var prefix = series === null ? kind + '-' : series;
     Object.keys(given).forEach(function (key) {
       var rest = kindOf(key) === kind && idOf(key).indexOf(prefix) === 0 ? idOf(key).slice(prefix.length) : '';
-      if (/^\d+$/.test(rest) && Number(rest) >= n) { n = Number(rest); width = rest.length; }
+      if (/^\d+$/.test(rest) && BigInt(rest) >= n) { n = BigInt(rest); width = rest.length; }
     });
     do {
       id = String(++n);
@@ -222,15 +226,12 @@
     if (!spec || !spec.add) return false;
     var id = newId(kind, spec), patch = {};
     patch[kind + ':' + id] = made({ '+': true }, values, spec.fields);
-    if (!change(patch)) return false;
-    given[kind + ':' + id] = true;
-    return id;
+    return change(patch) ? id : false;
   }
 
   function remove(key) {
     var spec = specOf(key);
     if (!spec || !spec.remove || !find(A.model, key)) return false;
-    remember();
     var patch = {};
     patch[key] = null;
     return change(patch);

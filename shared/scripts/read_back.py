@@ -58,11 +58,14 @@ def elements(model, path):
 
 def list_at(model, path):
     """The list itself at a dotted path, made where the model has none; None where something else is there."""
-    *parents, last = path.split(".")
-    for key in parents:
-        model = model.setdefault(key, {}) if isinstance(model, dict) else None
-    found = model.setdefault(last, []) if isinstance(model, dict) else None
-    return found if isinstance(found, list) else None
+    keys = path.split(".")
+    for i, key in enumerate(keys):
+        if not isinstance(model, dict):
+            return None
+        if model.get(key) is None:  # absent, or written null
+            model[key] = [] if i == len(keys) - 1 else {}
+        model = model[key]
+    return model if isinstance(model, list) else None
 
 
 def change_one(key, target, patch, fields, problems):

@@ -7,7 +7,9 @@
   const st = { zoom: "", snap: "", layout: null, first: null, width: 0, opened: false, said: "" };
   let now = null, picked = null, follow = null, live = null;
 
+  const rebase = () => { if (RM.steps.rebase(A.base)) tell(t("savedSaid")); };
   const derive = (m) => {
+    rebase();
     RM.steps.prune(m);
     st.snap = st.snap || m.meta.snap || "week";
     return (now = RM.derive(m));
@@ -39,7 +41,7 @@
     say(text);
     st.said = text;
     const line = document.getElementById("rm-say");
-    if (line) line.textContent = text;
+    if (line) line.textContent = line.title = text;
   }
 
   function set(key, patch, arrows) {
@@ -62,6 +64,7 @@
 
   /* the step may take back an addition (no element after it) or a removal (none before it) */
   function undo() {
+    rebase();
     const before = A.model, key = RM.steps.back(before, change);
     stepsShown();
     if (!key) return;
@@ -192,7 +195,7 @@
     panels: [{ id: "decide", order: 10, label: (d) => `${t("decide")} (${d.findings.length})`, draw: () => RM.findingsPanel(now) },
       { id: "info", order: 60, label: () => t("info"), draw: () => RM.info(now) }],
     open: (d) => (d.findings.length && window.innerWidth > 1100 ? "decide" : null),
-    figures: (d) => RM.figures(d, A.view.view === "roadmap" ? st.said || (A.board.locked() ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag")) : ""),
+    figures: (d) => RM.figures(d, A.view.view === "roadmap" ? st.said || (A.board.locked() || (A.edit.count() && window.innerWidth <= 620) ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag")) : ""),
     filters: (d) => (A.view.view === "roadmap" ? RM.filters(d, st, RM.steps.count()) : ""),
     meta: (d) => d.meta.project || "",
     hint: () => t("how"),

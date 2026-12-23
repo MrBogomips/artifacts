@@ -54,5 +54,12 @@ class Metadata(unittest.TestCase):
                 self.assertTrue(self.check(dict(kind, **bad))[0])
 
 
+
+class NullList(unittest.TestCase):
+    def test_a_list_written_null_takes_an_addition(self):
+        base = dict(SHARED["base"], milestones=None)
+        edit = {"milestone:M1": {"+": True, "name": "M", "date": "2026-03-01"}}
+        self.assertEqual(read_back.apply_edits(base, edit, SHARED["kinds"])["milestones"], [{"id": "M1", "name": "M", "date": "2026-03-01"}])
+
 if __name__ == "__main__":
     unittest.main()
