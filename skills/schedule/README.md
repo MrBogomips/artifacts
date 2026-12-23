@@ -43,4 +43,7 @@ There is no resource leveling, people, costs, earned value or start-to-finish de
 `python3` (3.8 or later, standard library only). No library is loaded by the page.
 
 <!-- performance:start -->
+## Performance
+
+Not measured. A person validated a sample page on 2026-12-23 (plugin 1.1.0). **Decision:** adopt (validated, not measured).
 <!-- performance:end -->

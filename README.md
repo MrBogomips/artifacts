@@ -14,6 +14,9 @@ A Claude Code plugin that turns a request into a finished diagram, planning boar
 |---|---|---:|---:|---|
 | [`agile-board`](skills/agile-board/README.md) | Agile planning board: sprints with load against capacity, a roadmap of epics and releases, progress and people allocation; stories can be moved and re-estimated | not measured | not measured | 2026-12-23, validated |
 | [`erd`](skills/erd/README.md) | Entity relationship diagram in crow's foot notation, from a description, SQL DDL or an ORM model | -46.9% | -87.9% | 2026-11-17 |
+| [`risk-board`](skills/risk-board/README.md) | Risk board: threats and opportunities on a probability and impact matrix, the register and the reviews due; the assessment and the response can be changed | not measured | not measured | 2026-12-23, validated |
+| [`schedule`](skills/schedule/README.md) | Project schedule: a Gantt with baseline, milestones and critical path, its dates computed again as the person changes durations, progress and constraints | not measured | not measured | 2026-12-23, validated |
+| [`status-report`](skills/status-report/README.md) | Status report: overall health with its reason, the decisions needed and one card per dimension on one screen, then the detail and the sources | not measured | not measured | 2026-12-23, validated |
 | [`uml-activity-diagram`](skills/uml/README.md) | UML activity diagram of actions, object nodes, control nodes, partitions and flows, from a process, an algorithm or a workflow | not measured | not measured | 2026-12-23, validated |
 | [`uml-class-diagram`](skills/uml/README.md) | UML class diagram from source code, a domain description or a DDD model | -85.5% | -89.8% | 2026-11-18 |
 | [`uml-communication-diagram`](skills/uml/README.md) | UML communication diagram of lifelines, links and numbered messages, from a description, code or a sequence model | not measured | not measured | 2026-12-01, derived from [`uml-object-diagram`](skills/uml/README.md) |
