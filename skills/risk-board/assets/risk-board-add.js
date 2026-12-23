@@ -51,9 +51,9 @@
 
     const changed = (r, fields) => t("changedSaid", { name: named(r), fields: fields.map((f) => t(f)).join(", ") });
 
-    /* a value of a card: true when it was taken */
-    function set(key, patch) {
-      if (!A.steps.take(A.model, key, patch, (patches) => A.edit.change(patches))) return false;
+    /* values of a risk, from its card or its place on the matrix: true when they were taken */
+    function set(key, patch, arrows) {
+      if (!A.steps.take(A.model, key, patch, (patches) => A.edit.change(patches), arrows)) return false;
       sync();
       tell(changed(risk(key.slice(5)), Object.keys(patch)));
       return true;

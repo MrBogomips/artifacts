@@ -54,7 +54,8 @@ Warnings (page drawn, also listed on the page under "To decide"):
 
 ## What the person changes on the page
 
-Every field of a risk but `id`, `type` and `raised`. They add and remove risks; a new one is `open`, raised on `meta.date`,
+Every field of a risk but `id`, `type` and `raised`. On the matrix a risk dragged to another cell takes its
+probability and impact. They add and remove risks; a new one is `open`, raised on `meta.date`,
 and its id continues the model's series (after `R-002` comes `R-003`).
 
 ## Example

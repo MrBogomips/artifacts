@@ -17,12 +17,13 @@ Score and level are computed from probability and impact. A level is said by a m
 
 The card of a risk changes its title, statement, category, probability, impact, target, strategy, response, owner, status and review date; the matrix, score, level and findings follow at once. Undo in the strip, or Ctrl/Cmd Z outside a field, takes back the last change, one at a time, until a Save. The Changes tab lists every change with an Undo. Where the page is published as an artifact it saves them; elsewhere it says it is a simulation and offers to copy the changes. `shared/scripts/read_back.py` brings a saved page, an AskStage answer or the copied changes back into the model. Each text holds at most 2000 characters.
 
-The reader also adds and removes risks:
+The reader also moves, adds and removes risks. By touch a risk is picked first and then dragged:
 
 | The reader | The board |
 |---|---|
 | Presses + Threat or + Opportunity | Adds an open risk in the middle of the scale, taking the category and owner the filters are set to |
 | Double clicks an empty part of a matrix cell, or presses Enter on a focused one | Adds one of that matrix's type with the cell's probability and impact |
+| Drags a risk to another cell of its matrix, or presses the arrows on a focused one | Sets its probability and impact; Esc while dragging leaves it as it was |
 | Presses Delete or Backspace on a focused mark or row, or Remove in the card | Removes it at once |
 
 A closed risk stays in the register, so closing is the usual way to retire one.

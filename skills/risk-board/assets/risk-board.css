@@ -27,6 +27,18 @@
 .rk-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rk-chip.is-picked { outline: 2px solid var(--mark); outline-offset: 1px; }
 
+/* a mark moved by hand: its copy follows the pointer with the assessment it would take, over the page */
+.rk-matrix [data-pick] { cursor: grab; }
+.rk-matrix [data-pick].is-picked { touch-action: none; } /* by touch a mark is picked first: a swipe scrolls */
+.rk-matrix.is-dragging, .rk-matrix.is-dragging [data-pick] { cursor: grabbing; }
+.rk-chip.is-dragged { opacity: .5; }
+.rk-cell.is-target { outline: 2px dashed var(--mark); outline-offset: -1px; }
+.rk-float { position: fixed; z-index: 40; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+.rk-float .rk-chip { outline: 2px solid var(--mark); outline-offset: 1px; }
+.rk-note { padding: 2px 8px; background: var(--node); border: var(--stroke) solid var(--mark); border-radius: min(var(--radius), 6px);
+           color: var(--ink); font-size: 12px; white-space: nowrap; }
+.rk-note[hidden] { display: none; }
+
 .rk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; color: var(--ink-2); font-size: 12px; }
 .rk-box td.data { white-space: nowrap; }
 .rk-register { min-width: 720px; }

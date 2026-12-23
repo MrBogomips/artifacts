@@ -5,7 +5,7 @@
   window.Artifact.dict({
     it: {
       vMatrix: "Matrice", vRegister: "Registro", vReviews: "Revisioni", decide: "Da decidere", info: "Info", nothing: "Nessun punto aperto.",
-      hint: "Clicca un rischio per la scheda e il commento. Doppio clic su un punto vuoto della matrice per aggiungerne uno; Canc rimuove quello selezionato dalla tastiera.",
+      hint: "Clicca un rischio per la scheda e il commento; sulla matrice trascinalo, o usa le frecce, per rivalutarlo. Doppio clic su un punto vuoto della matrice per aggiungerne uno; Canc rimuove quello selezionato dalla tastiera.",
       add: "Aggiungi", remove: "Rimuovi", newThreat: "Nuova minaccia", newOpportunity: "Nuova opportunità", addedSaid: "Aggiunto: {name}",
       removedSaid: "Rimosso: {name}", backSaid: "Ripristinato: {name}", changedSaid: "Modificato: {name} ({fields})", savedSaid: "Salvato: Annulla riparte da qui",
       closedStays: "Per ritirare un rischio impostalo su Chiuso: resta nel registro.", noRisks: "Ancora nessun rischio: usa + Minaccia o + Opportunità.",
@@ -30,7 +30,7 @@
       f_accept: "Minacce alte accettate", f_occurred: "Verificati senza risposta" },
     en: {
       vMatrix: "Matrix", vRegister: "Register", vReviews: "Reviews", decide: "To decide", info: "Info", nothing: "Nothing open.",
-      hint: "Click a risk for its card and to comment. Double click an empty part of the matrix to add one; Delete removes the focused one.",
+      hint: "Click a risk for its card and to comment; on the matrix drag it, or use the arrows, to reassess it. Double click an empty part of the matrix to add one; Delete removes the focused one.",
       add: "Add", remove: "Remove", newThreat: "New threat", newOpportunity: "New opportunity", addedSaid: "Added: {name}",
       removedSaid: "Removed: {name}", backSaid: "Back: {name}", changedSaid: "Changed: {name} ({fields})", savedSaid: "Saved: Undo starts again from here",
       closedStays: "To retire a risk, set it to Closed: it stays in the register.", noRisks: "No risks yet: use + Threat or + Opportunity.",

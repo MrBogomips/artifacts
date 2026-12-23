@@ -1,6 +1,6 @@
 ## 1. Build
-- [ ] 1.1 Shared gesture, used by the roadmap with its tests unchanged
-- [ ] 1.2 Marks dragged and moved by arrows on the risk board; tests; `model.md`, README
+- [x] 1.1 Shared gesture, used by the roadmap with its tests unchanged
+- [x] 1.2 Marks dragged and moved by arrows on the risk board; tests; `model.md`, README
 
 ## 2. Checks
 - [ ] 2.1 Visual review of the risk board, one pass; code review
