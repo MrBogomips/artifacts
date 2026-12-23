@@ -4,7 +4,7 @@
 
 .rk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; }
 .rk-box { min-width: 0; padding: 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
-.rk-box h2 { margin: 0 0 8px; font: 600 13px/1.4 var(--font-display); }
+.rk-box h2 { margin: 0 0 8px; font: 600 16px/1.3 var(--font-display); }
 .rk-axis-name { color: var(--ink-2); font-size: 11px; }
 .rk-axis-name.right { text-align: right; }
 .rk-axis { display: grid; place-items: center; min-width: 16px; color: var(--ink-2); font-size: 11px; }

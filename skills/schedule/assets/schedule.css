@@ -35,7 +35,8 @@
 .sch-name.near { background: color-mix(in oklab, var(--mark) var(--highlight-mix), var(--node)); }
 .sch-gantt.hovering .sch-act:not(.near), .sch-gantt.hovering .sch-name[data-pick]:not(.near) { opacity: var(--dim); }
 
-.sch-legend { position: sticky; left: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 0; color: var(--ink-2); }
+.sch-view { width: max-content; } /* holds the legend, which stays in sight as the time scrolls */
+.sch-legend { position: sticky; left: 0; width: fit-content; max-width: min(100%, 100vw - 40px); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 0; color: var(--ink-2); }
 .sch-key { display: inline-block; width: 16px; height: 9px; border: 2px solid var(--mark); box-sizing: border-box; }
 .sch-key.base { height: 5px; border: 1px solid var(--line); }
 .sch-key.today { width: 0; height: 12px; border: 0; border-left: 2px dashed var(--ink); }
@@ -55,4 +56,6 @@
   .sch-gantt { --names: 170px; }
   .sch-dur { display: none; }
   .sch-name { gap: 4px; padding: 0 6px; }
+  /* the tag shrinks to its outline, its word in the title, so that the name stays readable */
+  .sch-name .sch-tag { width: 11px; height: 8px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 100%; border-width: 2px; border-radius: 0; }
 }

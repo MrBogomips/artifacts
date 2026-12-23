@@ -142,6 +142,14 @@ class _Net:
             es = ef - d if ef is not None else self.planned(a)
         return es, ef if ef is not None else es + d
 
+    def running(self, a):
+        return 0 < (a.get("progress") or 0) < 100
+
+    def fixed(self, link):
+        """The start of an activity in progress is a fact: an SS tie from it neither limits it nor drives."""
+        pred, kind, _ = link
+        return kind == "SS" and self.running(self.by_id[pred])
+
     def started(self, a):
         d = a["duration"]
         es = self.cal.after(day_of(a["start"])) if a.get("start") else self.planned(a)
@@ -159,7 +167,8 @@ class _Net:
             es = max(es, self.cal.after(day_of(a["start"])) + milestone)
         if self.s is not None:
             es = max(es, self.s + milestone)
-        self.drivers[a["id"]] = {pred for pred, v in self.bounds(a) if v == es}
+        self.drivers[a["id"]] = {pred for (pred, v), link in zip(self.bounds(a), links_of(a, self.by_id))
+                                 if v == es and not self.fixed(link)}
         return es, es + a["duration"]
 
     def forward(self):
@@ -168,10 +177,14 @@ class _Net:
             run = self.done if progress == 100 else self.started if progress else self.waiting
             self.es[a["id"]], self.ef[a["id"]] = run(a)
 
+    def on_first_day(self, a):
+        """A milestone on the first day of the plan is dated on its own point, not the day before it."""
+        return not a["duration"] and self.ef[a["id"]] <= self.p
+
     def deadline(self, a):
         if not a.get("deadline") or a.get("progress") == 100:
             return None
-        return self.cal.before(day_of(a["deadline"])) + 1
+        return self.cal.before(day_of(a["deadline"])) + (0 if self.on_first_day(a) else 1)
 
     def backward(self):
         end = max(self.ef.values())
@@ -188,7 +201,7 @@ class _Net:
             found = [end]
             for b, kind, lag in succ[i]:
                 progress = b.get("progress") or 0
-                if progress == 100 or (progress and kind != "FF"):
+                if progress == 100 or (progress and kind != "FF") or (kind == "SS" and self.running(a)):
                     continue
                 late_start = self.lf[b["id"]] - (self.ef[b["id"]] - self.es[b["id"]])
                 if kind == "SS":
@@ -201,8 +214,8 @@ class _Net:
                 found.append(self.deadline(a))
             self.lf[i] = min(found)
 
-    def point_date(self, point):
-        return iso(self.cal.day(point if point == self.p else point - 1))
+    def point_date(self, a, point):
+        return iso(self.cal.day(point if self.on_first_day(a) and point <= self.p else point - 1))
 
     def row(self, a):
         i, progress = a["id"], a.get("progress") or 0
@@ -212,8 +225,8 @@ class _Net:
             start, finish = iso(self.cal.day(es)), iso(self.cal.day(ef - 1))
             late_start, late_finish = iso(self.cal.day(ls)), iso(self.cal.day(lf - 1))
         else:
-            start = finish = self.point_date(es)
-            late_start = late_finish = self.point_date(lf)
+            start = finish = self.point_date(a, es)
+            late_start = late_finish = self.point_date(a, lf)
         if progress:
             start = a.get("start") or start
         if progress == 100:

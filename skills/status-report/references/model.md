@@ -15,7 +15,7 @@
 | `dimensions` | no | `{id, name, health, reason, trend?}`; the usual ids are `schedule`, `scope`, `budget`, `risks` |
 | `decisionsNeeded` | no | `{id, text, owner, by, impact?}`; `by` is a date |
 | `outcomes` | no | `{id, text, evidence?}` |
-| `milestones` | no | `{id, name, plan, forecast, done?}` |
+| `milestones` | no | `{id, name, plan, forecast, done?, deadline?}`; `deadline` is the date it must not pass |
 | `budget` | no | `{unit, total, planned, spent, forecast}`; `planned` is the spend planned to date; absent means not tracked |
 | `risks` | no | `{id, title, level, change?, response?}`; `level` is `low`, `medium` or `high` |
 | `scopeChanges` | no | `{id, text, state}` |
@@ -25,22 +25,23 @@
 
 - `health`: `green`, `amber`, `red`. Every health needs a `reason`.
 - `trend`: `up` (better), `same` (unchanged), `down` (worse).
+- A milestone's status on the page: Done; Late when the forecast is after the `deadline`, or the `plan` date is before `meta.period.to` and it is not done; Behind plan when the forecast is later than the plan; otherwise On plan.
 - A milestone's variance on the page is in calendar days (this model has no calendar): do not compare it with the working days of a schedule.
 
 ## Refused (no page)
 
-A health without a reason; a decision needed without `owner` or `by`; a missing required field; an unreal date; a repeated id; markup.
+A missing required field, the `reason` of a health and the `owner` and `by` of a decision needed included; a value outside its list; an unreal date or a period that ends before it starts; a repeated id or source name; a `link` that is not http(s); more than five summary lines; markup.
 
 ## Findings (the page is written, the person decides)
 
-- A health is red and no decision is needed.
+- A health is red and `decisionsNeeded` is empty.
 - The overall health is better than the worst dimension.
 - The `schedule` dimension is green and a milestone not done has a forecast later than its plan.
 - The `budget` dimension is green and the forecast is over the total.
 
 ## Keys of the elements
 
-A comment names its element by key: `overall:overall`, `summary:<line number, from 1>`, `decision:<id>`, `dimension:<id>`, `outcome:<id>`, `milestone:<id>`, `budget:budget`, `risk:<id>`, `scope:<id>`, `taken:<id>` (a decision taken), `next:<id>`, `source:<name>`.
+A comment names its element by key: `overall:overall`, `summary:<line number, from 1>`, `decision:<id>`, `dimension:<id>`, `outcome:<id>`, `milestone:<id>`, `budget:budget`, `risk:<id>`, `scope:<id>`, `taken:<id>` (a decision taken), `next:<id>`, `source:<position in the list, from 1>`.
 
 ## Example
 

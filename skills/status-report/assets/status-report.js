@@ -33,10 +33,13 @@
     pick(key);
     reveal();
   };
-  document.addEventListener("click", (ev) => {
-    const link = ev.target.closest && ev.target.closest("[data-goto]");
-    if (link) A.hl.pick(link.getAttribute("data-goto"));
-  });
+  /* views.js opens the card of a finding in the panel; its view has to follow */
+  function follow(ev) {
+    const row = ev.target.closest && ev.target.closest(".sr-findings li[data-pick]");
+    if (row) A.hl.pick(row.getAttribute("data-pick"));
+  }
+  document.addEventListener("click", follow);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") follow(ev); });
   A.on("drawn", reveal);
 
   /* Print is on a light ground, whatever the mode on screen or the board's neutral values: the theme's

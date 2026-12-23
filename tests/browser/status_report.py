@@ -65,7 +65,7 @@ class Check:
     async def linked(self):
         """A finding on the summary leads to a milestone of the detail view."""
         page = await self.page("/pages/%s-green.html" % self.lang, 980, 640)
-        await page.click("[data-goto='milestone:M3']")
+        await page.click(".sr-findings li[data-pick='milestone:M3']")
         await page.wait_for_selector("[data-view=detail]:not(.sr-off) tr.is-picked[data-pick='milestone:M3']")
         self.check(await page.evaluate("""() => { const f = document.querySelector('#frame').getBoundingClientRect();
           const r = document.querySelector('tr.is-picked').getBoundingClientRect();
@@ -112,6 +112,28 @@ class Check:
         await self.held(page, value, answer["summary"])
         await page.close()
 
+    async def long_source(self):
+        """A comment on a source with a 130-character name comes back from the answer the board holds."""
+        page = await self.page("/host-%s-long.html" % self.lang, 1300, 820)
+        frame = await (await page.wait_for_selector("#a")).content_frame()
+        await page.wait_for_function("() => window.log.some(m => m.type === 'ready')")
+        await page.evaluate("s => window.send(s)", B.state("light"))
+        await frame.click("#view-options .vo-opt:nth-child(3)")
+        await frame.click("[data-pick='source:1']")
+        await frame.fill("#pick-note", "Which one?")
+        await frame.click("[data-decision=changes]")
+        await page.wait_for_function("() => window.log.some(m => m.type === 'answer')")
+        answer = await page.evaluate("() => window.log.find(m => m.type === 'answer')")
+        self.check([c["key"] for c in answer["value"]["comments"]] == ["source:1"], "wrong key for a long source")
+        await page.evaluate("() => { window.log.length = 0; window.reload(); }")
+        await page.wait_for_function("() => window.log.some(m => m.type === 'ready')")
+        frame = await (await page.query_selector("#a")).content_frame()
+        await page.evaluate("s => window.send(s)", B.state(held=answer))
+        await frame.wait_for_selector("body.on-board")
+        await frame.evaluate("() => { location.hash = 'sources'; }")
+        await frame.wait_for_selector("[data-pick='source:1'].has-note")
+        await page.close()
+
     async def held(self, page, value, summary):
         held = {"value": value, "summary": summary}
         await page.evaluate("() => { window.log.length = 0; window.reload(); }")
@@ -148,7 +170,7 @@ class Check:
         await page.close()
 
     async def run(self):
-        steps = (self.standalone, self.linked, self.nothing_to_report, self.narrow, self.board, self.printing)
+        steps = (self.standalone, self.linked, self.long_source, self.nothing_to_report, self.narrow, self.board, self.printing)
 
         async def step(f):
             try:
@@ -180,6 +202,14 @@ async def main_async(tmp):
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(green, fh)
         B.build(KIND, os.path.join(tmp, "pages", lang + "-green.html"), path)
+        longer = json.loads(json.dumps(model))
+        longer["sources"][0]["name"] = "Register " * 14 + "name"
+        path = os.path.join(tmp, lang + "-long.status.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(longer, fh)
+        B.build(KIND, os.path.join(tmp, "pages", lang + "-long.html"), path)
+        with open(os.path.join(tmp, "host-%s-long.html" % lang), "w") as fh:
+            fh.write(HOST % (lang + "-long"))
     B.build(KIND, os.path.join(tmp, "pages", "empty.html"),
             os.path.join(B.ROOT, "tests", "fixtures", KIND, "valid", "italian.status.json"))
     server = B.Server(("127.0.0.1", 0), lambda *a, **k: B.Handler(*a, directory=tmp, **k))

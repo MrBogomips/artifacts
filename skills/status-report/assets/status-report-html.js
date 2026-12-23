@@ -6,8 +6,10 @@
   const list = (v) => v || [];
 
   const HEALTH_MARK = { green: "done", amber: "risk", red: "late" };
+  const HEALTH_WORD = { green: "Green", amber: "Amber", red: "Red" };
   const LEVEL_MARK = { low: "done", medium: "risk", high: "late" };
-  const STATE = { done: ["done", "done"], late: ["late", "late"], todo: ["todo", "to come"] };
+  const LEVEL_WORD = { low: "Low", medium: "Medium", high: "High" };
+  const STATE = { done: ["done", "Done"], late: ["late", "Late"], behind: ["risk", "Behind plan"], onPlan: ["todo", "On plan"] };
   const TREND = { up: ["\u2191", "better"], same: ["\u2192", "unchanged"], down: ["\u2193", "worse"] };
 
   const locale = () => (A.lang === "it" ? "it-IT" : "en-GB");
@@ -18,15 +20,16 @@
     const svg = A.el("svg", { "class": "status-mark", width: 11, height: 11, viewBox: "0 0 11 11", "aria-hidden": "true" }, [A.statusMark(state, 5.5, 5.5)]);
     return `<span class="status-line">${svg.outerHTML}${esc(word)}</span>`;
   }
-  const health = (h) => mark(HEALTH_MARK[h], t(h));
+  const health = (h) => mark(HEALTH_MARK[h], t(HEALTH_WORD[h]));
   const trend = (x) => (TREND[x] ? `<span class="muted">${TREND[x][0]} ${esc(t(TREND[x][1]))}</span>` : "");
-  const level = (x) => mark(LEVEL_MARK[x], t(x));
-  const state = (x) => { const s = STATE[SR.milestoneState(x)]; return mark(s[0], t(s[1])); };
+  const level = (x) => mark(LEVEL_MARK[x], t(LEVEL_WORD[x]));
+  const state = (x, m) => { const s = STATE[SR.milestoneState(x, m.meta.period.to)]; return mark(s[0], t(s[1])); };
   const variance = (x) => { const d = SR.slip(x); return `${d > 0 ? "+" : ""}${num(d)}`; };
 
+  const NUMERIC = "Variance (calendar days)"; /* its header sits over right-aligned numbers */
   const none = (text) => `<p class="muted">${esc(t(text || "Nothing to report."))}</p>`;
   const section = (title, body, cls) => `<section class="sr-block${cls ? " " + cls : ""}"><h2>${esc(t(title))}</h2>${body}</section>`;
-  const table = (heads, rows) => `<div class="scroll"><table class="details wrap"><thead><tr>${heads.map((h) => `<th>${esc(t(h))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const table = (heads, rows) => `<div class="scroll"><table class="details wrap"><thead><tr>${heads.map((h) => `<th${h === NUMERIC ? ' class="num"' : ""}>${esc(t(h))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 
   function summaryView(m, pick) {
     const o = m.overall;
@@ -43,9 +46,9 @@
   }
 
   function milestones(m, pick) {
-    const rows = list(m.milestones).map((x) => `<tr${pick("milestone:" + x.id)}><td>${esc(x.name)}</td><td class="data">${A.date(x.plan)}</td>` +
-      `<td class="data">${A.date(x.forecast)}</td><td class="num data">${esc(variance(x))}</td><td>${state(x)}</td></tr>`).join("");
-    return rows ? table(["Milestone", "Plan", "Forecast", "Variance (calendar days)", "Status"], rows) : none();
+    const rows = list(m.milestones).map((x) => `<tr${pick("milestone:" + x.id)}><td class="data">${esc(x.id)}</td><td>${esc(x.name)}</td><td class="data">${A.date(x.plan)}</td>` +
+      `<td class="data">${A.date(x.forecast)}</td><td class="num data">${esc(variance(x))}</td><td>${state(x, m)}</td></tr>`).join("");
+    return rows ? table(["ID", "Milestone", "Plan", "Forecast", NUMERIC, "Status"], rows) : none();
   }
 
   function budget(m, pick) {
@@ -64,11 +67,11 @@
       const out = list(m[field]).map((x) => `<li class="v-node sr-item"${pick(kind + ":" + x.id)}><p>${esc(x.text)}</p>${extra ? extra(x) : ""}</li>`).join("");
       return out ? `<ul class="sr-list">${out}</ul>` : none();
     };
-    const risks = list(m.risks).map((r) => `<tr${pick("risk:" + r.id)}><td>${esc(r.title)}</td><td>${level(r.level)}</td><td>${esc(r.change)}</td><td>${esc(r.response)}</td></tr>`).join("");
+    const risks = list(m.risks).map((r) => `<tr${pick("risk:" + r.id)}><td class="data">${esc(r.id)}</td><td>${esc(r.title)}</td><td>${level(r.level)}</td><td>${esc(r.change)}</td><td>${esc(r.response)}</td></tr>`).join("");
     const scope = list(m.scopeChanges).map((s) => `<tr${pick("scope:" + s.id)}><td>${esc(s.text)}</td><td>${esc(s.state)}</td></tr>`).join("");
     return section("Outcomes", items("outcomes", "outcome", (x) => (x.evidence ? `<p class="muted">${esc(t("Evidence"))}: ${esc(x.evidence)}</p>` : ""))) +
       section("Milestones", milestones(m, pick)) + section("Budget", budget(m, pick)) +
-      section("Risks", risks ? table(["Risk", "Level", "Change", "Response"], risks) : none()) +
+      section("Risks", risks ? table(["ID", "Risk", "Level", "Change", "Response"], risks) : none()) +
       section("Scope changes", scope ? table(["Scope change", "State"], scope) : none()) +
       `<div class="sr-two">${section("Decisions taken", items("decisionsTaken", "taken", (x) => (x.date ? `<p class="muted">${A.date(x.date)}</p>` : "")))}` +
       `${section("Next period", items("next", "next"))}</div>`;
@@ -76,7 +79,7 @@
 
   /* the name cell is the element to pick, so that the link beside it stays a link */
   function sourcesView(m, pick) {
-    const rows = list(m.sources).map((s) => `<tr><td${pick("source:" + s.name)}>${esc(s.name)}</td><td class="data">${A.date(s.date) || "\u2014"}</td>` +
+    const rows = list(m.sources).map((s, i) => `<tr><td${pick("source:" + (i + 1))}>${esc(s.name)}</td><td class="data">${A.date(s.date) || "\u2014"}</td>` +
       `<td>${s.read === false ? mark("late", t("could not be read")) : mark("done", t("read"))}</td>` +
       `<td class="sr-link">${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${esc(s.link)}</a>` : "\u2014"}</td></tr>`).join("");
     return section("Sources", rows ? table(["Source", "Data as of", "Access", "Link"], rows) : none("No source is listed."));
@@ -99,5 +102,5 @@
     }).join("");
   }
 
-  window.SRV = { draw, period, num, health, trend, level, state, variance };
+  window.SRV = { draw, period, num, healthWord: (h) => t(HEALTH_WORD[h]), health, trend, level, state, variance };
 })();

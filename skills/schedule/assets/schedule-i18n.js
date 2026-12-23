@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   window.Artifact.dict({
-    it: { vGantt: "Gantt", vMilestones: "Milestone", criticalPath: "Percorso critico", decide: "Da decidere", info: "Info", nothing: "Nessun punto aperto.",
+    it: { needsStart: "Il piano ha bisogno di una data di inizio.", vGantt: "Gantt", vMilestones: "Milestone", criticalPath: "Percorso critico", decide: "Da decidere", info: "Info", nothing: "Nessun punto aperto.",
       activity: "Attività", milestone: "Milestone", phase: "Fase", noPhase: "Senza fase", status: "Stato", duration: "Durata (gg)", progress: "Avanzamento %",
       start: "Inizio effettivo", notBefore: "Non prima del", deadline: "Scadenza", startIs: "Inizio", finishIs: "Fine effettiva",
       earlyStart: "Inizio al più presto", earlyFinish: "Fine al più presto", lateStart: "Inizio al più tardi", lateFinish: "Fine al più tardi",
@@ -22,7 +22,7 @@
       f_deadline: "{name}: supera la scadenza di {n} gg lavorativi", f_float: "{name}: margine negativo di {n} gg, una scadenza successiva non si può rispettare",
       f_baseline: "{name}: {n} gg lavorativi oltre la baseline", "f_open-start": "{name}: senza predecessori né data di inizio",
       "f_open-end": "{name}: senza successori", f_overdue: "{name}: per la baseline doveva essere finita alla data di stato" },
-    en: { vGantt: "Gantt", vMilestones: "Milestones", criticalPath: "Critical path", decide: "To decide", info: "Info", nothing: "Nothing to decide.",
+    en: { needsStart: "A plan needs a start date.", vGantt: "Gantt", vMilestones: "Milestones", criticalPath: "Critical path", decide: "To decide", info: "Info", nothing: "Nothing to decide.",
       activity: "Activity", milestone: "Milestone", phase: "Phase", noPhase: "No phase", status: "Status", duration: "Duration (days)", progress: "Progress %",
       start: "Actual start", notBefore: "Not before", deadline: "Deadline", startIs: "Start", finishIs: "Actual finish",
       earlyStart: "Early start", earlyFinish: "Early finish", lateStart: "Late start", lateFinish: "Late finish",

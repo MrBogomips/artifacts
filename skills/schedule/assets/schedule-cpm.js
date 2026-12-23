@@ -93,6 +93,10 @@
     return [es, ef !== null ? ef : es + d];
   }
 
+  /* the start of an activity in progress is a fact: an SS tie from it neither limits it nor drives from it */
+  const running = (a) => a.progress > 0 && a.progress < 100;
+  const fixed = (net, l) => l.kind === "SS" && running(net.byId.get(l.pred));
+
   function started(net, a) {
     const d = a.duration, es = a.start ? net.cal.after(dayOf(a.start)) : planned(net, a);
     const remaining = Math.ceil((d * (100 - a.progress)) / 100);
@@ -107,7 +111,7 @@
     let es = planned(net, a);
     if (a.start) es = Math.max(es, net.cal.after(dayOf(a.start)) + milestone);
     if (net.s !== null) es = Math.max(es, net.s + milestone);
-    net.drivers.set(a.id, new Set(bounds(net, a).filter((b) => b[1] === es).map((b) => b[0])));
+    net.drivers.set(a.id, new Set(bounds(net, a).filter((b, i) => b[1] === es && !fixed(net, linksOf(a, net.byId)[i])).map((b) => b[0])));
     return [es, es + a.duration];
   }
 
@@ -119,7 +123,9 @@
     });
   }
 
-  const deadline = (net, a) => (a.deadline && a.progress !== 100 ? finishPoint(net, a.deadline) : null);
+  /* a milestone on the first day of the plan is dated on its own point, not the day before it */
+  const onFirstDay = (net, a) => !a.duration && net.ef.get(a.id) <= net.p;
+  const deadline = (net, a) => (a.deadline && a.progress !== 100 ? finishPoint(net, a.deadline) - (onFirstDay(net, a) ? 1 : 0) : null);
 
   function backward(net) {
     const end = Math.max(...net.ef.values()), succ = new Map(net.acts.map((a) => [a.id, []]));
@@ -130,7 +136,7 @@
       const span = net.ef.get(id) - net.es.get(id), found = [end];
       succ.get(id).forEach(([b, l]) => {
         const p = b.progress || 0;
-        if (p === 100 || (p && l.kind !== "FF")) return;
+        if (p === 100 || (p && l.kind !== "FF") || (l.kind === "SS" && running(a))) return;
         const lf = net.lf.get(b.id), ls = lf - (net.ef.get(b.id) - net.es.get(b.id));
         if (l.kind === "SS") found.push(ls - net.off(l.kind, id, b) - l.lag + span);
         else found.push((l.kind === "FF" ? lf : ls) - l.lag);
@@ -143,7 +149,7 @@
 
   function row(net, a) {
     const id = a.id, p = a.progress || 0, es = net.es.get(id), ef = net.ef.get(id), lf = net.lf.get(id), ls = lf - (ef - es);
-    const at = (i) => isoOf(net.cal.day(i)), point = (t) => at(t === net.p ? t : t - 1);
+    const at = (i) => isoOf(net.cal.day(i)), point = (t) => at(onFirstDay(net, a) && t <= net.p ? t : t - 1);
     let start = a.duration ? at(es) : point(es), finish = a.duration ? at(ef - 1) : start;
     if (p) start = a.start || start;
     if (p === 100) { finish = a.finish || finish; if (!a.duration) start = finish; }

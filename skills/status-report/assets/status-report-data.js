@@ -26,11 +26,16 @@
 
   /* calendar days from the plan to the forecast; positive is late */
   const slip = (x) => Math.round((Date.parse(x.forecast) - Date.parse(x.plan)) / 864e5);
-  /* done, late (forecast after the plan) or still to come */
-  const milestoneState = (x) => (x.done ? "done" : slip(x) > 0 ? "late" : "todo");
+  /* done; late (the forecast is after the deadline, or the plan date has passed by the end of the period);
+     behind (the forecast is after the plan); else on plan */
+  function milestoneState(x, end) {
+    if (x.done) return "done";
+    if ((x.deadline && x.forecast > x.deadline) || x.plan < end) return "late";
+    return x.forecast > x.plan ? "behind" : "onPlan";
+  }
 
   /* every element a person can pick or comment on: key -> {kind, item}. Elements without an id of their
-     own have a fixed key: overall:overall, budget:budget, summary:<line number>, source:<name> */
+     own have a fixed key: overall:overall, budget:budget, summary:<line number>, source:<position>; a name may be longer than a board keeps of a key */
   function index(m) {
     const out = new Map();
     const put = (kind, ref, item) => out.set(kind + ":" + ref, { kind, item });
@@ -40,7 +45,7 @@
       ["risk", "risks"], ["scope", "scopeChanges"], ["taken", "decisionsTaken"], ["next", "next"]]
       .forEach(([kind, field]) => list(m[field]).forEach((x) => put(kind, x.id, x)));
     if (m.budget) put("budget", "budget", m.budget);
-    list(m.sources).forEach((x) => put("source", x.name, x));
+    list(m.sources).forEach((x, i) => put("source", i + 1, x));
     return out;
   }
 

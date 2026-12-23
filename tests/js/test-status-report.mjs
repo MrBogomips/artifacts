@@ -21,15 +21,19 @@ for (const name of readdirSync(dir)) {
 }
 
 test("milestone state and slip", () => {
-  const m = { plan: "2027-01-01", forecast: "2027-01-08" };
+  const end = "2026-12-18", m = { plan: "2027-01-01", forecast: "2027-01-08" };
   assert.equal(SR.slip(m), 7);
-  assert.equal(SR.milestoneState(m), "late");
-  assert.equal(SR.milestoneState({ ...m, done: true }), "done");
-  assert.equal(SR.milestoneState({ ...m, forecast: m.plan }), "todo");
+  assert.equal(SR.milestoneState(m, end), "behind");
+  assert.equal(SR.milestoneState({ ...m, deadline: "2027-01-07" }, end), "late");
+  assert.equal(SR.milestoneState({ ...m, deadline: "2027-01-08" }, end), "behind");
+  assert.equal(SR.milestoneState({ ...m, plan: "2026-12-17" }, end), "late");
+  assert.equal(SR.milestoneState({ ...m, plan: end, forecast: end }, end), "onPlan");
+  assert.equal(SR.milestoneState({ ...m, plan: "2026-12-01", done: true }, end), "done");
+  assert.equal(SR.milestoneState({ ...m, forecast: m.plan }, end), "onPlan");
 });
 
 test("index: every element has a key, ids such as constructor included", () => {
   const index = SR.index({ overall: {}, summary: ["a"], next: [{ id: "constructor" }], budget: {}, sources: [{ name: "S" }] });
-  assert.deepEqual([...index.keys()], ["overall:overall", "summary:1", "next:constructor", "budget:budget", "source:S"]);
+  assert.deepEqual([...index.keys()], ["overall:overall", "summary:1", "next:constructor", "budget:budget", "source:1"]);
   assert.equal(index.get("next:__proto__"), undefined);
 });

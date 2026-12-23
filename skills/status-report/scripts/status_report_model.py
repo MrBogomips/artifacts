@@ -28,7 +28,7 @@ SOURCE_LINK = ("http://", "https://")
 # list: (required texts, optional texts, required dates, optional dates)
 LISTS = {
     "outcomes": (("text",), ("evidence",), (), ()),
-    "milestones": (("name",), (), ("plan", "forecast"), ()),
+    "milestones": (("name",), (), ("plan", "forecast"), ("deadline",)),
     "risks": (("title",), ("change", "response"), (), ()),
     "scopeChanges": (("text", "state"), (), (), ()),
     "decisionsTaken": (("text",), (), (), ("date",)),

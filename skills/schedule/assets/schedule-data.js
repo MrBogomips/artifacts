@@ -48,8 +48,6 @@
       return { duration: value };
     }
     if (field === "start") {
-      /* the only start of a plan with no other first day cannot go */
-      if (value === null && !base.meta.start && !base.meta.statusDate && !d.acts.some((x) => x !== a && x.start)) return null;
       if (!progress) return { start: value };
       if (value === null || (progress === 100 && !a.duration)) return value === null ? null : { start: value, finish: value };
       return progress === 100 && value > a.finish ? null : { start: value };
@@ -66,5 +64,8 @@
     return { progress: p, start: a.duration ? start : end, finish: end };
   }
 
-  Object.assign(SCH, { findings, derive, patch });
+  /* the label of why a changed model is not taken, or "": without a first day there is nothing to date */
+  const refusal = (m) => (m.meta.start || m.meta.statusDate || m.activities.some((a) => a.start) ? "" : "needsStart");
+
+  Object.assign(SCH, { findings, derive, patch, refusal });
 })();

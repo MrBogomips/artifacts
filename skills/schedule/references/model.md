@@ -29,14 +29,14 @@ Activity: `{id, name, phase?, duration, predecessors?, start?, deadline?, finish
 - `deadline`: the day it has to be finished by. It never moves the activity; it lowers its float.
 - `desc`: free text, shown on the activity's card.
 
-A schedule register of the `pm-skills` plugin maps one to one: its `Finish` is `deadline` while progress is below 100 and `finish` at 100.
+A schedule register in Markdown (`SCHEDULE.md`) maps row by row: `Finish` is `deadline` while progress is below 100 and `finish` at 100; a predecessor `A-002 SS+10` is `{"id": "A-002", "type": "SS", "lag": 10}`; each `## Baseline` section is a `baselines[]` entry, its table the `dates`.
 
 ## How the dates are computed
 
 The validator and the page compute the same.
 
 - A duration of `d` days works `d` working days. An `FS` successor starts the working day after its predecessor's finish, plus the lag.
-- A milestone takes no working time: after an activity it is on that activity's finish day; with "not before" or a status date, it is reached at the end of that day at the earliest. Tied `SS` to an activity, it is on the day that activity starts.
+- A milestone takes no working time: after an activity it is on that activity's finish day; with "not before" or a status date, it is reached at the end of that day at the earliest. Tied `SS` to an activity, it is on the day that activity starts. The start of an activity in progress is fixed: an `SS` successor does not limit it.
 - With a status date nothing not started begins before the next working day, and an activity in progress finishes its remaining work (duration times the share not done, rounded up) from there, whatever its `FS` and `SS` predecessors say.
 - Done activities keep their actual dates. Total float is late finish minus early finish in working days: negative when a deadline cannot be met; none for work done.
 - Critical: not done, float zero or less. The chains follow the dependencies that drive the dates, at most twenty. Near-critical: float 1 to 5.

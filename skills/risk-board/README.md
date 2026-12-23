@@ -26,7 +26,7 @@ The page opens in Italian unless the model says `"lang": "en"`.
 | You give | The skill does |
 |---|---|
 | A risk register or a table | one risk per row, ids and wording kept |
-| A list or a description of worries | risks written as cause, event and effect; assessments proposed, not invented |
+| A list or a description of worries | risks written as cause, event and effect; assessments it cannot find are asked for |
 | A change request, or what a reader changed on the page | edits the model, or reads the changes back, and writes the page again |
 
 By default the model `<name>.risks.json` and the page `<name>.risks.html` go to `./risk-board/`.

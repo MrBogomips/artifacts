@@ -35,42 +35,41 @@
     dates.sort();
     const from = SCH.dayOf(dates[0]), to = SCH.dayOf(dates[dates.length - 1]);
     const scale = st.scale || scaleFor(to - from), ppd = PPD[scale];
-    const first = from - Math.ceil(24 / ppd), last = to + Math.ceil(40 / ppd); /* room for a line that goes round */
+    const first = from - Math.ceil(24 / ppd), last = to + Math.ceil(40 / ppd); /* room for a line beside the first and the last bar */
     const x = (n) => Math.round((n - first) * ppd * 10) / 10;
     const span = (start, finish, milestone) => {
       if (!milestone) return { x1: x(SCH.dayOf(start)), x2: x(SCH.dayOf(finish) + 1), milestone };
       const c = x(SCH.dayOf(finish) + 1);
       return { x1: c - GEO.tip, x2: c + GEO.tip, milestone };
     };
-    const rows = rowsOf(d, st.critical), bars = new Map(), taken = [];
+    const rows = rowsOf(d, st.critical), bars = new Map();
     rows.forEach((row, i) => {
       if (row.phase) {
         const es = row.acts.map((a) => d.rows.get(a.id).es).sort()[0], ef = row.acts.map((a) => d.rows.get(a.id).ef).sort().pop();
         row.bar = Object.assign(span(es, ef, false), { row: i });
-        taken.push([[row.bar.x1, row.bar.x2]]);
         return;
       }
       const a = row.act, r = d.rows.get(a.id), bar = Object.assign(span(r.es, r.ef, !a.duration), { row: i });
       row.bar = bar;
       if (st.baseline && Object.prototype.hasOwnProperty.call(base, a.id)) row.base = span(base[a.id].start, base[a.id].finish, !a.duration);
       bars.set(a.id, bar);
-      taken.push([[bar.x1, bar.x2]].concat(row.base ? [[row.base.x1, row.base.x2]] : []));
     });
-    return { first, last, scale, ppd, x, rows, bars, taken, width: x(last), height: rows.length * GEO.rowHeight + 4 };
+    return { first, last, scale, ppd, x, rows, bars, width: x(last), height: rows.length * GEO.rowHeight + 4 };
   }
 
-  /* the dependencies between the rows shown: {from, to, points, mark} */
+  /* the dependencies between the rows shown: {from, to, points, mark}, the critical ones last to be drawn on top */
   function links(d, l, shown) {
-    const out = [];
-    if (!shown) return out;
+    const ties = [];
+    if (!shown) return [];
     d.acts.forEach((a) => (a.predecessors || []).forEach((p) => {
       const from = l.bars.get(p.id), to = l.bars.get(a.id);
       if (!from || !to) return;
       const driving = d.run.drivers.get(a.id);
       const mark = !!driving && driving.has(p.id) && d.rows.get(a.id).critical && d.rows.get(p.id).critical;
-      out.push({ from: p.id, to: a.id, mark, points: SCH.route(l.taken, from, to, p.type || "FS", GEO) });
+      ties.push({ fromId: p.id, toId: a.id, from, to, type: p.type || "FS", mark });
     }));
-    return out.sort((p, q) => p.mark - q.mark);
+    const points = SCH.routes(ties, GEO);
+    return ties.map((x, i) => ({ from: x.fromId, to: x.toId, mark: x.mark, points: points[i] })).sort((p, q) => p.mark - q.mark);
   }
 
   const svg = (cls, w, h, body) => `<svg class="${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
@@ -112,7 +111,7 @@
 
   const diamond = (cls, cx, cy, h) => `<polygon class="${cls}" points="${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}"></polygon>`;
 
-  function bar(d, row, top) {
+  function bar(d, l, row, top) {
     const a = row.act, r = d.rows.get(a.id), b = row.bar, cy = top + GEO.middle, crit = r.critical ? " critical" : "";
     const rx = ` rx="${Math.min(A.px("--radius"), 7)}"`; /* the schedule bar's corners */
     const hit = `<rect class="sch-hit" x="0" y="${top}" width="100%" height="${GEO.rowHeight}"></rect>`;
@@ -126,7 +125,9 @@
       const w = b.x2 - b.x1;
       if (row.base) out += rect("sch-base", row.base.x1, top + 22, row.base.x2 - row.base.x1, 4);
       out += rect("bar", b.x1, cy - GEO.half, w, GEO.half * 2, rx);
-      if (a.progress) out += rect("bar-done", b.x1, cy - GEO.half, (w * a.progress) / 100, GEO.half * 2, rx);
+      /* work done is work up to the status date: the share of the bar only where there is none */
+      const upTo = a.progress < 100 && d.meta.statusDate ? Math.min(b.x2, l.x(SCH.dayOf(d.meta.statusDate) + 1)) - b.x1 : (w * a.progress) / 100;
+      if (a.progress && upTo > 0) out += rect("bar-done", b.x1, cy - GEO.half, upTo, GEO.half * 2, rx);
       if (crit) out += rect("sch-crit", b.x1 - 2, cy - GEO.half - 2, w + 4, GEO.half * 2 + 4, rx);
     }
     const group = row.group ? A.groupClass(row.group) : "";
@@ -134,6 +135,7 @@
       `<title>${esc(a.name)}: ${esc(SCH.fmt(r.es))} – ${esc(SCH.fmt(r.ef))}${r.critical ? " · " + esc(t("critical")) : ""}</title></g>`;
   }
 
+  /* dependencies first: bars, milestones and their baselines are drawn over the lines that pass their rows */
   function chart(d, l, st, gridLines) {
     let body = daysOff(d, l) + gridLines;
     const paths = links(d, l, st.deps), hops = A.hops(paths.map((p) => p.points));
@@ -147,7 +149,7 @@
       const top = i * GEO.rowHeight;
       if (row.phase) {
         body += `<g class="${A.groupClass(row.group)}">${rect("bar-done", row.bar.x1, top + 10, row.bar.x2 - row.bar.x1, 6)}</g>`;
-      } else body += bar(d, row, top);
+      } else body += bar(d, l, row, top);
     });
     if (d.meta.statusDate) {
       const x = l.x(SCH.dayOf(d.meta.statusDate) + 1);
@@ -160,12 +162,12 @@
   function state(d, a) {
     const r = d.rows.get(a.id);
     if (a.progress === 100) return "done";
-    if (r.missed || r.float < 0 || d.findings.some((f) => f.kind === "overdue" && f.id === a.id)) return "late";
+    if (r.missed || d.findings.some((f) => f.kind === "overdue" && f.id === a.id)) return "late";
     if (d.variance.get(a.id) > 0) return "risk";
     return a.progress ? "active" : "todo";
   }
   const mark = (s) => `<svg class="status-mark" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="${esc(t("st_" + s))}">${A.statusMark(s, 5.5, 5.5).outerHTML}<title>${esc(t("st_" + s))}</title></svg>`;
-  const critTag = () => `<span class="sch-tag">${esc(t("critical"))}</span>`;
+  const critTag = () => `<span class="sch-tag" title="${esc(t("critical"))}">${esc(t("critical"))}</span>`;
 
   function names(d, l) {
     return l.rows.map((row) => {
@@ -180,8 +182,8 @@
     const l = layout(d, st), ax = axis(l);
     st.drawn = { scale: l.scale, today: d.meta.statusDate ? l.x(SCH.dayOf(d.meta.statusDate)) : 0 };
     if (!l.rows.length) return `<p class="muted">${esc(t("noCritical"))}</p>`;
-    return `<div class="sch-gantt"><div class="sch-head"><div class="sch-corner">${esc(t("activity"))}</div>${svg("sch-axis", l.width, 40, ax.labels)}</div>` +
-      `<div class="sch-body"><div class="sch-names">${names(d, l)}</div>${chart(d, l, st, ax.grid)}</div></div>` + SCH.legend(d, st);
+    return `<div class="sch-view"><div class="sch-gantt"><div class="sch-head"><div class="sch-corner">${esc(t("activity"))}</div>${svg("sch-axis", l.width, 40, ax.labels)}</div>` +
+      `<div class="sch-body"><div class="sch-names">${names(d, l)}</div>${chart(d, l, st, ax.grid)}</div></div>${SCH.legend(d, st)}</div>`;
   }
 
   Object.assign(SCH, { GEO, layout, links, ganttView: view, stateOf: state, mark, critTag });

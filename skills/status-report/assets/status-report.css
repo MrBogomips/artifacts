@@ -27,6 +27,8 @@
 .sr-budget dt { color: var(--ink-2); font-size: 12px; }
 .sr-budget dd { margin: 0; font-size: 16px; }
 .sr-budget .meter { --c: var(--status-done); }
+/* an id and a date stay on one line */
+.sr-view .details.wrap td.data { white-space: nowrap; }
 .sr-link { overflow-wrap: anywhere; }
 .sr-link a { color: var(--accent); }
 
@@ -41,6 +43,7 @@
   .sr-print-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 12px; }
   .sr-off { display: block; }
   .sr-period { display: none; }
+  .sr-dims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sr-view + .sr-view { margin-top: 12px; }
   .sr-block { break-inside: avoid-page; }
   .v-node, tr { break-inside: avoid; }

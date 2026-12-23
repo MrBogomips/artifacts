@@ -4,7 +4,7 @@
     schedule.py [--keep DIR]
 
 Alone: both languages, the three views, the highlight of a picked activity, a change that moves the plan,
-390px without sideways scrolling, a plan of 60 activities redrawn in under a second. On the simulated board
+390px without sideways scrolling, a plan of 200 activities drawn again quickly, a typed date and a refused change. On the simulated board
 (board.py): the mode, a comment and an edit, the answer's value, a hostile held answer, a closed session.
 """
 import asyncio
@@ -103,10 +103,70 @@ async def narrow(context, base, errors):
         await page.close()
 
 
-async def sixty(context, base, errors):
-    page = await opened(context, base + "/pages/sixty.html", errors)
-    took = await page.evaluate("() => { const t = performance.now(); Artifact.edit.change({'activity:a0': {duration: 9}}); document.body.offsetHeight; return performance.now() - t; }")
-    check(took < 1000, "60 activities took %d ms to draw again" % took)
+async def large(context, base, errors):
+    page = await opened(context, base + "/pages/large.html", errors)
+    took = await page.evaluate("async () => { const t = performance.now(); Artifact.edit.change({'activity:a0': {duration: 9}}); await Artifact.redraw(); document.body.offsetHeight; return performance.now() - t; }")
+    check(took < 400, "200 activities took %d ms to draw again" % took)
+    await page.close()
+
+
+async def tabbed(context, base, errors):
+    """A value, Tab, the next value: the focus stays on the next field across the redraw."""
+    page = await opened(context, base + "/pages/en.html", errors)
+    await pick(page, "A14")
+    await page.fill("#sch-f-duration", "9")
+    await page.press("#sch-f-duration", "Tab")
+    await page.wait_for_timeout(150)
+    check(await page.evaluate("() => document.activeElement.id") == "sch-f-progress", "Tab after a change lost the focus")
+    await page.keyboard.type("50")
+    await page.keyboard.press("Tab")
+    await page.wait_for_timeout(150)
+    got = await page.evaluate("() => Artifact.edit.current()['activity:A14'] || {}")
+    check(got.get("duration") == 9 and got.get("progress") == 50, "duration, Tab, progress landed as %r" % got)
+    await page.close()
+
+
+async def left_field(context, base, errors):
+    """A typed date is taken however the field is left: to another row, another field, the decision."""
+    for leave in (".sch-name[data-pick='activity:A15']", "#sch-f-progress"):
+        page = await opened(context, base + "/pages/en.html", errors)
+        await pick(page, "A14")
+        await page.click("#sch-f-start", position={"x": 12, "y": 10})
+        await page.keyboard.type("25012027")
+        await page.click(leave)
+        await page.wait_for_timeout(150)
+        got = await page.evaluate("() => JSON.stringify(Artifact.edit.current())")
+        check(got == '{"activity:A14":{"start":"2027-01-25"}}', "a date typed and left for %s landed as %s" % (leave, got))
+        await page.close()
+    page = await context.new_page()
+    page.set_default_timeout(10000)
+    await page.goto(base + "/host.html")
+    frame = await (await page.wait_for_selector("#a")).content_frame()
+    await page.wait_for_function("() => window.log.some(m => m.type === 'ready')")
+    await page.evaluate("s => window.send(s)", board.state())
+    await frame.wait_for_function("() => document.body.classList.contains('on-board')")
+    await pick(frame, "A14")
+    await frame.click("#sch-f-deadline", position={"x": 12, "y": 10})
+    await page.keyboard.type("25012027")
+    await frame.click("[data-decision=approve]")
+    await page.wait_for_function("() => window.log.some(m => m.type === 'answer')")
+    value = await page.evaluate("() => window.log.find(m => m.type === 'answer').value")
+    check(value["edits"] == {"activity:A14": {"deadline": "2027-01-25"}}, "a date typed before Approve answered %r" % value["edits"])
+    await page.close()
+
+
+async def only_start(context, base, errors):
+    """The only start of a plan with no other first day cannot be cleared, and the page says why."""
+    page = await opened(context, base + "/pages/single.html", errors)
+    await pick(page, "A")
+    await page.evaluate("() => Artifact.edit.change({'activity:A': {start: null}})")
+    await page.click("[data-panel=changes]")
+    check(await page.evaluate("() => Artifact.edit.count()") == 0, "the only start was cleared")
+    await page.fill("#sch-f-start", "")
+    await page.press("#sch-f-start", "Enter")
+    await page.wait_for_timeout(100)
+    check(await page.input_value("#sch-f-start") == "2026-01-08", "the refused field does not show the model's value")
+    check("needs a start date" in await page.inner_text("#panel"), "the refusal is not shown")
     await page.close()
 
 
@@ -120,6 +180,10 @@ async def on_board(context, base, errors):
     await page.evaluate("s => window.send(s)", board.state("dark"))
     await frame.wait_for_function("() => document.body.classList.contains('on-board')")
     check(await frame.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark", "the board's mode is not applied")
+    await page.wait_for_timeout(200)
+    top = await frame.evaluate("""() => { const at = s => document.querySelector(s).getBoundingClientRect().top;
+        return at('.sch-name[data-pick="activity:A06"]') - at('#frame') - document.querySelector('.sch-head').offsetHeight; }""")
+    check(0 <= top <= 45, "the first activity not finished opens %d px under the header" % top)
     await pick(frame, "A11")
     await frame.fill("#pick-note", "too short")
     await enter(frame, "duration", "15")
@@ -152,7 +216,7 @@ async def main_async(keep):
             italian = json.load(fh)
         italian["meta"]["lang"] = "it"
         models = {"en": SAMPLE}
-        for name, model in (("it", italian), ("sixty", many(60))):
+        for name, model in (("it", italian), ("large", many(200)), ("single", {"meta": {"title": "One", "lang": "en"}, "activities": [{"id": "A", "name": "A", "duration": 2, "start": "2026-01-08"}]})):
             models[name] = os.path.join(tmp, name + ".schedule.json")
             with open(models[name], "w", encoding="utf-8") as fh:
                 json.dump(model, fh)
@@ -168,10 +232,11 @@ async def main_async(keep):
         async with async_playwright() as p:
             browser = await p.chromium.launch(channel="chrome", args=board.LAUNCH_FLAGS)
             context = await browser.new_context(viewport={"width": 1280, "height": 800})
-            steps = [f(context, base, errors) for f in (alone, typed_date, narrow, sixty, on_board)]
+            steps = [f(context, base, errors) for f in (alone, typed_date, narrow, on_board, left_field, only_start, tabbed)]
             for result in await asyncio.gather(*steps, return_exceptions=True):
                 if isinstance(result, Exception):
                     check(False, str(result).split("\n")[0][:240] or type(result).__name__)
+            await large(context, base, errors)  # alone: it measures time
             await browser.close()
         server.shutdown()
     return failures + ["%s: page error: %s" % (KIND, e) for e in errors]

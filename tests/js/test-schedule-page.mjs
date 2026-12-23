@@ -1,5 +1,5 @@
-// The page's own rules of a schedule: the routes of the dependencies cross no bar and end in a run that
-// holds the arrowhead; a change of one field carries the fields that keep the model valid.
+// The page's own rules of a schedule: the routes of the dependencies stay beside their activities, share no
+// stretch and end in a run that holds the arrowhead; a change of one field carries the fields that keep the model valid.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -29,41 +29,62 @@ function many(n) {
   return { meta: { title: "T", start: "2026-01-05" }, activities };
 }
 
+/* a route stays beside its two activities: never far right of where the predecessor ends and the successor
+   starts (ends, for FF), never far left of the earlier start */
 function checkRoutes(model, scale) {
-  const d = SCH.derive(model), l = SCH.layout(d, { scale, baseline: true }), links = SCH.links(d, l, true);
-  const { rowHeight: H, middle, half } = SCH.GEO, e = 0.01;
-  assert.equal(links.length, model.activities.reduce((s, a) => s + (a.predecessors || []).length, 0));
+  const d = SCH.derive(model), l = SCH.layout(d, { scale, baseline: true }), links = SCH.links(d, l, true), stub = 32.01;
+  const ties = new Map(model.activities.flatMap((a) => (a.predecessors || []).map((p) => [`${p.id} ${a.id}`, p.type || "FS"])));
+  assert.equal(links.length, ties.size);
   for (const link of links) {
     const p = link.points, name = `${link.from} -> ${link.to} (${scale})`;
-    for (let i = 1; i < p.length; i++) {
-      const a = p[i - 1], b = p[i];
-      assert.ok(a.x === b.x || a.y === b.y, name + ": not orthogonal");
-      for (const bar of l.bars.values()) {
-        const top = bar.row * H + middle - half, bottom = top + 2 * half;
-        const crosses = a.x === b.x
-          ? a.x > bar.x1 + e && a.x < bar.x2 - e && Math.min(a.y, b.y) < bottom - e && Math.max(a.y, b.y) > top + e
-          : a.y > top + e && a.y < bottom - e && Math.min(a.x, b.x) < bar.x2 - e && Math.max(a.x, b.x) > bar.x1 + e;
-        /* the point of a diamond is narrower than its box: the drop onto a milestone ends on it */
-        assert.ok(!crosses, `${name}: segment ${i} runs through the bar of row ${bar.row}`);
-      }
-    }
+    const from = l.bars.get(link.from), to = l.bars.get(link.to), ff = ties.get(`${link.from} ${link.to}`) === "FF";
+    const right = Math.max(from.x2, ff ? to.x2 : to.x1) + stub, left = Math.min(from.x1, to.x1) - stub;
+    p.forEach((q, i) => {
+      assert.ok(q.x <= right && q.x >= left, `${name}: goes to ${q.x}, outside ${left}..${right}`);
+      if (i) assert.ok(q.x === p[i - 1].x || q.y === p[i - 1].y, name + ": not orthogonal");
+    });
     const [a, b] = p.slice(-2);
     assert.ok(Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= 9, name + ": the last run is shorter than the arrowhead");
   }
 }
 
-test("no dependency runs through a bar, and every arrowhead has its run", () => {
+test("every dependency stays beside its two activities, and its arrowhead has its run", () => {
   for (const scale of ["days", "weeks", "months"]) {
     checkRoutes(sample(), scale);
     checkRoutes(many(60), scale);
   }
 });
 
-test("60 activities are computed, laid out and routed in under a second", () => {
-  const from = Date.now();
-  const d = SCH.derive(many(60)), l = SCH.layout(d, { scale: "weeks", baseline: true });
+/* two lines side by side closer than a connector's gap, other than as they leave one activity or enter one */
+function shared(links) {
+  const runs = links.flatMap((l) => l.points.slice(1).map((b, i) => {
+    const a = l.points[i], v = a.x === b.x;
+    return { l, v, c: v ? a.x : a.y, from: Math.min(v ? a.y : a.x, v ? b.y : b.x), to: Math.max(v ? a.y : a.x, v ? b.y : b.x),
+      first: i === 0, last: i === l.points.length - 2 };
+  }));
+  const out = [];
+  runs.forEach((p, i) => runs.slice(i + 1).forEach((q) => {
+    if (p.l === q.l || p.v !== q.v || Math.abs(p.c - q.c) >= 4 || Math.min(p.to, q.to) - Math.max(p.from, q.from) <= 0.5) return;
+    if ((p.first && q.first && p.l.from === q.l.from) || (p.last && q.last && p.l.to === q.l.to)) return;
+    out.push(`${p.l.from}>${p.l.to} and ${q.l.from}>${q.l.to}: ${p.v ? "x" : "y"} ${p.c}/${q.c}`);
+  }));
+  return out;
+}
+
+test("unrelated dependencies never share a stretch of line", () => {
+  for (const [name, model] of [["sample", sample()], ["60", many(60)]]) {
+    for (const scale of ["days", "weeks", "months"]) {
+      const d = SCH.derive(model), l = SCH.layout(d, { scale, baseline: true });
+      assert.deepEqual(shared(SCH.links(d, l, true)), [], `${name} ${scale}`);
+    }
+  }
+});
+
+test("200 activities are computed, laid out and routed fast enough for an edit", () => {
+  const model = many(200), from = Date.now();
+  const d = SCH.derive(model), l = SCH.layout(d, { scale: "weeks", baseline: true });
   SCH.links(d, l, true);
-  assert.ok(Date.now() - from < 1000);
+  assert.ok(Date.now() - from < 400, `${Date.now() - from} ms`);
 });
 
 const patch = (model, id, field, value) => plain(SCH.patch(SCH.derive(model), model, id, field, value));
@@ -84,7 +105,8 @@ test("a change that makes no sense changes nothing", () => {
     assert.equal(SCH.patch(SCH.derive(base), base, id, field, value), null, `${id} ${field} ${value}`);
   }
   const only = { meta: { title: "T" }, activities: [{ id: "A", name: "A", duration: 2, start: "2026-01-08" }] };
-  assert.equal(SCH.patch(SCH.derive(only), only, "A", "start", null), null);
+  assert.equal(SCH.refusal(only), "");
+  assert.equal(SCH.refusal({ ...only, activities: [{ id: "A", name: "A", duration: 2 }] }), "needsStart");
 });
 
 test("five days more on a critical activity move the end and its float", () => {

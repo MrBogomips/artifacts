@@ -25,5 +25,14 @@
    "name": "Registro",
    "read": false
   }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Collaudo",
+   "plan": "2027-01-15",
+   "forecast": "2027-01-22",
+   "deadline": "2027-01-20"
+  }
  ]
 }

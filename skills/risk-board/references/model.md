@@ -12,7 +12,7 @@ never write them in the model.
 | `meta.title` | string, **required** | page title |
 | `meta.project` | string | shown under the title |
 | `meta.lang` | `it` \| `en` | language of the page; default `it` |
-| `meta.date` | date | the day the register describes; a review before it is overdue. Without it nothing is overdue |
+| `meta.date` | date | the day the register describes; a review before it is overdue |
 | `meta.scale` | 3 to 10 | highest probability and impact; default 5, the lowest is always 1 |
 | `meta.levels` | `{medium?, high?}` | the lowest score of each level; default 0.3 and 0.6 of the highest score, rounded up (8 and 15 on a scale of 5) |
 | `meta.notes` | string[] | shown in the Info tab |
@@ -27,8 +27,7 @@ Risk: `{id, type, risk, title?, category?, probability, impact, targetProbabilit
   `targetImpact`: what the response aims at; the one not given stays as it is now.
 - `strategy`: for a threat `avoid`, `mitigate`, `transfer`, `accept`, `escalate`; for an opportunity
   `exploit`, `enhance`, `share`, `accept`, `escalate`.
-- `response`: the actions, or what happened. `owner`: a person or a role. Each holds at most 2000
-  characters.
+- `response`: the actions, or what happened. `owner`: a person or a role.
 - `status` **required**: `open`, `occurred` (it happened and is being handled) or `closed` (kept in the
   register, not on the matrix).
 - `raised`, `review`: dates.
@@ -37,7 +36,7 @@ Risk: `{id, type, risk, title?, category?, probability, impact, targetProbabilit
 
 A register in Markdown (`RISKS.md`) maps column by column: `Scale: 1-5` to `meta.scale` 5; `ID`, `Type`,
 `Risk`, `Category`, `Probability`, `Impact`, `Strategy`, `Response`, `Owner`, `Status`, `Raised` and `Review`
-to the fields of the same name; empty cells are left out. `Score` is not copied. A scale that does not start
+to the fields of the same name; empty cells are left out. `Score` and `Last reviewed` are not copied. A scale that does not start
 at 1 does not fit: ask the user.
 
 ## What the validator says

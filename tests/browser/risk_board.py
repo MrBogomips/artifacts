@@ -101,6 +101,39 @@ class RiskRun(Run):
         self.check((await frame.inner_text("#rk-error")).strip() != "", "a refused text is not said")
         await page.close()
 
+    async def tab_order(self):
+        """Tab after a change keeps the focus: what is typed next is not lost, out of a text and out of a date."""
+        page = await self.open_sized("sample")
+        frame = page.main_frame
+        focused = "() => document.activeElement.id || document.activeElement.tagName"
+        await self.pick(frame, "R-004")   # it has a response and no owner
+        await frame.focus("#rk-f-response")
+        await page.keyboard.press("ControlOrMeta+A")
+        await page.keyboard.type("Test the peak")
+        await page.keyboard.press("Tab")
+        await page.wait_for_timeout(120)
+        self.check(await frame.evaluate(focused) == "rk-f-owner", "Tab from the response reached %r" % await frame.evaluate(focused))
+        await page.keyboard.type("Dana")
+        await page.keyboard.press("Tab")
+        await page.wait_for_timeout(120)
+        edits = await frame.evaluate("() => Artifact.edit.current()")
+        self.check(edits == {"risk:R-004": {"response": "Test the peak", "owner": "Dana"}}, "typed across Tab gave %r" % edits)
+        self.check(await frame.evaluate(focused) == "rk-f-status", "Tab from the owner reached %r" % await frame.evaluate(focused))
+        await frame.focus("#rk-f-review")
+        await page.keyboard.type("05/05/2027", delay=20)
+        for _ in range(5):                # the date's own parts take a Tab each
+            await page.keyboard.press("Tab")
+            await page.wait_for_timeout(120)
+            if await frame.evaluate(focused) != "rk-f-review":
+                break
+        now = await frame.evaluate(focused)
+        self.check(now not in ("rk-f-review", "BODY"), "Tab out of the review date left the focus on %r" % now)
+        edits = await frame.evaluate("() => Artifact.edit.current()")
+        self.check(edits.get("risk:R-004", {}).get("review") == "2027-05-05", "the date left by Tab gave %r" % edits)
+        await page.keyboard.press("Shift+Tab")   # nothing follows the date in the card: go back into it
+        self.check(await frame.evaluate(focused) == "rk-f-review", "Shift+Tab did not go back to the date: %r" % await frame.evaluate(focused))
+        await page.close()
+
     async def host(self):
         page = await self.open_page("/host-sample.html")
         frame = await (await page.wait_for_selector("#a")).content_frame()
@@ -196,7 +229,7 @@ async def main_async(keep):
                 finally:
                     await context.close()
                 return run.failures + ["%s: page error: %s" % (KIND, e) for e in run.errors]
-            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "board", "hostile")))
+            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "board", "hostile")))
             await browser.close()
         server.shutdown()
     return [problem for problems in found for problem in problems]

@@ -27,12 +27,25 @@
   }
   const later = () => setTimeout(highlight, 0);
 
-  /* a Gantt opens with the status date in sight, once per scale */
+  /* a Gantt opens on the work ahead, once per scale: the status date in sight and the first activity not
+     finished near the top, under the header */
+  let at = null, watched = false; /* where this page scrolled to: a frame resized before the reader scrolls is placed again */
   function scrollToToday() {
     const frame = document.getElementById("frame"), chart = document.querySelector("#drawing .sch-chart");
-    if (!chart || !st.drawn || scrolled === st.drawn.scale) return;
+    if (!watched && window.ResizeObserver) {
+      watched = true; /* a board's decision bar shortens the frame after the first drawing */
+      new ResizeObserver(() => { if (at !== null && Math.abs(frame.scrollTop - at) < 1) { scrolled = ""; scrollToToday(); } }).observe(frame);
+    }
+    if (!chart) { scrolled = ""; at = null; return; }
+    if (!st.drawn || scrolled === st.drawn.scale) return;
     scrolled = st.drawn.scale;
     frame.scrollLeft = Math.max(0, st.drawn.today - (frame.clientWidth - chart.previousElementSibling.offsetWidth) * 0.3);
+    const open = [...document.querySelectorAll("#drawing .sch-name[data-pick]")]
+      .find((e) => (now.byId.get(e.dataset.pick.slice(ACT.length)) || {}).progress !== 100);
+    if (!open) { at = null; return; }
+    const head = document.querySelector("#drawing .sch-head");
+    frame.scrollTop += open.getBoundingClientRect().top - frame.getBoundingClientRect().top - head.offsetHeight - open.offsetHeight;
+    at = frame.scrollTop;
   }
 
   A.on("drawn", () => { later(); setTimeout(scrollToToday, 0); });
@@ -51,28 +64,22 @@
       if (value !== null) value = /^\d+$/.test(value) ? Number(value) : NaN;
     } else if (value !== null && !(value >= "1990-01-01" && value <= "2199-12-31")) return; /* a year still being typed */
     const patch = SCH.patch(now, A.base, picked, field, value);
-    if (patch) A.edit.change({ [ACT + picked]: patch });
-    else { el.value = String((now.byId.get(picked) || {})[field] ?? ""); }
+    /* a change that makes no sense, or that the page refuses, leaves the field as the model has it */
+    if (!patch || !A.edit.change({ [ACT + picked]: patch })) el.value = String((now.byId.get(picked) || {})[field] ?? "");
   }
 
-  /* A date typed by hand is a valid date at more than one keystroke: it is taken when the field is left or on
-     Enter, not while it is typed; a date picked from the calendar is taken at once. */
-  let typing = false;
-  const isDate = (el) => !!el && el.type === "date" && !!el.dataset.edit;
+  /* A date typed by hand is a valid date at more than one keystroke: it is taken when the field is left,
+     however it is left, or on Enter; never while it is typed. */
+  const isDate = (el) => !!el && el.type === "date" && !!el.dataset && !!el.dataset.edit;
   const take = (el) => { if (now && picked !== null && el.value !== ((now.byId.get(picked) || {})[el.dataset.edit] || "")) edit(el); };
-  document.addEventListener("pointerdown", () => { typing = false; }, true);
-  document.addEventListener("keydown", (ev) => {
-    if (!isDate(ev.target)) return;
-    if (ev.key === "Enter") take(ev.target);
-    else if (!ev.metaKey && !ev.ctrlKey) typing = true;
-  }, true);
-  document.addEventListener("focusout", (ev) => { if (isDate(ev.target) && typing) { typing = false; take(ev.target); } });
+  document.addEventListener("focusout", (ev) => { if (isDate(ev.target)) take(ev.target); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && isDate(ev.target)) take(ev.target); });
 
   document.addEventListener("change", (ev) => {
     const el = ev.target;
     if (el.id === "sch-scale") { st.scale = el.value; scrolled = ""; A.redraw(); }
     else if (el.id === "sch-base-pick") { st.shown = el.value; A.redraw(); }
-    else if (el.dataset && el.dataset.edit && !(isDate(el) && typing)) edit(el);
+    else if (el.dataset && el.dataset.edit && !isDate(el)) edit(el);
   });
 
   /* What a held answer may say of this plan: an activity of the model, whole numbers in range, real dates. */
@@ -84,6 +91,8 @@
     if (["start", "finish", "deadline"].includes(field)) return v === null || (typeof v === "string" && DATE.test(v) && SCH.isoOf(SCH.dayOf(v)) === v);
     return false;
   };
+
+  A.edit.refusal = (next) => SCH.refusal(next) && t(SCH.refusal(next));
 
   const named = (key) => (key.startsWith(ACT) && now && now.byId.get(key.slice(ACT.length))) || null;
   A.edit.labels = {
