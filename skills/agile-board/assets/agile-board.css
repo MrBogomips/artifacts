@@ -10,7 +10,7 @@
 .ab-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(250px, 1fr)); gap: 12px; }
 .ab-col { padding: 10px; min-width: 0; }
 .ab-col.over { box-shadow: inset 0 0 0 2px var(--mark); }
-.ab-col h3 { margin: 0 0 4px; }
+.ab-col h3 { margin: 0 0 4px; color: var(--ink); }
 .ab-load { display: grid; gap: 3px; margin: 6px 0 4px; font-size: 11px; color: var(--ink-2); }
 .ab-load.over { color: var(--ink); font-weight: 700; }
 .ab-load.over > span::before { content: "! "; }

@@ -563,7 +563,7 @@
       if (p.rels.some(function (r) { return r.self; })) { p.direction = 'DOWN'; return run(p).then(function (size) { return restack(p, size); }); }
       return U.bestDirection(p, function (q) { F.orient(q, q.direction); return run(q); }, restack);
     },
-    fit: function (p) { snapBorders(p); U.avoidWriting(p, true, false); keepInside(p); faceBorders(p); F.diamondCorners(p); F.leaveSideways(p); F.fitEnds(p); F.squareEnds(p); F.straighten(p); F.squareEnds(p); F.separateRuns(p); },
+    fit: function (p) { snapBorders(p); U.avoidWriting(p, true, false); keepInside(p); faceBorders(p); F.diamondCorners(p); F.leaveSideways(p); F.fitEnds(p); F.squareEnds(p); F.straighten(p); F.squareEnds(p); F.straighten(p); F.widenJogs(p); F.separateRuns(p); },
     place: F.placeLabels,
     layers: [{ cls: 'zones', draw: drawZones }, { cls: 'edges', draw: drawEdges }, { cls: 'elements', draw: drawElements }],
     node: function (n) {

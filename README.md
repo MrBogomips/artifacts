@@ -12,12 +12,20 @@ A Claude Code plugin that turns a request into a finished diagram or planning bo
 <!-- skills:start -->
 | Type | What it produces | Tokens | Time | Evaluated |
 |---|---|---:|---:|---|
+| [`agile-board`](skills/agile-board/README.md) | Agile planning board: sprints with load against capacity, a roadmap of epics and releases, progress and people allocation; stories can be moved and re-estimated | not measured | not measured | 2026-12-23, validated |
 | [`erd`](skills/erd/README.md) | Entity relationship diagram in crow's foot notation, from a description, SQL DDL or an ORM model | -46.9% | -87.9% | 2026-11-17 |
+| [`uml-activity-diagram`](skills/uml/README.md) | UML activity diagram of actions, object nodes, control nodes, partitions and flows, from a process, an algorithm or a workflow | not measured | not measured | 2026-12-23, validated |
 | [`uml-class-diagram`](skills/uml/README.md) | UML class diagram from source code, a domain description or a DDD model | -85.5% | -89.8% | 2026-11-18 |
 | [`uml-communication-diagram`](skills/uml/README.md) | UML communication diagram of lifelines, links and numbered messages, from a description, code or a sequence model | not measured | not measured | 2026-12-01, derived from [`uml-object-diagram`](skills/uml/README.md) |
+| [`uml-component-diagram`](skills/uml/README.md) | UML component diagram of components, ports, provided and required interfaces and their assemblies, from a service or module architecture, source code or a package model | not measured | not measured | 2026-12-23, validated |
+| [`uml-composite-structure-diagram`](skills/uml/README.md) | UML composite structure diagram of the internal structure of one class or component: its parts, ports, connectors, interfaces (balls and sockets) and collaborations, from code, a design description or a component model | not measured | not measured | 2026-12-23, validated |
+| [`uml-deployment-diagram`](skills/uml/README.md) | UML deployment diagram of nodes, devices, execution environments, the artifacts deployed on them and their communication paths, from infrastructure as code, a topology description or a component model | not measured | not measured | 2026-12-23, validated |
+| [`uml-interaction-overview-diagram`](skills/uml/README.md) | UML interaction overview diagram: a flow of control whose nodes are interactions, drawn in place or referred to, from scenarios or sequence models | not measured | not measured | 2026-12-23, validated |
 | [`uml-object-diagram`](skills/uml/README.md) | UML object diagram of instances and links, from a described situation, test data or a class diagram | not measured | not measured | 2026-11-19, derived from [`uml-class-diagram`](skills/uml/README.md) |
 | [`uml-package-diagram`](skills/uml/README.md) | UML package diagram of nested packages and their dependencies, from a source tree, a description or a class diagram model | not measured | not measured | 2026-11-19, derived from [`uml-class-diagram`](skills/uml/README.md) |
 | [`uml-sequence-diagram`](skills/uml/README.md) | UML sequence diagram from code, an API description, a trace or a scenario in prose | -86.3% | -86.2% | 2026-11-30 |
+| [`uml-state-machine-diagram`](skills/uml/README.md) | UML state machine diagram of states, composite states with regions, pseudostates and transitions, from a lifecycle, code or a protocol | not measured | not measured | 2026-12-23, validated |
+| [`uml-timing-diagram`](skills/uml/README.md) | UML timing diagram from a protocol or signal specification, timestamped logs or a real-time requirement | not measured | not measured | 2026-12-23, validated |
 | [`uml-use-case-diagram`](skills/uml/README.md) | UML use case diagram of actors, use cases and system boundaries, from user stories, requirements or a specification | not measured | not measured | 2026-12-01, derived from [`uml-class-diagram`](skills/uml/README.md) |
 
 A row reading "not measured" is a type a person validated on a sample page; one derived from another type names it, and that type's figures are on its skill's page.

@@ -2,11 +2,13 @@
 """Geometric checks of the flow types (state machine, activity, interaction overview): needs playwright and
 Google Chrome, and the network for elkjs. Not a structural test; run it by hand.
 
-    flow.py [type ...] [--themes default,alt]
+    flow.py [type ...] [--themes default,alt,faces]
 
-Every valid fixture and the sample of each type is drawn with the layout library, in each theme, and these rules
+Every valid fixture and the sample of each type is drawn with the layout library, in each theme and in the board's
+faces (Georgia and Courier, which the theme's text widths do not predict), and these rules
 are checked over the drawing's own geometry:
   orthogonal  no connector segment is neither horizontal nor vertical
+  border      a label lies inside a container (composite state, region, lane) or outside it, never across its border
   labels      no label overlaps a node, another label or a connector that is not its own
   writing     no connector runs through the name or the activities of a composite state or a region's label
   nodes       no connector runs through a state or node that is not one of its ends
@@ -68,6 +70,13 @@ PROBE = """() => {
       for (let i = 0; i + 1 < r.points.length; i++) if (hit(r.points[i], r.points[i + 1], l.at)) { out.push('labels: ' + who + ' is struck by ' + label(r)); break; }
     });
   });
+  /* border: a label lies inside a container or outside it, never across its border */
+  labs.forEach((l) => p.zones.forEach((z) => {
+    const zb = { x: z.x, y: z.y, w: z.w, h: z.h };
+    if (!over(l.at, zb)) return;
+    const a = l.at, within = a.x >= z.x - 0.5 && a.y >= z.y - 0.5 && a.x + a.w <= z.x + z.w + 0.5 && a.y + a.h <= z.y + z.h + 0.5;
+    if (!within) out.push('border: the label of ' + label(l.r) + ' (' + l.k + ') crosses the border of ' + nm(z));
+  }));
   /* writing, nodes */
   routes.forEach((r) => {
     for (let i = 0; i + 1 < r.points.length; i++) {
@@ -139,10 +148,27 @@ PROBE = """() => {
 }"""
 
 
+# the faces of the board simulator (tests/browser/board.py), unlike the themes': a drawing is measured in whatever
+# face the page has, so every rule must hold in these too
+FACES = "Georgia, serif"
+MONO = "Courier, monospace"
+FACES_STYLE = ("<style>:root{--font-display:%s !important;--font-body:%s !important;--font-data:%s !important}</style>"
+               % (FACES, FACES, MONO))
+
+
 def build(model, theme, out):
+    """theme: a theme, or 'faces' (the default theme in the board's faces)"""
     asm = os.path.join(ROOT, "shared", "scripts", "artifact_page.py")
-    done = subprocess.run([sys.executable, asm, model, "--theme", theme, "--out", out], capture_output=True, text=True, cwd=ROOT)
-    return None if done.returncode == 0 else done.stderr.strip()[:300]
+    done = subprocess.run([sys.executable, asm, model, "--theme", "default" if theme == "faces" else theme, "--out", out],
+                          capture_output=True, text=True, cwd=ROOT)
+    if done.returncode:
+        return done.stderr.strip()[:300]
+    if theme == "faces":
+        with open(out, encoding="utf-8") as f:
+            html = f.read()
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(html.replace("</head>", FACES_STYLE + "</head>", 1))
+    return None
 
 
 def models(kinds):
@@ -200,7 +226,7 @@ async def run(kinds, themes):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    themes = ["default", "alt"]
+    themes = ["default", "alt", "faces"]
     if "--themes" in sys.argv:
         themes = sys.argv[sys.argv.index("--themes") + 1].split(",")
         args = [a for a in args if a != sys.argv[sys.argv.index("--themes") + 1]]

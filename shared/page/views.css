@@ -90,3 +90,5 @@ tr.has-note::after { top: 2px; right: 2px; }
 .edit-bar { display: flex; align-items: center; gap: 8px; }
 .edit-state { color: var(--ink-2); font-size: 12px; }
 .edit-state.dirty { color: var(--ink); font-weight: 600; }
+/* on a board: small text at the board's small size, as in page.css */
+.on-board :is(.muted, .card-kind, .edit-state) { font-size: 13px; }

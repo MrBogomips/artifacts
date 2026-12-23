@@ -397,11 +397,14 @@
   };
   /* ---------- corners of a diamond, straight runs ---------- */
 
-  /* does the run a-b touch a node that is not an end of flow r? */
+  /* does the run a-b touch a node that is not an end of flow r, or the writing of a container (its name, its
+     activities, a region's label)? */
   function blocked(p, r, a, b) {
     var m = Math.ceil(U.G.edgeNode / 2);
     return p.nodes.some(function (n) {
       return n !== r.from && n !== r.to && U.segmentHits(a, b, { x: n.x - m, y: n.y - m, w: n.w + (n.padR || 0) + 2 * m, h: n.h + 2 * m });
+    }) || p.zones.some(function (z) {
+      return (z.avoid || []).some(function (w) { return U.segmentHits(a, b, { x: z.x + w.x, y: z.y + w.y, w: w.w, h: w.h }); });
     });
   }
 
@@ -580,7 +583,7 @@
     if (Math.abs(v[2].y - v[1].y) > c.h + G.stub || (v[1].x - cx) * (v[3].x - cx) >= 0) return null;
     var left = v[3].x < cx, x3 = left ? Math.min(v[3].x, c.x - G.stub) : Math.max(v[3].x, c.x + c.w + G.stub);
     var e = { x: left ? c.x : c.x + c.w, y: cy }, a = { x: x3, y: cy }, b = { x: x3, y: v[4].y };
-    if (blocked(p, r, e, a) || blocked(p, r, a, b) || blocked(p, r, b, v[4])) return null;
+    if (blocked(p, r, e, a) || blocked(p, r, a, b) || blocked(p, r, b, { x: v[4].x + (v[4].x > b.x ? -1.5 : 1.5), y: v[4].y })) return null;
     return [e, a, b].concat(v.slice(5));
   }
 
@@ -728,7 +731,14 @@
     function over(a, b) { return a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5 && a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5; }
     var all = [];
     p.rels.forEach(function (r) { ['from', 'to', 'center'].forEach(function (k) { if (r.labels && r.labels[k] && r.labels[k].at) all.push({ r: r, lab: r.labels[k] }); }); });
+    function crossesBorder(box) {
+      return p.zones.some(function (z) {
+        var inside = box.x >= z.x - 0.5 && box.y >= z.y - 0.5 && box.x + box.w <= z.x + z.w + 0.5 && box.y + box.h <= z.y + z.h + 0.5;
+        return !inside && over(box, { x: z.x, y: z.y, w: z.w, h: z.h });
+      });
+    }
     function clear(box, owner, own) {
+      if (crossesBorder(box)) return false;
       if (p.nodes.some(function (n) { return over(box, { x: n.x, y: n.y, w: n.w + (n.padR || 0), h: n.h }); })) return false;
       if (all.some(function (o) { return o.lab !== own && over(box, o.lab.at); })) return false;
       return !p.rels.some(function (r) {
@@ -737,30 +747,58 @@
         return false;
       });
     }
+    var pad = Math.max(2, Math.round(U.G.unit / 2));
     all.forEach(function (e) {
       var r = e.r, L = e.lab.at;
       if (r.self || !r.points || clear(L, r, e.lab)) return;
-      var best = null;
+      var cands = [], cx = L.x + L.w / 2, cy = L.y + L.h / 2;
+      /* beside each run of its own connector, on either side, at every place along it and just beside the others */
       for (var i = 0; i + 1 < r.points.length; i++) {
         var a = r.points[i], b = r.points[i + 1], vert = Math.abs(a.x - b.x) < 0.5;
         if (!vert && Math.abs(a.y - b.y) > 0.5) continue;
         var lo = vert ? Math.min(a.y, b.y) : Math.min(a.x, b.x), hi = vert ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
-        var gap = vert ? Math.abs(L.x + L.w / 2 - a.x) : Math.abs(L.y + L.h / 2 - a.y);
-        if (!best || gap < best.gap) best = { gap: gap, vert: vert, lo: lo, hi: hi };
+        var size = vert ? L.h : L.w, from = lo + size / 2, to = hi - size / 2, along = [], c;
+        if (to < from) continue;
+        for (c = from; c <= to + 0.01; c += step) along.push(c);
+        along.push(to);
+        p.rels.forEach(function (o) {
+          if (o === r || o.self || !o.points) return;
+          o.points.forEach(function (q) { var d = vert ? q.y : q.x, h = size / 2 + 1; [d - h, d + h].forEach(function (v) { if (v >= from && v <= to) along.push(v); }); });
+        });
+        along.forEach(function (v) {
+          [-1, 1].forEach(function (side) {
+            var box = vert ? { x: side < 0 ? a.x - pad - L.w : a.x + pad, y: v - L.h / 2, w: L.w, h: L.h }
+              : { x: v - L.w / 2, y: side < 0 ? a.y - pad - L.h : a.y + pad, w: L.w, h: L.h };
+            cands.push({ box: box, d: Math.abs(box.x + box.w / 2 - cx) + Math.abs(box.y + box.h / 2 - cy) });
+          });
+        });
       }
-      if (!best) return;
-      var cands = [], size = best.vert ? L.h : L.w, from = best.lo + size / 2, to = best.hi - size / 2, cur = best.vert ? L.y + L.h / 2 : L.x + L.w / 2, c;
-      for (c = from; c <= to + 0.01; c += step) cands.push(c);
-      cands.push(to);
-      /* the places just beside each connector that crosses the run */
-      p.rels.forEach(function (o) {
-        if (o === r || o.self || !o.points) return;
-        o.points.forEach(function (q) { var d = best.vert ? q.y : q.x, h = size / 2 + 1; if (d - h >= from && d - h <= to) cands.push(d - h); if (d + h >= from && d + h <= to) cands.push(d + h); });
-      });
-      cands.sort(function (m, n) { return Math.abs(m - cur) - Math.abs(n - cur); });
-      for (var k = 0; k < cands.length; k++) {
-        var box = best.vert ? { x: L.x, y: cands[k] - L.h / 2, w: L.w, h: L.h } : { x: cands[k] - L.w / 2, y: L.y, w: L.w, h: L.h };
-        if (clear(box, r, e.lab)) { e.lab.at = box; return; }
+      cands.sort(function (m, n) { return m.d - n.d; });
+      for (var k = 0; k < cands.length; k++) if (clear(cands[k].box, r, e.lab)) { e.lab.at = cands[k].box; return; }
+    });
+  };
+  /* ---------- a jog that is too small to read as a bend ---------- */
+
+  /* A jog inside a connector (a short run between two parallel ones) shorter than 1.75 units looks like a flaw:
+     the run on its far side moves away until the jog is 1.75 units long, if nothing is in its way. */
+  F.widenJogs = function (p) {
+    var want = Math.ceil(U.G.unit * 1.75) + 0.5;
+    p.rels.forEach(function (r) {
+      var pts = r.points;
+      if (r.self || !pts) return;
+      for (var i = 1; i + 3 < pts.length; i++) {
+        var a = pts[i], b = pts[i + 1], vert = Math.abs(a.x - b.x) < 0.5;
+        if (!vert && Math.abs(a.y - b.y) > 0.5) continue;
+        var d = vert ? Math.abs(a.y - b.y) : Math.abs(a.x - b.x);
+        if (d < 0.3 || d >= want - 0.5) continue;
+        var axis = vert ? 'y' : 'x', dir = b[axis] > a[axis] ? 1 : -1, shift = want - d;
+        var c = pts[i + 2], n1 = { x: b.x, y: b.y }, n2 = { x: c.x, y: c.y };
+        if (Math.abs(b[axis] - c[axis]) > 0.5) continue;                      /* the far run is a perpendicular one */
+        n1[axis] += dir * shift; n2[axis] += dir * shift;
+        var after = pts[i + 3];
+        if ((after[axis] - n2[axis]) * (after[axis] - c[axis]) <= 0 || Math.abs(after[axis] - n2[axis]) < U.G.unit * 1.5) continue;
+        if (blocked(p, r, a, n1) || blocked(p, r, n1, n2) || blocked(p, r, n2, after)) continue;
+        b[axis] = n1[axis]; c[axis] = n2[axis];
       }
     });
   };

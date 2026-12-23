@@ -50,10 +50,17 @@ Each measured type against the same prompts without the plugin: the medians of i
 
 | Type | Tokens (without → with) | Time (without → with) | Cost per run (without → with) | Plugin version | Date |
 |---|---:|---:|---:|---|---|
+| `uml-activity-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
 | `uml-class-diagram` | 2,779,257 → 401,875 (-85.5%) | 1490.9 s → 152.3 s (-89.8%) | $4.64 → $1.03 (-77.9%) | 0.3.0 | 2026-11-18 |
 | `uml-communication-diagram` | not measured | not measured | not measured | 0.9.0 | validated 2026-12-01, derived from [`uml-object-diagram`](../uml/README.md) |
+| `uml-component-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
+| `uml-composite-structure-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
+| `uml-deployment-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
+| `uml-interaction-overview-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
 | `uml-object-diagram` | not measured | not measured | not measured | 0.5.0 | validated 2026-11-19, derived from [`uml-class-diagram`](../uml/README.md) |
 | `uml-package-diagram` | not measured | not measured | not measured | 0.5.0 | validated 2026-11-19, derived from [`uml-class-diagram`](../uml/README.md) |
 | `uml-sequence-diagram` | 3,461,153 → 474,450 (-86.3%) | 1529.8 s → 210.5 s (-86.2%) | $5.21 → $1.21 (-76.8%) | 0.6.0 | 2026-11-30 |
+| `uml-state-machine-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
+| `uml-timing-diagram` | not measured | not measured | not measured | 1.0.0 | validated 2026-12-23 |
 | `uml-use-case-diagram` | not measured | not measured | not measured | 0.7.0 | validated 2026-12-01, derived from [`uml-class-diagram`](../uml/README.md) |
 <!-- performance:end -->
