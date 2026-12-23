@@ -44,8 +44,10 @@
         cell.classList.add("is-target");
         g.note.innerHTML = `${window.RBV.levelText(A.model, g.risk, v.probability * v.impact)} <span class="muted data">${v.probability} \u00d7 ${v.impact}</span>`;
       }
-      const left = Math.max(4, Math.min(g.px - g.dx, window.innerWidth - g.float.offsetWidth - 4));
+      const left = g.px - g.dx;
       g.float.style.cssText = `left:${left}px;top:${g.py - g.dy}px`;
+      /* the copy stays under the pointer: near the right edge the note goes to its other side */
+      g.float.classList.toggle("is-left", left + g.float.offsetWidth + g.note.offsetWidth + 14 > window.innerWidth);
     }
 
     function restore(g) {
@@ -58,8 +60,11 @@
     function drop(g) {
       const cell = cellAt(g), key = g.key;
       g.end();
-      if (cell && set(key, valuesOf(cell))) A.hl.pick(key);
+      if (cell && set(key, valuesOf(cell))) follows(key);
     }
+
+    /* an open card is that of the risk just moved */
+    const follows = (key) => { if (A.panel.isOpen()) A.hl.pick(key); };
 
     const side = (g) => g.matrix.closest(".scroll");
     function area(g) {
@@ -82,7 +87,7 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || A.board.locked() || document.querySelector(".rk-float")) return;
       ev.preventDefault();
       const key = el.getAttribute("data-pick"), [field, by] = arrow, next = risk(key)[field] + by;
-      if (next >= 1 && next <= window.RB.scale(A.model)) set(key, { [field]: next }, true);
+      if (next >= 1 && next <= window.RB.scale(A.model) && set(key, { [field]: next }, true)) follows(key);
     });
     document.addEventListener("pointerdown", () => A.steps.endRun(), true);
   };

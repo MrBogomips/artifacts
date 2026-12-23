@@ -24,6 +24,7 @@ class Drags:
     async def dragged(self):
         page = await self.open_sized("sample", 1280, 800)
         frame = page.main_frame
+        self.check("Drag a risk" in await frame.inner_text("#rk-say"), "the strip does not say that risks are dragged")
         await self.take(page, frame, "R-003", cell("threat", 2, 5))
         self.check(await frame.evaluate(EDITS) == {}, "the model changed before the drop")
         self.check(await frame.locator(cell("threat", 2, 5) + ".is-target").count() == 1, "the cell under the pointer is not marked")
@@ -38,6 +39,11 @@ class Drags:
         await frame.click("#rk-undo")
         await self.settle(page)
         self.check(await frame.evaluate(EDITS) == {}, "one Undo does not take back a drop: %r" % await frame.evaluate(EDITS))
+        self.check((await frame.inner_text("#rk-say")).startswith("Undone"), "after Undo the strip says %r" % await frame.inner_text("#rk-say"))
+        await self.take(page, frame, "R-003", cell("threat", 4, 4))   # only the probability changes
+        await page.mouse.up()
+        await self.settle(page)
+        self.check((await frame.inner_text("#rk-say")).endswith("(Probability)"), "the strip names %r" % await frame.inner_text("#rk-say"))
         await page.close()
 
     async def dropped_elsewhere(self):
@@ -84,6 +90,8 @@ class Drags:
         page = await self.open_sized("sample", 1280, 800)
         frame = page.main_frame
         was = await frame.evaluate(VALUES, "R-003")
+        await frame.click('.rk-matrix [data-pick="risk:R-001"]')
+        await self.settle(page)
         await frame.focus('.rk-matrix [data-pick="risk:R-003"]')
         for key in ("ArrowUp", "ArrowUp", "ArrowUp", "ArrowRight", "ArrowRight", "ArrowLeft"):   # the scale ends at 5
             await page.keyboard.press(key)
@@ -92,13 +100,15 @@ class Drags:
         self.check(was == [3, 4] and now == [5, 4], "the arrows moved %r to %r" % (was, now))
         focused = await frame.evaluate("() => document.activeElement.getAttribute('data-pick')")
         self.check(focused == "risk:R-003", "the arrows lost the focus to %r" % focused)
+        self.check(await frame.locator("#rk-f-title").get_attribute("data-risk") == "R-003", "the card is not of the risk the arrows move")
+        self.check(await frame.locator(".rk-matrix .is-picked").count() == 1, "the arrows leave another risk picked")
         await page.keyboard.press("ControlOrMeta+z")
         await self.settle(page)
         self.check(await frame.evaluate(EDITS) == {}, "a run of arrows is not one step: %r" % await frame.evaluate(EDITS))
         await page.close()
 
     async def dragged_by_touch(self):
-        """A swipe over a mark not picked moves nothing; once picked, the finger drags it."""
+        """A swipe over a mark not picked moves nothing; once picked, the finger drags it, its copy under it."""
         context = await self.context.browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True)
         page = await context.new_page()
         await page.goto(self.base + "/pages/sample.html")
@@ -113,6 +123,10 @@ class Drags:
             for i in range(1, 9):
                 await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + (tx - x) * i / 8, "y": y + (ty - y) * i / 8}]})
                 await page.wait_for_timeout(30)
+            copy = page.locator(".rk-float .rk-chip")
+            if await copy.count():
+                b = await copy.bounding_box()
+                self.check(b["x"] <= tx <= b["x"] + b["width"], "the copy left the finger: %r at %d" % (b, tx))
             await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             await page.wait_for_timeout(500)
 
@@ -125,4 +139,5 @@ class Drags:
         await page.locator(target).evaluate("e => e.scrollIntoView({ block: 'start' })")
         await swipe(target)
         self.check(await page.evaluate(EDITS) == {"risk:R-007": {"impact": i + 1}}, "the finger gave %r" % await page.evaluate(EDITS))
+        await swipe(cell("threat", p, 5))   # by the right edge of the screen
         await context.close()

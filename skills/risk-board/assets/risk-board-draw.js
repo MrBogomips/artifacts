@@ -48,7 +48,7 @@
     const live = risks.filter((r) => r.type === type && r.status !== "closed");
     const rows = steps.slice().reverse().map((p) => `<div class="rk-axis data">${p}</div>` + steps.map((i) => cell(m, type, p, i, live)).join("")).join("");
     return `<section class="rk-box${n > 5 ? " big" : ""}"><h2>${esc(t(type === "threat" ? "threats" : "opps"))}</h2><div class="rk-axis-name">\u2191 ${esc(t("probability"))}</div>` +
-      `<div class="scroll"><div class="rk-matrix" style="--n:${n}">${rows}<div></div>${steps.map((i) => `<div class="rk-axis data">${i}</div>`).join("")}</div></div>` +
+      `<div class="scroll"><div class="rk-matrix${A.board.locked() ? " locked" : ""}" style="--n:${n}">${rows}<div></div>${steps.map((i) => `<div class="rk-axis data">${i}</div>`).join("")}</div></div>` +
       `<div class="rk-axis-name right">${esc(t("impact"))} \u2192</div></section>`;
   }
 

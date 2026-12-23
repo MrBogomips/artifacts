@@ -28,11 +28,13 @@
       if (line) line.textContent = line.title = text;
     }
 
-    /* what happened last. After a Save the steps are of another model: they start again, and that is said */
+    /* what happened last, or how to move a risk. After a Save the steps are of another model: they start again, and that is said */
     function line() {
       if (A.steps.rebase(A.base)) said = t("savedSaid");
       A.steps.prune(A.model);
-      return `<span class="rk-say" id="rk-say" title="${esc(said)}">${esc(said)}</span>`;
+      const how = A.view.view !== "matrix" || A.board.locked() || !A.model.risks.length ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag");
+      const text = said || how;
+      return `<span class="rk-say" id="rk-say" title="${esc(text)}">${esc(text)}</span>`;
     }
 
     function buttons() {
@@ -49,13 +51,14 @@
       if (button) button.disabled = !A.steps.count() || A.board.locked();
     }
 
-    const changed = (r, fields) => t("changedSaid", { name: named(r), fields: fields.map((f) => t(f)).join(", ") });
+    const changed = (said, r, fields) => t(said, { name: named(r), fields: fields.map((f) => t(f)).join(", ") });
 
     /* values of a risk, from its card or its place on the matrix: true when they were taken */
     function set(key, patch, arrows) {
+      const was = risk(key.slice(5)), fields = Object.keys(patch).filter((f) => (was[f] ?? null) !== patch[f]);
       if (!A.steps.take(A.model, key, patch, (patches) => A.edit.change(patches), arrows)) return false;
       sync();
-      tell(changed(risk(key.slice(5)), Object.keys(patch)));
+      tell(changed("changedSaid", risk(key.slice(5)), fields));
       return true;
     }
 
@@ -98,7 +101,7 @@
       const id = key.slice(5), was = before.risks.find((r) => r.id === id), now = risk(id);
       if (!now) tell(t("removedSaid", { name: named(was) }));
       else if (!was) tell(t("backSaid", { name: named(now) }));
-      else tell(changed(now, A.typeMeta.edits.risk.fields.filter((f) => was[f] !== now[f])));
+      else tell(changed("undoneSaid", now, A.typeMeta.edits.risk.fields.filter((f) => was[f] !== now[f])));
     }
 
     /* the cell of an event that is on no mark, or null */
