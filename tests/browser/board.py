@@ -519,6 +519,15 @@ class AgileRun(Run):
         self.check(await page.evaluate("() => JSON.stringify(Artifact.edit.current())") == json.dumps({"item:2.3": {"estimate": 7}}, separators=(",", ":")),
                    "the number typed before Tab is not in the edits")
         self.check(await page.evaluate("() => Artifact.fill.untouched") is False, "the mark of an untouched field stayed after the redraw")
+        # typing on without a pause, while the page is still drawing after Tab
+        await page.focus("#ab-f-estimate")
+        await page.keyboard.press("ControlOrMeta+A")
+        await page.keyboard.type("8")
+        await page.keyboard.press("Tab")
+        await page.keyboard.type("12345", delay=4)
+        await page.wait_for_timeout(200)
+        got = await page.evaluate("() => document.activeElement.value")
+        self.check(got == "12345", "typing right after Tab gave %r in place of 12345" % got)
         await page.close()
 
     async def questions_keep_their_own(self):

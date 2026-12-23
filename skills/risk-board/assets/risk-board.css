@@ -42,4 +42,22 @@
 .rk-card select, .rk-card input { width: 100%; }
 .rk-error { margin: 0; font-size: 12px; font-weight: 600; }
 .rk-error:not(:empty)::before { content: "! "; }
+.rk-cell:focus-visible { outline: 2px solid var(--mark); outline-offset: 1px; }
+.rk-cell { user-select: none; }
+.rk-empty { margin: 0 0 8px; color: var(--ink-2); }
+.rk-remove { margin: 12px 0 0; font-size: 12px; }
+
+/* the strip in two rows: the counts with what was last added or removed, then the buttons and filters. The
+   first row has the height of its Undo, so that the matrix does not move when one appears */
+.strip:has(.rk-add) { flex-wrap: wrap; }
+.strip > #strip-figures:has(~ #strip-filters .rk-add) { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; min-height: 32px; }
+.strip > #strip-filters:has(.rk-add) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+.rk-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rk-say { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 13px; }
+.rk-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 620px) {
+  .strip > #strip-figures:has(~ #strip-filters .rk-add) { flex-wrap: wrap; white-space: normal; overflow: visible; }
+  .rk-say { flex-basis: 160px; }
+}
 @media (max-width: 480px) { .rk-box { padding: 8px; } }

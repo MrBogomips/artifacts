@@ -37,7 +37,8 @@
   function cell(m, type, p, i, risks) {
     const v = p * i, level = RB.level(m, v), threat = type === "threat";
     const key = threat ? `${mark(level)}<span class="data">${v}</span>` : `<span>${esc(t("lv_" + level))}</span> <span class="data">${v}</span>`;
-    return `<div class="rk-cell${threat ? " rk-" + level : ""}" title="${esc(`${t("lv_" + level)} ${v}`)}"><span class="rk-key">${key}</span>` +
+    const label = `${t(threat ? "ty_threat" : "ty_opportunity")}: ${t("cellName", { p, i })}`;
+    return `<div class="rk-cell${threat ? " rk-" + level : ""}" data-cell="${type}|${p}|${i}" tabindex="0" role="group" aria-label="${esc(label)}" title="${esc(`${t("lv_" + level)} ${v}`)}"><span class="rk-key">${key}</span>` +
       `<div class="rk-ids">${risks.filter((r) => r.probability === p && r.impact === i).map(chip).join("")}${risks.filter((r) => aimsAt(r, p, i)).map(targetMark).join("")}</div></div>`;
   }
 
@@ -63,12 +64,16 @@
     const live = byScore(risks.filter((r) => r.status !== "closed"));
     const rows = live.map((r) => `<tr tabindex="0" data-pick="risk:${esc(r.id)}"><td class="data">${esc(r.id)}</td><td>${esc(name(r))}` +
       `<div class="muted">${r.type === "opportunity" ? esc(t("ty_opportunity")) + " \u00b7 " : ""}${esc(r.owner || t("noOwner"))}</div></td><td>${levelText(m, r)}</td></tr>`).join("");
-    return `<section class="rk-box${wide ? " wide" : ""}"><h2>${esc(t("byScore"))}</h2>${rows ? `<table class="details wrap"><tbody>${rows}</tbody></table>` : `<p class="muted">${esc(t("none"))}</p>`}</section>`;
+    return `<section class="rk-box${wide ? " wide" : ""}"><h2>${esc(t("byScore"))}</h2>${rows ? `<table class="details wrap"><tbody>${rows}</tbody></table>` : `<p class="muted">${esc(nothing(m))}</p>`}</section>`;
   }
 
+  /* why a view is empty: no risk at all, or none under these filters */
+  const nothing = (m) => t(m.risks.length ? "none" : "noRisks");
+
+  /* a board with no opportunities yet shows the threats only; one with no risks, the empty matrix of threats */
   function matrixView(m, st) {
-    const risks = shown(m, st), opps = m.risks.some((r) => r.type === "opportunity"), threats = m.risks.some((r) => r.type === "threat");
-    return `${legend(m)}<div class="rk-top">${threats ? matrix(m, "threat", risks) : ""}${opps ? matrix(m, "opportunity", risks) : ""}${topList(m, risks, opps && threats)}</div>`;
+    const risks = shown(m, st), opps = m.risks.some((r) => r.type === "opportunity"), threats = !opps || m.risks.some((r) => r.type === "threat");
+    return `${m.risks.length ? "" : `<p class="rk-empty">${esc(t("noRisks"))}</p>`}${legend(m)}<div class="rk-top">${threats ? matrix(m, "threat", risks) : ""}${opps ? matrix(m, "opportunity", risks) : ""}${topList(m, risks, opps && threats)}</div>`;
   }
 
   function registerRow(m, r) {
@@ -83,7 +88,7 @@
   function registerView(m, st) {
     const risks = shown(m, st);
     const list = byScore(risks.filter((r) => r.status !== "closed")).concat(risks.filter((r) => r.status === "closed"));
-    if (!list.length) return `<p class="muted">${esc(t("none"))}</p>`;
+    if (!list.length) return `<p class="muted">${esc(nothing(m))}</p>`;
     const head = ["id", "risk", "assessment", "target", "response", "owner", "status"].map((k) => `<th>${esc(t(k))}</th>`).join("");
     return `<div class="rk-box scroll"><table class="details wrap rk-register"><thead><tr>${head}</tr></thead><tbody>${list.map((r) => registerRow(m, r)).join("")}</tbody></table></div>`;
   }
@@ -91,7 +96,7 @@
   /* the reviews due: what is not closed, overdue first, against the day the register describes */
   function reviewsView(m, st) {
     const risks = shown(m, st).filter((r) => r.status !== "closed").sort((a, b) => String(a.review || "9999").localeCompare(String(b.review || "9999")));
-    if (!risks.length) return `<p class="muted">${esc(t("none"))}</p>`;
+    if (!risks.length) return `<p class="muted">${esc(nothing(m))}</p>`;
     const soon = m.meta.date ? new Date(Date.parse(m.meta.date + "T00:00:00Z") + 30 * 86400000).toISOString().slice(0, 10) : "";
     const group = (r) => (!r.review ? "undated" : !m.meta.date ? "dated" : r.review < m.meta.date ? "overdue" : r.review <= soon ? "soon" : "later");
     return ["overdue", "soon", "later", "dated", "undated"].map((g) => {
@@ -103,5 +108,5 @@
     }).join("");
   }
 
-  window.RBV = { name, category, levelText, matrixView, registerView, reviewsView };
+  window.RBV = { name, category, levelText, match, matrixView, registerView, reviewsView };
 })();

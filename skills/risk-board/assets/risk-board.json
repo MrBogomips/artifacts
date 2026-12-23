@@ -6,6 +6,6 @@
   "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/save.js"],
   "styles": ["page/views.css"],
   "edits": {
-    "risk": {"list": "risks", "fields": ["probability", "impact", "targetProbability", "targetImpact", "strategy", "response", "owner", "status", "review"]}
+    "risk": {"list": "risks", "fields": ["type", "title", "risk", "category", "probability", "impact", "targetProbability", "targetImpact", "strategy", "response", "owner", "status", "raised", "review"], "add": true, "remove": true}
   }
 }

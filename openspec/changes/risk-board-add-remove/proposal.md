@@ -40,4 +40,4 @@ Dragging a risk to another cell; editing the scale, the levels and the categorie
 
 ## Impact
 
-`skills/risk-board/`, its tests, `AGENTS.md`, manifest. The shared files only if a defect is found.
+`skills/risk-board/`, its tests, `AGENTS.md`, manifest. In the shared page, a defect found on the way: what was typed right after Tab, while the page was still drawing, was lost or mixed up on every editable page.

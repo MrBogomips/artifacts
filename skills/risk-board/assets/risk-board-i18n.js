@@ -5,7 +5,11 @@
   window.Artifact.dict({
     it: {
       vMatrix: "Matrice", vRegister: "Registro", vReviews: "Revisioni", decide: "Da decidere", info: "Info", nothing: "Nessun punto aperto.",
-      hint: "Clicca un rischio per vederne la scheda, cambiare la valutazione e la risposta, e commentarlo.",
+      hint: "Clicca un rischio per la scheda e il commento. Doppio clic su un punto vuoto della matrice per aggiungerne uno; Canc rimuove quello selezionato dalla tastiera.",
+      add: "Aggiungi", remove: "Rimuovi", newThreat: "Nuova minaccia", newOpportunity: "Nuova opportunità", addedSaid: "{name}: aggiunto",
+      removedSaid: "{name}: rimosso", backSaid: "{name}: ripristinato", savedSaid: "Salvato: Annulla riparte da qui",
+      closedStays: "Per ritirare un rischio impostalo su Chiuso: resta nel registro.", noRisks: "Ancora nessun rischio: usa + Minaccia o + Opportunità.",
+      required: "è obbligatorio.", badStrategy: "{id}: la strategia non è di questo tipo.", title: "Titolo", type: "Tipo", cellName: "probabilità {p}, impatto {i}",
       threats: "Minacce", opps: "Opportunità", ty_threat: "Minaccia", ty_opportunity: "Opportunità",
       probability: "Probabilità", impact: "Impatto", score: "Punteggio", level: "Livello",
       lv_low: "Basso", lv_medium: "Medio", lv_high: "Alto",
@@ -26,7 +30,11 @@
       f_accept: "Minacce alte accettate", f_occurred: "Verificati senza risposta" },
     en: {
       vMatrix: "Matrix", vRegister: "Register", vReviews: "Reviews", decide: "To decide", info: "Info", nothing: "Nothing open.",
-      hint: "Click a risk to see its card, change the assessment and the response, and comment on it.",
+      hint: "Click a risk for its card and to comment. Double click an empty part of the matrix to add one; Delete removes the focused one.",
+      add: "Add", remove: "Remove", newThreat: "New threat", newOpportunity: "New opportunity", addedSaid: "{name} added",
+      removedSaid: "{name} removed", backSaid: "{name} is back", savedSaid: "Saved: Undo starts again from here",
+      closedStays: "To retire a risk, set it to Closed: it stays in the register.", noRisks: "No risks yet: use + Threat or + Opportunity.",
+      required: "it is required.", badStrategy: "{id}: the strategy is not of this type.", title: "Title", type: "Type", cellName: "probability {p}, impact {i}",
       threats: "Threats", opps: "Opportunities", ty_threat: "Threat", ty_opportunity: "Opportunity",
       probability: "Probability", impact: "Impact", score: "Score", level: "Level",
       lv_low: "Low", lv_medium: "Medium", lv_high: "High",

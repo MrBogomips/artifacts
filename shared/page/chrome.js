@@ -39,9 +39,10 @@
   /* Put `content` (an HTML string or a node) into `box` and leave the control in use alone: a text field,
      a number or a range being edited makes the call a no-op (false); any other control that held the focus
      gets it back, found by its id or its data-pick. With A.fill.untouched (edit.js, after Tab) a text field
-     is drawn again as well. */
+     is drawn again as well, unless something was typed in it meanwhile. */
   A.fill = function (box, content) {
     var a = document.activeElement, inside = !!a && a !== box && box.contains(a);
+    if (inside && A.fill.untouched && a.value !== a.defaultValue && a.matches('textarea, input[type=text], input[type=number], input[type=search]')) return false;
     if (inside && !A.fill.untouched && a.matches('textarea, input[type=range], input[type=search], input[type=number]')) return false;
     var id = inside && a.id, key = inside && a.getAttribute('data-pick');
     /* the same text as last time: leave what is there (a press, a scroll position, a typed value stay put) */

@@ -1,5 +1,5 @@
 ## 1. Risk board
-- [ ] 1.1 Add, write, remove, undo; tests; `model.md`, `SKILL.md`, README
+- [x] 1.1 Add, write, remove, undo; tests; `model.md`, `SKILL.md`, README
 
 ## 2. Checks
 - [ ] 2.1 Visual review of the risk board, one pass; code review; skill review

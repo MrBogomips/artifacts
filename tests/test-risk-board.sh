@@ -18,8 +18,9 @@ expect unknown-category '"category" names category "b", which does not exist'
 expect bad-scale '"scale" must be a whole number from 3 to 10'
 expect levels-reversed 'medium (20) must be lower than high (10)'
 expect long-response '"response" is longer than 2000 characters'
+expect long-statement '"risk" is longer than 2000 characters'
 expect markup-in-text 'contains markup'
-expect no-risks '"risks" must not be empty'
+expect no-risks '"risks" is required'
 
 example_is_valid skills/risk-board/references/model.md
 

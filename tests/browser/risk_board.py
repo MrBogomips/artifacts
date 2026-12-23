@@ -7,7 +7,7 @@ On its own: Italian and English, the three views, no board part, no sideways scr
 (the sample and a scale of ten with many marks in one cell), a date typed by keyboard. On the simulated
 board of board.py: comment, edits (a select, a text the send keys take while it is typed), the answer value
 and what read_back.py makes of it, the held answer confirmed and restored by a reload, a hostile answer
-dropped, a closed session locking the card. Exit status: 0 all pass, 1 failures.
+dropped, a closed session locking the card. Adding and removing risks: risk_board_edit.py. Exit status: 0 all pass, 1 failures.
 """
 import asyncio
 import json
@@ -17,6 +17,7 @@ import tempfile
 import threading
 
 from board import HOST, LAUNCH_FLAGS, ROOT, Handler, Run, Server, build, state
+from risk_board_edit import EMPTY, STEPS, Edits
 
 sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
 import read_back  # noqa: E402
@@ -27,7 +28,7 @@ TEN = os.path.join(ROOT, "tests", "fixtures", KIND, "valid", "scale-ten.risks.js
 CHORD = "Meta+Shift+Enter" if sys.platform == "darwin" else "Control+Shift+Enter"
 
 
-class RiskRun(Run):
+class RiskRun(Edits, Run):
     """HTML views, no drawing: board.py's drawing checks are replaced."""
 
     async def wait_drawn(self, frame):
@@ -189,7 +190,7 @@ class RiskRun(Run):
 
     async def hostile(self):
         edits = {"risk:R-004": {"impact": "4", "probability": 9, "owner": "<img src=x onerror=window.__x=1>", "strategy": "exploit",
-                                "status": None, "review": "tomorrow", "title": "x"}, "risk:nope": {"impact": 1}, "constructor:x": {"impact": 1}}
+                                "status": None, "review": "tomorrow", "title": "<b>x</b>", "type": "opportunity"}, "risk:nope": {"impact": 1}, "constructor:x": {"impact": 1}}
         page, frame = await self.host()
         await page.evaluate("s => window.send(s)", state(held={"value": {"decision": "changes", "comments": [], "edits": edits}, "summary": "x"}))
         await page.wait_for_timeout(250)
@@ -207,7 +208,7 @@ async def main_async(keep):
         italian["meta"]["lang"] = "it"
         with open(os.path.join(tmp, "italian.risks.json"), "w", encoding="utf-8") as fh:
             json.dump(italian, fh)
-        for name, model in (("sample", SAMPLE), ("ten", TEN), ("italian", os.path.join(tmp, "italian.risks.json"))):
+        for name, model in (("sample", SAMPLE), ("ten", TEN), ("italian", os.path.join(tmp, "italian.risks.json")), ("empty", EMPTY)):
             failure = build(KIND, os.path.join(tmp, "pages", name + ".html"), model)
             if failure:
                 return ["%s: build failed: %s" % (name, failure)]
@@ -229,7 +230,7 @@ async def main_async(keep):
                 finally:
                     await context.close()
                 return run.failures + ["%s: page error: %s" % (KIND, e) for e in run.errors]
-            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "board", "hostile")))
+            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "board", "hostile") + STEPS))
             await browser.close()
         server.shutdown()
     return [problem for problems in found for problem in problems]

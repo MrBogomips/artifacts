@@ -1,6 +1,6 @@
 # Risk board model (`<name>.risks.json`)
 
-One JSON object. `meta.title` and at least one entry of `risks` are required. In the shapes below `?` marks
+One JSON object. `meta.title` and the list `risks` are required; the list may be empty. In the shapes below `?` marks
 an optional field. Ids are short strings of letters, digits, `.`, `_`, `-`, unique within their list. Dates
 are `YYYY-MM-DD`. Unknown fields are kept and ignored. Texts hold no markup. Score and level are computed:
 never write them in the model.
@@ -31,6 +31,7 @@ Risk: `{id, type, risk, title?, category?, probability, impact, targetProbabilit
 - `status` **required**: `open`, `occurred` (it happened and is being handled) or `closed` (kept in the
   register, not on the matrix).
 - `raised`, `review`: dates.
+- `risk`, `title`, `category`, `response` and `owner` hold at most 2000 characters each.
 
 ## From a risk register table
 
@@ -42,7 +43,7 @@ at 1 does not fit: ask the user.
 ## What the validator says
 
 Errors (no page): a missing required field, a repeated id, a value outside its list or the scale, a strategy
-that does not fit the type, an unknown category, a response or owner over 2000 characters, an unreal date, thresholds out of order, markup.
+that does not fit the type, an unknown category, a text over 2000 characters, an unreal date, thresholds out of order, markup.
 Warnings (page drawn, also listed on the page under "To decide"):
 
 - an open threat of high level with no response, or no owner;
