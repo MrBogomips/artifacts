@@ -42,18 +42,34 @@
     return { start, end: n ? addUnits(start, n, snap) - 1 : start + bar.end - bar.start };
   }
 
-  function move(bar, delta, snap) {
-    return delta ? placed(bar, snapTo(bar.start + delta, snap), snap) : { start: bar.start, end: bar.end };
+  const FIRST = dayOf("1990-01-01"), LAST = dayOf("2199-12-31"); /* what the validator takes */
+  const same = (bar) => ({ start: bar.start, end: bar.end });
+  /* a bar past the first or the last day stops there, its length kept */
+  function within(next) {
+    const over = Math.max(0, next.end - LAST) || Math.min(0, next.start - FIRST);
+    return { start: next.start - over, end: next.end - over };
   }
-  /* one end by `delta` days; the other stays, and one unit is the shortest length */
+
+  function move(bar, delta, snap) {
+    const unit = addUnits(bar.start, 1, snap) - bar.start;
+    if (Math.abs(delta) < unit / 2) return same(bar);
+    return within(placed(bar, snapTo(bar.start + delta, snap), snap));
+  }
+  /* one end by `delta` days; the other stays and one unit is the shortest length. The end taken never moves
+     against the gesture: a bar already shorter than a unit is not lengthened by shortening it */
   function resize(bar, edge, delta, snap) {
-    if (!delta) return { start: bar.start, end: bar.end };
-    if (edge === "start") return { start: Math.min(snapTo(bar.start + delta, snap), addUnits(bar.end + 1, -1, snap)), end: bar.end };
-    return { start: bar.start, end: Math.max(snapTo(bar.end + 1 + delta, snap), addUnits(bar.start, 1, snap)) - 1 };
+    if (!delta) return same(bar);
+    const pick = (now, wanted) => (delta > 0 ? Math.max(now, wanted) : Math.min(now, wanted));
+    if (edge === "start") {
+      const wanted = Math.min(snapTo(bar.start + delta, snap), addUnits(bar.end + 1, -1, snap));
+      return { start: Math.max(FIRST, pick(bar.start, wanted)), end: bar.end };
+    }
+    const wanted = Math.max(snapTo(bar.end + 1 + delta, snap), addUnits(bar.start, 1, snap)) - 1;
+    return { start: bar.start, end: Math.min(LAST, pick(bar.end, wanted)) };
   }
   /* one press of an arrow: the bar, or one of its ends, onto the next boundary */
   function step(bar, what, dir, snap) {
-    if (what === "move") return placed(bar, next(bar.start, dir, snap), snap);
+    if (what === "move") return within(placed(bar, next(bar.start, dir, snap), snap));
     const from = what === "start" ? bar.start : bar.end + 1;
     return resize(bar, what, next(from, dir, snap) - from, snap);
   }

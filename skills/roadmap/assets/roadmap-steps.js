@@ -13,16 +13,18 @@
   };
   const holds = (x, after) => !!x && Object.keys(after).every((f) => (x[f] === undefined ? null : x[f]) === after[f]);
 
+  /* forget every step of an element: its change was undone in the list of changes */
+  function forget(key) {
+    for (let i = steps.length - 1; i >= 0; i--) if (steps[i].key === key) steps.splice(i, 1);
+    if (run === key) run = null;
+  }
+
+  /* drop the elements that no longer hold what the steps together set (a held answer adopted, a change
+     undone elsewhere) */
   function prune(model) {
-    const seen = new Set(), gone = new Set();
-    for (let i = steps.length - 1; i >= 0; i--) {
-      const s = steps[i];
-      if (seen.has(s.key)) continue;
-      seen.add(s.key);
-      if (!holds(element(model, s.key), s.after)) gone.add(s.key);
-    }
-    for (let i = steps.length - 1; i >= 0; i--) if (gone.has(steps[i].key)) steps.splice(i, 1);
-    if (gone.size) run = null;
+    const latest = new Map();
+    steps.forEach((s) => latest.set(s.key, Object.assign(latest.get(s.key) || {}, s.after)));
+    latest.forEach((after, key) => { if (!holds(element(model, key), after)) forget(key); });
     return steps.length;
   }
 
@@ -42,6 +44,12 @@
     if (arrows && run === key && last) {
       Object.keys(before).forEach((f) => { if (!(f in last.before)) last.before[f] = before[f]; });
       Object.assign(last.after, after);
+      /* back where the run began: nothing to take back */
+      if (Object.keys(last.before).every((f) => last.before[f] === last.after[f])) {
+        steps.pop();
+        run = null;
+        return true;
+      }
     } else steps.push({ key, before, after });
     run = arrows ? key : null;
     return true;
@@ -56,5 +64,5 @@
     return step.key;
   }
 
-  RM.steps = { take, back, prune, count: () => steps.length, endRun: () => { run = null; } };
+  RM.steps = { take, back, prune, forget, count: () => steps.length, endRun: () => { run = null; } };
 })();

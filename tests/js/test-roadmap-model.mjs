@@ -61,3 +61,32 @@ test("steps are taken back in turn, a run of arrows at once, and dropped when un
   RM.steps.back(m, change);
   assert.equal(m.milestones[0].lane, null);
 });
+
+const fresh = () => {
+  RM.steps.forget("item:constructor");
+  const m = model(), x = m.items[0];
+  return { m, x, key: "item:constructor", change: (p) => { Object.assign(x, p["item:constructor"]); return true; } };
+};
+
+test("undone in the list of changes, an element keeps no step, also when its last one still holds", () => {
+  const { m, x, key, change } = fresh();
+  RM.steps.take(m, key, { end: "2027-01-31" }, change);
+  RM.steps.take(m, key, { start: "2027-01-11" }, change);
+  RM.steps.take(m, key, { start: "2027-01-04" }, change);
+  x.end = "2027-01-17"; /* what the Changes tab does: back to the model */
+  assert.equal(RM.steps.prune(m), 0);
+  RM.steps.take(m, key, { end: "2027-01-31" }, change);
+  RM.steps.forget(key);
+  assert.equal(RM.steps.count(), 0);
+});
+
+test("a run of arrows that returns to where it began leaves no step", () => {
+  const { m, key, change } = fresh();
+  RM.steps.take(m, key, { end: "2027-01-24" }, change);
+  RM.steps.endRun();
+  RM.steps.take(m, key, { start: "2027-01-11", end: "2027-01-31" }, change, true);
+  RM.steps.take(m, key, { start: "2027-01-04", end: "2027-01-24" }, change, true);
+  assert.equal(RM.steps.count(), 1);
+  RM.steps.take(m, key, { end: "2027-01-31" }, change, true);
+  assert.equal(RM.steps.count(), 2);
+});

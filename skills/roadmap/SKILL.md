@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Build a roadmap as one self-contained HTML page: a simple Gantt of initiatives on lanes over months and quarters, with milestones and today, where the reader drags the bars to move them, lengthen and shorten them or put them on another lane. Use when the user asks for a roadmap, a timeline or plan by quarter of initiatives, workstreams or releases, or wants a Gantt they can adjust by hand. Also use to change a roadmap made earlier (a .roadmap.json file) or to read back what a person changed on its page. Not for dependencies, a critical path or computed dates (schedule), sprints, a backlog or people's load (agile-board), risks (risk-board), a report to a sponsor (status-report), or a roadmap kept as a written document or Markdown file."
+description: "Build a roadmap as one self-contained HTML page: a simple Gantt of initiatives on lanes over months and quarters, with milestones and today, where the reader drags the bars to move them, lengthen and shorten them or put them on another lane. Use when the user asks for a roadmap, a product roadmap, a timeline or plan by quarter of initiatives, themes or workstreams, or a simple Gantt to adjust by hand. Also use to change a roadmap made earlier (a .roadmap.json file) or to read back what a person changed on its page. Not for a plan with durations, dependencies or a critical path (schedule), epics, stories, sprints and releases or people's load (agile-board), risks (risk-board), a report to a sponsor (status-report), or a roadmap kept as a written document or Markdown file."
 ---
 
 # Roadmap
@@ -12,7 +12,7 @@ You write one JSON model; one command validates it and writes the page. Never wr
 1. **Read the format**, `${CLAUDE_PLUGIN_ROOT}/skills/roadmap/references/model.md`, once, before writing the first model.
 2. **Write the model** `<name>.roadmap.json`, the only file you write by hand, where the user says or in `./roadmap/`, with `<name>` taken from the subject.
    - Take lanes, initiatives, dates and milestones from the user's sources. Keep their ids and names.
-   - Never invent dates: ask, or state in `meta.notes` what you assumed (a quarter given as a quarter is its first and last day).
+   - Never invent dates: ask, or state in `meta.notes` what you assumed. A quarter or a month given as such runs from its first to its last day.
    - Set `meta.today` to the day the plan is looked at. `meta.lang` is the page's language, `it` by default; use `en` when the user writes in English or asks for it.
 3. **Produce the page:**
    ```
@@ -33,4 +33,4 @@ You write one JSON model; one command validates it and writes the page. Never wr
 
 ## Review in AskStage
 
-Write the page with `--out .askstage/pages/<name>.html` and list it for one question. The reader can move the bars before deciding, and both decisions carry the edits. The answer's value is `{decision: "approve" | "changes", comments: [{key, element, text}], edits: {"item:<id>": {field: value}}}`; `key` names the element (`item:<id>`, `milestone:<id>`). Save the value to a file and apply it with `read_back.py`, which checks it; then apply the comments to the model, produce the page again and declare it again.
+Write the page with `--out .askstage/pages/<name>.html` and list it for one question. The reader can move the bars before deciding, and both decisions carry the edits. The answer's value is `{decision: "approve" | "changes", comments: [{key, element, text}], edits: {"item:<id>": {field: value}}}`; a `key`, of a comment or of an edit, is `item:<id>` or `milestone:<id>`. Save the value to a file and apply it with `read_back.py`, which checks it; then apply the comments to the model, produce the page again and declare it again.

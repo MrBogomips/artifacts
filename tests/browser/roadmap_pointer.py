@@ -88,7 +88,7 @@ async def dropping(page):
     await drag(page, "item:R-09", 14)
     moved = await data(page, "item:R-09")
     check("a drag moves both ends by two weeks", (moved["start"], moved["end"]) == ("2027-03-15", "2027-05-09"), moved)
-    check("the drop picks the bar", "is-picked" in await bar(page, "item:R-09").get_attribute("class"))
+    check("the drop leaves the panel closed", not await page.locator("#panel").is_visible())
     await page.click("#rm-undo")
     check("Undo takes the drag back", await data(page, "item:R-09") == before and await edits(page) == {}, await edits(page))
 

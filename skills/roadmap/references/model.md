@@ -19,7 +19,7 @@ markup. Dates are `YYYY-MM-DD` from 1990 to 2199, and both ends of an initiative
 
 ## Rules
 
-- Ids are unique within their list.
+- Ids are letters, digits, `.`, `_` and `-`, unique within their list.
 - `items[].lane` and `milestones[].lane` name a lane of the model.
 - `end` is not before `start`, for an initiative and for the period.
 

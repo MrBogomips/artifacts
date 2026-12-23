@@ -19,9 +19,10 @@
       (marks ? `<tbody><tr><th class="rm-group g-neutral" colspan="6">${esc(t("milestones"))}</th></tr>${marks}</tbody>` : "") + `</table></div>`;
   }
 
-  function figures(d) {
+  function figures(d, line) {
     return `<span class="rm-fig"><b>${d.items.length}</b> ${esc(t("initiativesN"))}</span><span class="rm-fig"><b>${d.milestones.length}</b> ${esc(t("milestonesN"))}</span>` +
-      (d.meta.today ? `<span class="muted">${esc(t("today"))} ${esc(A.date(d.meta.today))}</span>` : "");
+      (d.meta.today ? `<span class="muted">${esc(t("today"))} ${esc(A.date(d.meta.today))}</span>` : "") +
+      (line ? `<span class="rm-say" id="rm-say">${esc(line)}</span>` : "");
   }
 
   function filters(d, st, steps) {

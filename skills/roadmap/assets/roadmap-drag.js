@@ -45,8 +45,8 @@
     function target() {
       const rect = g.chart.getBoundingClientRect(), dx = g.px - rect.left - g.from, delta = Math.round(dx / g.l.ppd);
       const snap = g.alt ? "day" : host.snap(), mode = g.item ? g.mode : "move";
-      let next = g.item ? (mode === "move" ? RM.move(g.bar, delta, snap) : RM.resize(g.bar, mode, delta, snap))
-        : { start: g.bar.start + delta, end: g.bar.start + delta }; /* a milestone is a day, taken by the day */
+      const next = g.item ? (mode === "move" ? RM.move(g.bar, delta, snap) : RM.resize(g.bar, mode, delta, snap))
+        : RM.move(g.bar, delta, "day"); /* a milestone is a day, taken by the day */
       const y = g.py - rect.top;
       const row = mode === "move" ? g.l.rows.find((r) => y >= r.top && y < r.top + r.height && (r.lane || !g.item)) : null;
       return { dx, next, lane: row ? (row.lane ? row.lane.id : "") : g.lane, row };
@@ -93,6 +93,7 @@
 
     function move(ev) {
       if (!g || ev.pointerId !== g.id) return;
+      if (!ev.buttons) { down(); return; } /* the release was never seen: the drag ends, nothing is set */
       g.px = ev.clientX;
       g.py = ev.clientY;
       g.alt = ev.altKey;
@@ -138,8 +139,8 @@
     document.getElementById("drawing").addEventListener("pointerdown", begin); /* under #frame, so before its pan */
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", drop);
-    document.addEventListener("pointercancel", down);
-    document.addEventListener("lostpointercapture", (ev) => { if (g && g.on && ev.target === g.el) down(); });
+    document.addEventListener("pointercancel", (ev) => { if (g && ev.pointerId === g.id) down(); });
+    document.addEventListener("lostpointercapture", (ev) => { if (g && g.on && ev.pointerId === g.id && ev.target === g.el) down(); });
     document.addEventListener("click", (ev) => { if (swallow) { ev.stopPropagation(); ev.preventDefault(); swallow = false; } }, true);
     document.addEventListener("keydown", (ev) => {
       if (!g || !g.on) return;

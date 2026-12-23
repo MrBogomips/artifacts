@@ -67,3 +67,33 @@ test("how long a bar is, in weeks", () => {
   assert.equal(M.weeks(bar("2026-12-07", "2026-12-20")), 2);
   assert.equal(M.weeks(bar("2026-12-07", "2026-12-16")), 1.4);
 });
+
+test("an end never moves against the gesture: a bar shorter than one unit is not lengthened by shortening it", () => {
+  const short = bar("2027-05-05", "2027-05-07");
+  for (const snap of ["week", "month"]) {
+    is(M.step(short, "end", -1, snap), "2027-05-05", "2027-05-07");
+    is(M.step(short, "start", 1, snap), "2027-05-05", "2027-05-07");
+    is(M.resize(short, "end", -1, snap), "2027-05-05", "2027-05-07");
+    is(M.resize(short, "start", 1, snap), "2027-05-05", "2027-05-07");
+  }
+  is(M.resize(short, "end", -1, "day"), "2027-05-05", "2027-05-06");
+  is(M.resize(bar("2026-12-07", "2026-12-15"), "end", 1, "week"), "2026-12-07", "2026-12-15");
+  is(M.resize(bar("2026-12-09", "2026-12-20"), "start", -1, "week"), "2026-12-07", "2026-12-20");
+});
+
+test("under half a unit of movement the dates stay, also off the unit borders", () => {
+  is(M.move(bar("2026-12-02", "2026-12-09"), 3, "week"), "2026-12-02", "2026-12-09");
+  is(M.move(bar("2026-12-02", "2026-12-09"), -3, "week"), "2026-12-02", "2026-12-09");
+  is(M.move(bar("2026-12-02", "2026-12-09"), 4, "week"), "2026-12-07", "2026-12-14");
+  is(M.move(bar("2026-12-10", "2027-01-09"), 14, "month"), "2026-12-10", "2027-01-09");
+});
+
+test("at the first and the last day the validator takes, a bar stops", () => {
+  const last = bar("2199-12-20", "2199-12-29"), first = bar("1990-01-03", "1990-01-12");
+  is(M.move(last, 40, "day"), "2199-12-22", "2199-12-31");
+  is(M.move(first, -40, "week"), "1990-01-01", "1990-01-10");
+  is(M.step(bar("2199-12-01", "2199-12-31"), "move", 1, "month"), "2199-12-01", "2199-12-31");
+  is(M.resize(last, "end", 40, "month"), "2199-12-20", "2199-12-31");
+  is(M.resize(first, "start", -40, "month"), "1990-01-01", "1990-01-12");
+  is(M.step(bar("1990-01-01", "1990-01-12"), "move", -1, "week"), "1990-01-01", "1990-01-12");
+});

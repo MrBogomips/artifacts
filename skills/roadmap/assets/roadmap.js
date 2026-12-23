@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const A = window.Artifact, RM = (window.RM = window.RM || {}), t = (k, v) => A.t(k, v);
-  const st = { zoom: "", snap: "", layout: null, first: null, width: 0, opened: false };
+  const st = { zoom: "", snap: "", layout: null, first: null, width: 0, opened: false, said: "" };
   let now = null, picked = null, follow = null, live = null;
 
   const derive = (m) => {
@@ -27,18 +27,29 @@
     live.textContent = text;
   }
 
-  const describe = (key) => {
-    const x = (key.startsWith("item:") ? A.model.items : A.model.milestones).find((e) => e.id === key.slice(key.indexOf(":") + 1));
-    const lane = A.model.lanes.find((l) => l.id === x.lane);
-    return `${x.name}, ${x.start ? RM.range(x.start, x.end) : A.date(x.date)}, ${lane ? lane.name : t("wholePlan")}`;
+  const element = (key) => (key.startsWith("item:") ? A.model.items : A.model.milestones).find((e) => e.id === key.slice(key.indexOf(":") + 1));
+  /* the element's name and dates, and its lane when that is what changed */
+  const describe = (key, moved) => {
+    const x = element(key), lane = A.model.lanes.find((l) => l.id === x.lane);
+    return `${x.name}, ${x.start ? RM.range(x.start, x.end) : A.date(x.date)}${moved ? ", " + (lane ? lane.name : t("wholePlan")) : ""}`;
   };
 
+  /* what happened, for a screen reader and in the strip, where it takes the place of the line on how it works */
+  function tell(text) {
+    say(text);
+    st.said = text;
+    const line = document.getElementById("rm-say");
+    if (line) line.textContent = text;
+  }
+
   function set(key, patch, arrows) {
-    if (!RM.steps.take(A.model, key, patch, change, arrows)) {
-      if (A.edit.refused()) say(A.edit.refused());
+    let refused = false;
+    const asked = (patches) => { const ok = change(patches); refused = !ok; return ok; };
+    if (!RM.steps.take(A.model, key, patch, asked, arrows)) {
+      if (refused) say(A.edit.refused()); /* nothing to change is no refusal, and an old reason is not said */
       return false;
     }
-    say(describe(key));
+    tell(describe(key, "lane" in patch));
     stepsShown();
     return true;
   }
@@ -50,10 +61,16 @@
   }
 
   function undo() {
-    const key = RM.steps.back(A.model, change);
-    if (key) say(describe(key));
+    const before = A.model;
+    const key = RM.steps.back(before, change);
+    if (!key) return stepsShown();
+    const was = (key.startsWith("item:") ? before.items : before.milestones).find((e) => e.id === key.slice(key.indexOf(":") + 1));
+    tell(describe(key, was.lane !== element(key).lane));
     stepsShown();
   }
+
+  /* an open panel shows the element being changed; a closed one stays closed */
+  const follows = (key) => { if (A.panel.isOpen()) A.hl.pick(key); };
 
   /* ---------- the arrows on a focused bar ---------- */
 
@@ -80,6 +97,7 @@
       const key = el.getAttribute("data-pick");
       follow = key;
       set(key, arrow(ev, key), true);
+      follows(key);
     } else if (!["Shift", "Alt", "Control", "Meta"].includes(ev.key)) RM.steps.endRun();
   }, true);
   document.addEventListener("pointerdown", () => RM.steps.endRun(), true);
@@ -93,13 +111,15 @@
     if (!x) return;
     let v = el.value.trim() === "" ? null : el.value.trim();
     const was = x[field] === undefined ? null : x[field];
-    if (field === "status" && v === "planned" && was === null) v = null;
+    /* the default status, where the model says none, is no change */
+    const base = A.base.items.find((i) => `item:${i.id}` === picked);
+    if (field === "status" && v === "planned" && base && base.status === undefined) v = null;
     if (v === was) return;
     const box = document.getElementById("rm-error");
-    const ok = A.edit.accepts(picked, field, v) && set(picked, { [field]: v });
-    if (ok) return;
+    const taken = A.edit.accepts(picked, field, v);
+    if (taken && set(picked, { [field]: v })) return;
     el.value = was === null ? (field === "status" ? "planned" : "") : was;
-    if (box) box.textContent = A.edit.refused() || t("badValue", { field: t(field) });
+    if (box) box.textContent = taken ? A.edit.refused() : t("badValue", { field: t(field) });
   }
 
   const field = (ev) => (ev.target.dataset && ev.target.dataset.edit ? ev.target : null);
@@ -113,6 +133,11 @@
   document.addEventListener("focusout", (ev) => { if (field(ev) && ev.target.type === "date") commit(ev.target); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && field(ev) && /^(date|text)$/.test(ev.target.type)) commit(ev.target); });
   document.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest("#rm-undo")) undo(); });
+  /* before the list of changes undoes an element (capture): its steps go with it */
+  document.addEventListener("click", (ev) => {
+    const button = ev.target.closest && ev.target.closest("[data-undo]");
+    if (button && !button.disabled) RM.steps.forget(button.getAttribute("data-undo"));
+  }, true);
 
   /* ---------- where the view stands ---------- */
 
@@ -149,7 +174,7 @@
   }, 0));
 
   RM.drag({ layout: () => st.layout, snap: () => st.snap, picked: () => picked,
-    drop: (key, patch) => { set(key, patch); A.hl.pick(key); } });
+    drop: (key, patch) => { set(key, patch); follows(key); } });
 
   const labels = RM.labels(() => now);
   A.edit.accepts = (key, f, v) => RM.accepts(A.base, key, f, v);
@@ -163,7 +188,7 @@
     panels: [{ id: "decide", order: 10, label: (d) => `${t("decide")} (${d.findings.length})`, draw: () => RM.findingsPanel(now) },
       { id: "info", order: 60, label: () => t("info"), draw: () => RM.info(now) }],
     open: (d) => (d.findings.length && window.innerWidth > 1100 ? "decide" : null),
-    figures: (d) => RM.figures(d),
+    figures: (d) => RM.figures(d, A.view.view === "roadmap" ? st.said || (A.board.locked() ? "" : t(window.matchMedia("(pointer: coarse)").matches ? "howTouch" : "howDrag")) : ""),
     filters: (d) => (A.view.view === "roadmap" ? RM.filters(d, st, RM.steps.count()) : ""),
     meta: (d) => d.meta.project || "",
     hint: () => t("how"),

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const A = window.Artifact, RM = (window.RM = window.RM || {}), esc = (s) => A.esc(s), t = (k, v) => A.t(k, v);
-  const LINE = 30, PAD = 6, CHAR = 6.4, BESIDE = 14, MARGIN = 12; /* a line of bars; a character of a bar's name; the gap to a name beside */
+  const LINE = 30, PAD = 6, CHAR = 6.4, BESIDE = 14, MARGIN = 12, WIDE = 40; /* a bar this wide shows its handles at rest */ /* a line of bars; a character of a bar's name; the gap to a name beside */
   const SPAN = { year: 366, quarter: 92, month: 31 };
   const READABLE = 1.1; /* pixels a day, below which a whole period in the width cannot be read */
 
@@ -81,7 +81,7 @@
 
   function bar(row, b) {
     const i = b.item, top = row.top + PAD / 2 + b.line * LINE;
-    return `<div class="rm-item g-${row.lane.group}" data-pick="item:${esc(i.id)}" tabindex="0" role="button" aria-label="${esc(about(i))}" title="${esc(about(i))}"` +
+    return `<div class="rm-item${b.width >= WIDE ? " wide" : ""} g-${row.lane.group}" data-pick="item:${esc(i.id)}" tabindex="0" role="button" aria-label="${esc(about(i))}" title="${esc(about(i))}"` +
       ` style="left:${b.left}px;top:${top}px;width:${b.width}px">${grip("start")}` +
       (b.inside ? `<span class="rm-label">${mark(i.status)}<span>${esc(i.name)}</span></span>`
         : `<span class="rm-label beside${b.before ? " before" : ""}">${mark(i.status)}<span>${esc(i.name)}</span></span>`) +
@@ -94,6 +94,12 @@
       ` title="${esc(x.name + " · " + A.date(x.date))}" style="left:${m.left}px;top:${top}px"><i class="rm-diamond"></i><span>${esc(x.name)}</span></div>`;
   }
 
+  function legend(d) {
+    const key = (sign, label) => `<span class="status-line">${sign}${esc(label)}</span>`;
+    return `<div class="rm-legend">${RM.STATUSES.map((s) => key(mark(s), t("st_" + s))).join("")}${key('<i class="rm-diamond g-neutral"></i>', t("milestone"))}` +
+      `${d.meta.today ? key('<i class="rm-key-today"></i>', t("today")) : ""}</div>`;
+  }
+
   function view(d, st, width) {
     const l = layout(d, st, width), ax = axis(l);
     st.layout = l;
@@ -101,8 +107,8 @@
     const lanes = l.rows.map((r) => `<div class="rm-lane" data-lane="${r.lane ? esc(r.lane.id) : ""}" style="top:${r.top}px;height:${r.height}px"></div>`).join("");
     const things = l.rows.map((r) => r.bars.map((b) => bar(r, b)).join("") + r.marks.map((m) => milestone(r, m)).join("")).join("");
     const today = d.meta.today ? `<i class="rm-today" style="left:${l.x(RM.dayOf(d.meta.today) + 1)}px" title="${esc(t("today") + " " + A.date(d.meta.today))}"></i>` : "";
-    return `<div class="rm${A.board.locked() ? " locked" : ""}"><div class="rm-head"><div class="rm-corner">${esc(t("lane"))}</div><div class="rm-axis" style="width:${l.width}px">${ax.labels}</div></div>` +
-      `<div class="rm-body"><div class="rm-names">${names}</div><div class="rm-chart" style="width:${l.width}px;height:${l.height}px">${lanes}${ax.grid}${today}${things}</div></div></div>`;
+    return `<div class="rm-view"><div class="rm${A.board.locked() ? " locked" : ""}"><div class="rm-head"><div class="rm-corner">${esc(t("lane"))}</div><div class="rm-axis" style="width:${l.width}px">${ax.labels}</div></div>` +
+      `<div class="rm-body"><div class="rm-names">${names}</div><div class="rm-chart" style="width:${l.width}px;height:${l.height}px">${lanes}${ax.grid}${today}${things}</div></div></div>${legend(d)}</div>`;
   }
 
   Object.assign(RM, { LINE, PAD, layout, chartView: view, mark, range });

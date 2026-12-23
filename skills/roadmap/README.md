@@ -16,11 +16,11 @@ The page opens in Italian unless the model says `"lang": "en"`.
 
 | The reader | What happens |
 |---|---|
-| Drags a bar | It moves in time, and onto another lane |
+| Drags a bar or a milestone | It moves in time, and onto another lane; a milestone always moves by the day |
 | Drags an edge | Only that end changes; one snap unit is the shortest length |
 | Holds Alt while dragging | Snaps by the day; otherwise by day, week or month as chosen |
 | Presses Esc while dragging | Everything stays as it was |
-| Uses the arrows on a focused bar | Moves it by one unit; Shift moves the end, Alt the start, up and down change lane |
+| Uses the arrows on a focused bar or milestone | Moves it by one unit, up and down change lane; on a bar Shift moves the end, Alt the start |
 | Presses Undo, or Ctrl/Cmd Z | Takes back the last step |
 | Uses the card's fields | Sets name, lane, dates and status; a milestone's name, lane and date |
 

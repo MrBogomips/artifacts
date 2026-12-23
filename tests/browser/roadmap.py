@@ -42,6 +42,88 @@ async def keyboard(page):
     check("the bar keeps the focus", await page.evaluate("document.activeElement.getAttribute('data-pick')") == "item:R-12")
 
 
+async def pointers(browser, base):
+    """A move with no button held, another pointer's cancel, a drift onto another lane, the reasons of a refusal."""
+    page, frame = await board_page(browser, base)
+    p = Framed(page, frame)
+    undo = frame.locator("#rm-undo")
+    check("Undo is disabled with nothing to undo", await undo.is_disabled() and float(await undo.evaluate("e => getComputedStyle(e).opacity")) < 1)
+    b = await box(p, "item:R-09")
+    fire = ("(e, a) => e.dispatchEvent(new PointerEvent(a[0], {bubbles: true, isPrimary: true, pointerId: a[1], button: 0, buttons: a[2], "
+            "clientX: e.getBoundingClientRect().x + a[3], clientY: e.getBoundingClientRect().y + 11}))")
+    await bar(p, "item:R-09").evaluate(fire, ["pointerdown", 1, 1, 20])
+    await bar(p, "item:R-09").evaluate(fire, ["pointermove", 1, 0, 80])
+    check("a move with no button held does not drag", await frame.locator(".rm-ghost").count() == 0)
+    await page.mouse.move(b["x"] + 20, b["y"] + 11)
+    await page.mouse.down()
+    await page.mouse.move(b["x"] + 80, b["y"] + 11, steps=3)
+    await bar(p, "item:R-09").evaluate(fire, ["pointercancel", 77, 0, 0])
+    check("another pointer's cancel leaves the drag", await frame.locator(".rm-ghost").count() == 1)
+    await bar(p, "item:R-09").evaluate(fire, ["pointermove", 1, 0, 90])
+    check("a lost pointerup ends the drag and sets nothing", await frame.locator(".rm-ghost").count() == 0 and await edits(p) == {}, await edits(p))
+    await page.mouse.up()
+    b = await box(p, "item:R-07")
+    lane = await frame.locator('.rm-lane[data-lane="ops"]').bounding_box()
+    await drag(p, "item:R-07", 2, dy=lane["y"] + lane["height"] / 2 - b["y"])
+    got = await edits(p)
+    check("a drop on another lane with a small drift keeps the dates", got == {"item:R-07": {"lane": "ops"}}, got)
+    await bar(p, "item:R-13").click()
+    await frame.select_option("#rm-f-status", "active")
+    await page.wait_for_timeout(150)
+    await frame.select_option("#rm-f-status", "planned")
+    await page.wait_for_timeout(150)
+    check("the default status is no edit where the model had none", "item:R-13" not in await edits(p), await edits(p))
+    await frame.fill("#rm-f-end", "2027-01-01")
+    await frame.press("#rm-f-end", "Enter")
+    await page.wait_for_timeout(150)
+    order = await frame.inner_text("#rm-error")
+    await frame.fill("#rm-f-name", " ")
+    await frame.press("#rm-f-name", "Enter")
+    await page.wait_for_timeout(150)
+    name = await frame.inner_text("#rm-error")
+    check("each refusal says its own reason", "before" in order and "not a valid value" in name, (order, name))
+    halo = await frame.evaluate("[...document.querySelectorAll('.rm-label.beside, .rm-mile > span')].every((e) => "
+                                "getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')")
+    check("names beside bars hide the line of today behind them", halo)
+    await page.close()
+
+
+async def as_seen(browser, base):
+    """The panel, the line of the strip, the legend, the handles, the names when zoomed and the two shared marks."""
+    page, frame = await board_page(browser, base)
+    p = Framed(page, frame)
+    line = frame.locator("#rm-say")
+    check("the strip says how it works", "Drag a bar to move it" in await line.inner_text(), await line.inner_text())
+    keys = await frame.locator(".rm-legend").inner_text()
+    check("a legend names the status marks, the milestone and today", all(w in keys for w in ("Planned", "In progress", "Done", "At risk", "Late", "Milestone", "Today")), keys)
+    grip = "getComputedStyle(e.querySelector('[data-grip=end]'), '::after').opacity"
+    check("handles show faintly at rest on a wide bar", 0 < float(await bar(p, "item:R-01").evaluate("e => " + grip)) < 1)
+    await drag(p, "item:R-09", 14)
+    check("a drop does not open a closed panel", not await frame.locator("#panel").is_visible())
+    said = await line.inner_text()
+    check("after a drop the strip says the bar and its dates", "Customer service console" in said and "15 Mar 2027" in said and "Operations" not in said, said)
+    await bar(p, "item:R-02").click()
+    check("a click opens the panel", "Catalog and search" in await frame.inner_text("#panel"))
+    await drag(p, "item:R-12", 14)
+    check("an open panel follows the bar dropped", "Reporting" in await frame.inner_text("#pick-title"), await frame.inner_text("#panel"))
+    await bar(p, "item:R-03").focus()
+    await page.keyboard.press("ArrowRight")
+    await page.wait_for_timeout(150)
+    check("the card follows the bar the arrows move", await frame.inner_text("#pick-title") == "Cart and checkout"
+          and "is-picked" in await bar(p, "item:R-03").get_attribute("class"), await frame.inner_text("#pick-title"))
+    marks = await frame.evaluate("(() => { const t = getComputedStyle(document.querySelector('.rm-today')); "
+                                 "return [t.width, t.backgroundImage, getComputedStyle(document.documentElement).getPropertyValue('--stroke').trim()]; })()")
+    check("today is a dashed line of the stroke's width", marks[0] == marks[2] and "4px" in marks[1] and "7px" in marks[1], marks)
+    await frame.select_option("#rm-zoom", "month")
+    await page.wait_for_timeout(500)
+    seen = await frame.evaluate("(() => { const f = document.getElementById('frame'), bar = document.querySelector('[data-pick=\"item:R-03\"]'); "
+                                "f.scrollLeft += bar.getBoundingClientRect().left - f.getBoundingClientRect().left + 100; "
+                                "const l = bar.querySelector('.rm-label').getBoundingClientRect(), names = document.querySelector('.rm-names').getBoundingClientRect(); "
+                                "return [l.left, names.right, l.width, bar.getBoundingClientRect().right]; })()")
+    check("zoomed in, the name stays at the visible left edge of its bar", seen[0] >= seen[1] - 1 and seen[0] < seen[1] + 12 and seen[2] > 60, seen)
+    await page.close()
+
+
 async def keeps_scale(browser, base):
     """The first drop opens the panel: the bar stays where it was let go."""
     page, frame = await board_page(browser, base)
@@ -193,6 +275,11 @@ async def alone(browser, html, out, lang, width):
     small = await page.evaluate("[...document.querySelectorAll('#drawing *')].filter(e => e.firstChild && e.firstChild.nodeType === 3 "
                                 "&& parseFloat(getComputedStyle(e).fontSize) < 11).length")
     check("%s %d: no text under 11px" % (lang, width), small == 0, small)
+    over = await page.evaluate("[...document.querySelectorAll('.rm-label.beside')].filter((l) => { const r = document.createRange(); r.selectNodeContents(l); const a = r.getBoundingClientRect(), "
+                               "b = l.parentElement.getBoundingClientRect(); return a.left < b.right && b.left < a.right; }).length")
+    check("%s %d: a name beside its bar stays clear of it" % (lang, width), over == 0, over)
+    cut = await page.evaluate("(() => { const a = document.getElementById('rm-say').getBoundingClientRect(); return [a.right, a.height]; })()")
+    check("%s %d: the line of the strip is whole" % (lang, width), cut[0] <= width, cut)
     await page.screenshot(path=str(out / ("alone-%s-%d.png" % (lang, width))))
     await page.locator("#view-options").get_by_text("Elenco" if lang == "it" else "List", exact=True).click()
     await page.wait_for_timeout(300)
@@ -211,6 +298,7 @@ async def touch(browser, html, out):
     await page.locator("#drawing .rm").wait_for()
     await page.wait_for_timeout(300)
     cdp = await context.new_cdp_session(page)
+    check("touch: the strip says to tap first", "Tap a bar, then drag it" in await page.inner_text("#rm-say"), await page.inner_text("#rm-say"))
 
     async def swipe(x, y, dx):
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
@@ -264,7 +352,7 @@ async def run(out):
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", args=B.LAUNCH_FLAGS)
         steps = [alone(browser, en, out, "en", 1280), alone(browser, it, out, "it", 390), touch(browser, en, out),
-                 on_board(browser, base, out, sample), keeps_scale(browser, base)]
+                 on_board(browser, base, out, sample), keeps_scale(browser, base), pointers(browser, base), as_seen(browser, base)]
         for result in await asyncio.gather(*steps, return_exceptions=True):
             if isinstance(result, BaseException):
                 check("step", False, str(result)[:400])

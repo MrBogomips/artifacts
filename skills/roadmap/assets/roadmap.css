@@ -2,12 +2,13 @@
    The look is the schedule's: the shared bar role (the color of the group mixed into the node), the
    diamond, the dashed line of today. Every color and font is a token of the theme. */
 
-.rm { --names: 170px; width: max-content; background: var(--surface); border: 1px solid var(--grid); user-select: none; -webkit-user-select: none; }
+.rm-view { --names: 170px; }
+.rm { width: max-content; background: var(--surface); border: 1px solid var(--grid); user-select: none; -webkit-user-select: none; }
 .rm-head, .rm-body { display: flex; }
 .rm-head { position: sticky; top: 0; z-index: 5; height: 40px; background: var(--surface); border-bottom: 1px solid var(--grid); }
 .rm-corner, .rm-names { position: sticky; left: 0; z-index: 4; flex: none; width: var(--names); box-sizing: border-box; background: var(--surface); border-right: 1px solid var(--grid); }
 .rm-corner { display: flex; align-items: center; padding: 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; }
-.rm-axis, .rm-chart { position: relative; flex: none; overflow: hidden; }
+.rm-axis, .rm-chart { position: relative; flex: none; overflow: clip; } /* clip, not hidden: the names inside bars stick to the frame */
 .rm-tick { position: absolute; padding-left: 4px; color: var(--ink-2); font: 11px/20px var(--font-data); white-space: nowrap; }
 .rm-tick.r1 { top: 0; color: var(--ink); }
 .rm-tick.r2 { top: 20px; }
@@ -17,7 +18,8 @@
 .rm-lane.is-target { background: color-mix(in oklab, var(--accent) var(--lane-mix), var(--surface)); }
 .rm-rule { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); pointer-events: none; }
 .rm-rule.week { opacity: .5; }
-.rm-today { position: absolute; top: 0; bottom: 0; z-index: 0; border-left: 2px dashed var(--ink); pointer-events: none; }
+.rm-today, .rm-key-today { width: var(--stroke); background: repeating-linear-gradient(to bottom, var(--ink) 0 4px, transparent 4px 7px); } /* the schedule's dashes */
+.rm-today { position: absolute; top: 0; bottom: 0; z-index: 0; pointer-events: none; }
 
 /* a bar: the shared schedule bar in HTML, its name in it or beside it */
 .rm-item { position: absolute; z-index: 1; height: 22px; margin-top: 4px; box-sizing: border-box; cursor: grab;
@@ -25,8 +27,10 @@
            border-radius: min(var(--radius), 7px); color: var(--ink); }
 .rm-item, .rm-mile { scroll-margin: 52px 24px 24px calc(var(--names, 170px) + 16px); } /* clear of the axis and the names */
 .rm-item.has-note, .rm-mile.has-note { position: absolute; } /* the shared number of a comment must not move them */
-.rm-label { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 6px; overflow: hidden; font-size: 12px; white-space: nowrap; pointer-events: none; }
-.rm-label.beside { position: absolute; left: 100%; top: 0; margin-left: 10px; overflow: visible; padding: 0; pointer-events: auto; }
+.rm-label { position: sticky; left: calc(var(--names) + 2px); display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; box-sizing: border-box; height: 100%; padding: 0 6px; overflow: hidden; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.rm-label.beside { position: absolute; left: 100%; top: 0; max-width: none; margin-left: 10px; overflow: visible; padding: 0; pointer-events: auto; }
+/* a halo: the line of today passes behind the names */
+.rm-label.beside, .rm-mile > span { background: var(--surface); box-shadow: 0 0 0 2px var(--surface); border-radius: 2px; }
 .rm-label.beside.before { left: auto; right: 100%; margin: 0 10px 0 0; }
 /* the edges: taken outside the bar's ends, so that a short bar keeps a body */
 .rm-grip { position: absolute; top: -3px; bottom: -3px; width: 10px; cursor: ew-resize; }
@@ -34,6 +38,8 @@
 .rm-grip.end { left: 100%; margin-left: -1px; }
 .rm-grip::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 3px; width: 4px; border-radius: 2px; background: var(--line); opacity: 0; }
 .rm-item:hover .rm-grip::after, .rm-item:focus-visible .rm-grip::after, .rm-item.is-picked .rm-grip::after { opacity: 1; }
+.rm-item.wide .rm-grip::after { opacity: .35; }
+.rm-item.wide:hover .rm-grip::after, .rm-item.wide:focus-visible .rm-grip::after, .rm-item.wide.is-picked .rm-grip::after { opacity: 1; }
 .rm-item.is-dragged .rm-grip::after { opacity: 1; background: var(--mark); }
 .rm-item.is-picked, .rm-item.is-dragged { z-index: 3; outline: 2px solid var(--mark); outline-offset: 1px; }
 .rm-item.is-dragged, .rm-mile.is-dragged { cursor: grabbing; z-index: 4; }
@@ -44,7 +50,7 @@
 
 .rm-mile { position: absolute; z-index: 1; display: flex; align-items: center; gap: 6px; height: 22px; margin: 4px 0 0 -7px; color: var(--ink);
            font-size: 12px; white-space: nowrap; cursor: grab; }
-.rm-diamond { width: 10px; height: 10px; margin: 0 2px; transform: rotate(45deg); background: var(--node); border: var(--stroke) solid var(--c, var(--accent)); }
+.rm-diamond { width: 10px; height: 10px; margin: 0 2px; transform: rotate(45deg); background: var(--node); border: var(--stroke) solid color-mix(in oklab, var(--c, var(--accent)) var(--stroke-mix), var(--line)); }
 .rm-mile.is-picked { outline: none; }
 .rm-mile.is-picked .rm-diamond, .rm-mile.is-dragged .rm-diamond { outline: 2px solid var(--mark); outline-offset: 1px; }
 
@@ -57,10 +63,17 @@
 .rm-tip { position: absolute; z-index: 6; padding: 2px 8px; background: var(--node); border: var(--stroke) solid var(--mark); border-radius: min(var(--radius), 6px);
           color: var(--ink); font-size: 12px; white-space: nowrap; pointer-events: none; }
 
+.rm-view { width: max-content; }
+.rm-legend { position: sticky; left: 0; width: fit-content; max-width: min(100%, 100vw - 40px); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 0 0; color: var(--ink-2); }
+.rm-key-today { display: inline-block; height: 11px; }
+.rm-say { color: var(--ink-2); font-size: 13px; }
+/* on a narrow page the shared strip scrolls sideways: the line wraps under the figures instead */
+#strip-figures:has(.rm-say) { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
 .rm-table { padding: 10px 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--panel-radius); }
 .rm-table .details { min-width: 620px; }
 .rm-date { white-space: nowrap; }
 .details th.rm-group { border-left: 4px solid var(--c, var(--accent)); padding-left: 8px; color: var(--ink); text-align: left; }
+#rm-undo:disabled { opacity: .45; cursor: default; }
 .rm-fig { font-size: 13px; }
 .rm-desc { padding: 10px; border: 1px solid var(--grid); border-radius: min(var(--radius), 8px); white-space: pre-wrap; font-size: 13px; }
 .rm-error { margin: 8px 0 0; font-weight: 700; }
@@ -72,6 +85,6 @@
   .rm-grip::after { left: 9px; }
 }
 @media (max-width: 620px) {
-  .rm { --names: 110px; }
+  .rm-view { --names: 110px; }
   .rm-name { padding: 0 4px; }
 }
