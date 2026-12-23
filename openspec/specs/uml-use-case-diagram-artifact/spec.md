@@ -7,7 +7,7 @@ Lets the user draw a UML use case diagram (actors, use cases, subjects and the r
 ## Requirements
 
 ### Requirement: Skill turns a request into a use case diagram page
-The plugin SHALL provide a UML use case diagram skill that, from a requirements document, user stories, a list of actors and features, a functional specification, or an existing use case diagram model, writes a use case diagram model file named `<name>.usecase.uml.json` and produces its artifact page.
+The plugin's `uml` skill SHALL, from a requirements document, user stories, a list of actors and features, a functional specification, or an existing use case diagram model, write a use case diagram model file named `<name>.usecase.uml.json` and produce its artifact page.
 
 #### Scenario: From user stories
 - **WHEN** the user hands over user stories of the form "as a <role> I want <goal>"
@@ -125,7 +125,7 @@ An association SHALL be a solid connector in the line role with no end mark and 
 - **THEN** the end touches the ellipse's outline, with no gap between the outline and the end mark
 
 ### Requirement: Use case detail levels
-The page SHALL offer three detail levels, switched by the view options or the keys `1`, `2` and `3`: everything shown; extension points hidden; names only (extension points, multiplicities and extend conditions hidden, keywords kept). Changing the level SHALL redraw and lay the diagram out again.
+The page SHALL offer three detail levels, switched by the view options or the keys `1`, `2` and `3`: "All details"; extension points hidden; "Names only" (extension points, multiplicities and extend conditions hidden, keywords kept). Changing the level SHALL redraw and lay the diagram out again.
 
 #### Scenario: Names only
 - **WHEN** the viewer chooses names only
@@ -157,7 +157,7 @@ Pointing at or pinning an actor or a use case SHALL highlight it, its connectors
 - **THEN** `Customer`, its associations and generalizations and the elements at their other ends stay highlighted, with their rows in the relationships table
 
 ### Requirement: Relationships table, legend and counts
-A use case diagram page SHALL carry a relationships table with one row per relationship (from, kind, to, and the multiplicities, condition and extension point in words), a legend card that explains only the notation the drawing uses, and a counts line with the number of actors, use cases and subjects and the relationships counted per kind.
+A use case diagram page SHALL carry a relationships table with one row per relationship (from, kind, to, and the multiplicities, condition and extension point in words), a legend card that explains only the notation the drawing uses, and a counts line with the number of subjects, actors and use cases and the relationships counted per kind.
 
 #### Scenario: Legend matches the model
 - **WHEN** a model has figure actors, associations and includes, no box actor, no extend, no generalization and no stereotype
@@ -165,4 +165,4 @@ A use case diagram page SHALL carry a relationships table with one row per relat
 
 #### Scenario: Counts line
 - **WHEN** the sample model is drawn
-- **THEN** the counts line names the numbers of actors, use cases and subjects and the relationships per kind
+- **THEN** the counts line names the numbers of subjects, actors and use cases and the relationships per kind

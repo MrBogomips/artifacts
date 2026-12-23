@@ -15,5 +15,5 @@ For each: spec, validator and fixtures (valid, invalid), reference with a comple
 ## 3. Checks
 - [x] 3.1 Visual review of the seven samples, one pass
 - [x] 3.2 Code review
-- [ ] 3.3 The person validates the sample pages; `evals/<type>/RESULTS.md`; `python3 evals/kpi.py doc`
-- [ ] 3.4 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge
+- [x] 3.3 The person validates the sample pages; `evals/<type>/RESULTS.md`; `python3 evals/kpi.py doc`
+- [x] 3.4 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge

@@ -7,7 +7,7 @@ UML sequence diagrams produced from a call flow in code, an API or protocol desc
 ## Requirements
 
 ### Requirement: Skill turns a request into a sequence diagram page
-The plugin SHALL provide a UML sequence diagram skill that, from source code of a call flow, an API or protocol description, logs or traces, a scenario in prose, or an existing model file, writes a sequence diagram model file and produces its artifact page.
+The plugin's `uml` skill SHALL, from source code of a call flow, an API or protocol description, logs or traces, a scenario in prose, or an existing model file, write a sequence diagram model file and produce its artifact page.
 
 #### Scenario: From source code
 - **WHEN** the user hands over a controller, a service and a repository and asks for the sequence diagram of one request
@@ -178,7 +178,7 @@ The diagram SHALL be laid out in participant columns and step rows, the same mod
 - **THEN** both drawings are identical
 
 ### Requirement: Head strip
-While the page scrolls past the participant heads of an interaction, the sequence page SHALL keep those heads visible at the top of the drawing frame, at the current zoom and horizontal scroll.
+While the drawing frame scrolls past the participant heads of an interaction, the sequence page SHALL keep those heads visible at the top of the drawing frame, at the current zoom and horizontal scroll.
 
 #### Scenario: Scrolling a tall interaction
 - **WHEN** the viewer scrolls down an interaction 4000px tall
@@ -218,7 +218,7 @@ A sequence diagram page SHALL be complete and legible in light and dark under ev
 - **THEN** every head, lifeline, activation bar, message end, frame, tag, guard, note, state box and zone is visible with the alternate theme's dark values, and text reaches the contrast ratios set by the visual design
 
 ### Requirement: Messages table
-A sequence diagram page SHALL carry, under the drawing, a messages table with one row per message drawn: the interaction, the number, the sender, the label, the receiver, the kind, and the fragments around it with their guards. Rows SHALL be linked to the drawing by highlighting.
+A sequence diagram page SHALL carry a messages table with one row per message drawn. Its first columns are No., From (the sender), Kind and To (the receiver); the row also gives the interaction, the label and the fragments around it with their guards. Rows SHALL be linked to the drawing by highlighting.
 
 #### Scenario: Row per message
 - **WHEN** a message inside an `alt` operand with the guard `rifiuto` is drawn
@@ -236,7 +236,7 @@ A sequence diagram page SHALL carry a legend card that explains each message kin
 - **THEN** the legend shows those two message samples, the activation bar and the `alt` frame, and nothing else of the notation
 
 ### Requirement: Counts line
-The page SHALL show under its title the number of interactions, participants, messages per kind and fragments drawn.
+The page SHALL show in the page's bar the number of interactions, participants, messages per kind and fragments drawn.
 
 #### Scenario: Counts follow the view
 - **WHEN** a model with 35 replies among 95 messages is drawn and the viewer hides replies

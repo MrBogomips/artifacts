@@ -9,8 +9,8 @@
 - [x] 3.2 Column in the role map
 ## 4. Checks
 - [x] 4.1 Simulated AskStage board, standalone page and saved page of the sample
-- [ ] 4.2 Visual review, skill review of `agile-board`, code review; the person validates the sample page
-- [ ] 4.3 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge
+- [x] 4.2 Visual review, skill review of `agile-board`, code review; the person validates the sample page
+- [x] 4.3 Structural tests, `openspec validate --all --strict`, archive as the last commit before merge
 ## 5. After the merge, on the person's go-ahead
 - [ ] 5.1 Repository renamed `artifacts` (pm-artifacts is archived and off the marketplace since 2026-12-23, on the person's request)
 - [ ] 5.2 One entry in the `mrbogomips` marketplace, one card on the site, pm-skills mentions updated

@@ -24,4 +24,4 @@
 - [x] 5.1 Visual review (visual-reviewer) and code review
 - [x] 5.2 Skill review of `uml` and `erd`
 - [x] 5.3 Structural tests and `openspec validate --all --strict`
-- [ ] 5.4 Archive as the last commit before merge
+- [x] 5.4 Archive as the last commit before merge
