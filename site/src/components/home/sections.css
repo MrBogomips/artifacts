@@ -125,3 +125,7 @@ html:not(.js) .fix__bar { --at: .2295; }
 /* A long request reads whole: it goes to the next line instead of sliding under its button. */
 .start__steps .cmd { width: 100%; max-width: none; }
 .start__steps .cmd code { flex: 1; white-space: normal; overflow-wrap: break-word; line-height: 1.5; }
+@media (max-width: 699px) {
+  .start__steps .cmd { flex-wrap: wrap; }
+  .start__steps .cmd code { flex-basis: 100%; font-size: clamp(.72rem, 3.7vw, .92rem); }
+}

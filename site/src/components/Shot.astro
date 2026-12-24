@@ -13,6 +13,7 @@ interface Props {
 const { id, lang, first = false } = Astro.props;
 const artifact = artifactOf(id);
 const alt = artifact.alt[lang];
+// Always lazy: the browser then skips the three variants that are not shown.
 const shared = { formats: ["avif", "webp"], fallbackFormat: "jpg", alt, loading: "lazy", fetchpriority: first ? "high" : undefined } as const;
 ---
 

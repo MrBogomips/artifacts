@@ -17,6 +17,8 @@ pnpm preview                # http://localhost:4321/artifacts/
 
 The harness packages are private on GitHub Packages: a developer reads them with a classic token that has only `read:packages`, in the user-level `~/.npmrc`, never in the repository; the site's own `.npmrc` only names the registry of the `@mrbogomips` scope.
 
+The build needs a release of `@mrbogomips/seo` whose registry has the `artifacts` entry: 0.15.1 as published does not.
+
 A page takes its date from git: a new page does not build until it is committed.
 
 ## Gates

@@ -37,7 +37,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
       title: "Ask for a change without losing the drawing",
       lead: "A diagram generated twice can come back in two styles. Here the agent only edits a few lines of data. Shapes, colours and notation belong to the plugin, so the content changes and the look does not.",
       ask: "Ask for a change", asks: { refund: "Add refunds, linked to the payment", gift: "An order can be a gift", areas: "Separate sales from billing" },
-      model: "What the agent edits", drawing: "What comes out", describe: "Three tables, customer, order and payment, joined by a line. The changes add a refund table, a column and two areas.",
+      model: "What the agent edits, in brief", drawing: "What comes out", describe: "Three tables, customer, order and payment, joined by a line. The changes add a refund table, a column and two areas.",
       note: "The data is checked before a page is written: a link to a table that does not exist stops with a message, not with a wrong drawing.",
     },
     race: {
@@ -79,7 +79,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
       title: "Chiedere una modifica senza perdere il disegno",
       lead: "Un diagramma generato due volte può tornare in due stili diversi. Qui l’agente modifica solo poche righe di dati. Forme, colori e notazione sono del plugin: cambia il contenuto, non l’aspetto.",
       ask: "Chiedi una modifica", asks: { refund: "Aggiungi i rimborsi, legati al pagamento", gift: "Un ordine può essere un regalo", areas: "Separa vendite e fatturazione" },
-      model: "Che cosa modifica l’agente", drawing: "Che cosa ne esce", describe: "Tre tabelle, customer, order e payment, unite da una linea. Le modifiche aggiungono la tabella refund, una colonna e due aree.",
+      model: "Che cosa modifica l’agente, in breve", drawing: "Che cosa ne esce", describe: "Tre tabelle, customer, order e payment, unite da una linea. Le modifiche aggiungono la tabella refund, una colonna e due aree.",
       note: "I dati sono controllati prima di scrivere la pagina: un collegamento a una tabella inesistente si ferma con un messaggio, non con un disegno sbagliato.",
     },
     race: {
