@@ -19,8 +19,8 @@ The look itself is defined in `references/` and in the plugin's theme files:
 | File | Holds | Read it when |
 |---|---|---|
 | `references/design.md` | The principle, the role vocabulary (every token and what it is for), how each role is drawn, type, geometry, status marks, fixed notation shapes, and the map of roles across artifact types | building or reviewing anything visual; deciding which token to use; adding an artifact type |
-| `shared/themes/default.css` (in the plugin, not in this skill) | The default theme: every token's value, light and dark, and the fonts it loads | you need a value, or the shape a theme must have |
-| `shared/themes/alt.css` (in the plugin, not in this skill) | A second complete theme, unlike the default in every group of tokens | checking that the plugin is themable (VC-4) |
+| `plugins/artifacts/shared/themes/default.css` (in the plugin, not in this skill) | The default theme: every token's value, light and dark, and the fonts it loads | you need a value, or the shape a theme must have |
+| `plugins/artifacts/shared/themes/alt.css` (in the plugin, not in this skill) | A second complete theme, unlike the default in every group of tokens | checking that the plugin is themable (VC-4) |
 
 In short: structure carries the meaning. A header band (a pale tint of the group color) names a work package, a class, a table and a pool alike, and the body stays plain. A group color says what a node belongs to, and a zone shows the group as an area; one mark color says what is critical or under discussion, and highlights what the viewer points at; a chip tells the kind of a key. Artifacts are built for Artifact pages first.
 
@@ -40,7 +40,7 @@ In short: structure carries the meaning. A header band (a pale tint of the group
 
 ## What is defined where
 
-This skill defines the look and the invariants. The plugin's files implement them, and the plugin's `shared/themes/` is the single source of every token value and font family (VC-1 applies to this skill too): this skill holds no copy of a value, so the values live in one place. `default.css` is the default theme and `alt.css` the alternate one; a project may supply a theme of its own with the same token set. The vocabulary of tokens is the table in `references/design.md`; a structural test compares it with `default.css`.
+This skill defines the look and the invariants. The plugin's files implement them, and the plugin's `plugins/artifacts/shared/themes/` is the single source of every token value and font family (VC-1 applies to this skill too): this skill holds no copy of a value, so the values live in one place. `default.css` is the default theme and `alt.css` the alternate one; a project may supply a theme of its own with the same token set. The vocabulary of tokens is the table in `references/design.md`; a structural test compares it with `default.css`.
 
 The specs under `openspec/specs/` are authoritative for the mechanism: where the style source lives, the theme file format, how a project overrides a theme, how the switch is built. Read them before checking. Where no spec covers the mechanism yet, check the invariants against what the change under review proposes, and say in the result that the mechanism is not specified.
 
@@ -81,7 +81,7 @@ Save each render under the run's folder in `_agents_workspace/` and cite it. If 
 One line per invariant, with evidence a reader can open:
 
 ```
-VC-1  fail          skills/wbs/templates/page.html:42  literal color #1f6feb
+VC-1  fail          plugins/artifacts/skills/wbs/templates/page.html:42  literal color #1f6feb
 VC-2  pass
 VC-3  fail          renders/wbs-default-light.png vs renders/uml-default-light.png  node border differs
 VC-4  pass

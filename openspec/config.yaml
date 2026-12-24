@@ -16,7 +16,7 @@ context: |
   to VC-6). A change that would break an invariant is not acceptable as proposed.
   The visual design is decided: the role vocabulary (token names) and drawing rules are in
   .claude/skills/visual-contract/references/design.md, and the theme values live only in the
-  plugin's shared/themes/ (default.css, alt.css). Artifact pages are the primary target medium. A change uses those token names and does not
+  plugin's plugins/artifacts/shared/themes/ (default.css, alt.css). Artifact pages are the primary target medium. A change uses those token names and does not
   alter the design on its own.
 
   Spec coverage starts empty: a missing spec does not mean missing behavior. The first change to a
@@ -45,4 +45,4 @@ rules:
     - When an evaluation was asked for before the build, a task writes the testbed (starting from the exploration's complex prompt when there is one) and records the baseline before the build.
     - "After the build, in this order: one visual-reviewer task for the whole change; a skill review task only when a SKILL.md changes (skill-creator, context-management focus, applied to SKILL.md and references, no tests or evals); when asked for, the evaluation task with the user's decision in evals/<type>/RESULTS.md."
     - "Then, for each new type that is not evaluated, a validation task: sample pages with the default and alt themes into _agents_workspace/<change-id>/sample/ (never committed), the person opens both, and the entry appended to evals/<type>/RESULTS.md reads `Decision: adopt (validated, not measured)`, with an optional `derived from <anchor>`; at most two fix rounds."
-    - Then the documentation task (skills/<skill>/README.md, `python3 evals/kpi.py doc` after an adopt, bash tests/run-structural-tests.sh passes), then archive as the last commit before merge, only after every required adopt is recorded.
+    - Then the documentation task (plugins/artifacts/skills/<skill>/README.md, `python3 evals/kpi.py doc` after an adopt, bash tests/run-structural-tests.sh passes), then archive as the last commit before merge, only after every required adopt is recorded.

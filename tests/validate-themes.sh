@@ -8,7 +8,7 @@ set -u
 . "$(dirname "$0")/lib.sh"
 need python3
 
-DIR="${1:-$ROOT/shared/themes}"
+DIR="${1:-$PLUGIN/shared/themes}"
 out=$(python3 -I "$ROOT/tests/py/check_themes.py" "$ROOT" "$DIR" 2>&1)
 rc=$?
 [ -z "$out" ] || printf '%s\n' "$out"

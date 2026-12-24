@@ -2,7 +2,7 @@
 
 The look every artifact of the plugin shares. Decided on 2026-11-17 from three explored directions, then aligned the same day with the reference ERD page the user preferred: pale header bands on plain nodes, a tinted zone per group, colored key chips, grey ink and connectors on a cool grey ground, system fonts, rose for the element under discussion. The first design (navy ink, solid bands, a geometric display face) lives on as the alternate theme.
 
-The palette, the fonts and the geometry are in the plugin's `shared/themes/default.css`, and only there. This file says what each token is for and how the roles are drawn.
+The palette, the fonts and the geometry are in the plugin's `plugins/artifacts/shared/themes/default.css`, and only there. This file says what each token is for and how the roles are drawn.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Color has three jobs and no others. A **group** color says what a node belongs t
 
 Artifacts are built for Artifact pages first. The rules that follow from that medium:
 
-- Every color is a token with a light and a dark value, in the shape of the theme files in `shared/themes/`: light on `:root`, dark under the system preference, dark again under an explicit choice. A value that is not a color (a length, a mix, an opacity) is one value for both modes. No component rule holds a literal color.
+- Every color is a token with a light and a dark value, in the shape of the theme files in `plugins/artifacts/shared/themes/`: light on `:root`, dark under the system preference, dark again under an explicit choice. A value that is not a color (a length, a mix, an opacity) is one value for both modes. No component rule holds a literal color.
 - The page sets `body { background: var(--canvas); color: var(--ink) }`. The host paints its own ground behind the page, so a transparent body shows the wrong theme.
 - The page is one compact bar, the drawing and at most one side panel, at the height of the window. The page body never scrolls sideways. The drawing sits in its own scrolling frame and opens fitted to it, never enlarged and never under 60% of its drawn size; after that only the viewer's own zoom scales it.
 - Text in a drawing is 10.5px or larger at drawn size.
@@ -255,7 +255,7 @@ On the agile board a chip is an item's type, its release or a fixed sprint, `--m
 
 ## Making a theme
 
-Copy `shared/themes/default.css`, change values, keep every token. Nothing outside the file changes. `shared/themes/alt.css` is a second complete theme kept for checking exactly that: it differs from the default in every group of tokens (surfaces, ink, emphasis, status, groups, keys, fonts, geometry, treatment).
+Copy `plugins/artifacts/shared/themes/default.css`, change values, keep every token. Nothing outside the file changes. `plugins/artifacts/shared/themes/alt.css` is a second complete theme kept for checking exactly that: it differs from the default in every group of tokens (surfaces, ink, emphasis, status, groups, keys, fonts, geometry, treatment).
 
 The treatment tokens change the character of a theme more than the palette does:
 

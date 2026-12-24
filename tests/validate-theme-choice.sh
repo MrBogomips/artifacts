@@ -6,7 +6,7 @@
 set -u
 . "$(dirname "$0")/lib.sh"
 
-BASE="${1:-$ROOT}"
+BASE="${1:-$PLUGIN}"
 
 for shared in shared/references/theme-choice.md shared/scripts/project_theme.py; do
     [ -f "$BASE/$shared" ] || fail "$shared" "missing"

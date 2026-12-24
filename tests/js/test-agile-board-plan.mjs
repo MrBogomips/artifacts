@@ -13,7 +13,7 @@ function load() {
   const ctx = { window: {}, console };
   ctx.window.Artifact = { t: (k) => k, num: (n) => String(n), el() {}, statusMark() {} };
   vm.createContext(ctx);
-  for (const f of ["skills/agile-board/assets/agile-board-data.js", "skills/agile-board/assets/agile-board-plan.js"]) {
+  for (const f of ["plugins/artifacts/skills/agile-board/assets/agile-board-data.js", "plugins/artifacts/skills/agile-board/assets/agile-board-plan.js"]) {
     vm.runInContext(read(f), ctx, { filename: f });
   }
   return ctx.window.AB;

@@ -60,7 +60,7 @@ check_root() { # check_root <root>
             continue
         fi
         folder=""
-        for asset in "$root"/skills/*/assets/"$skill.js"; do
+        for asset in "$root"/plugins/artifacts/skills/*/assets/"$skill.js"; do
             [ -f "$asset" ] && folder=$(dirname "$(dirname "$asset")")
         done
         if [ -z "$folder" ]; then
@@ -98,10 +98,10 @@ build_case() { # build_case <case> <model fixture or -> <sample path in the scra
     local name=$1 model=$2 dest=$3 root="$TMP/$1" skill=uml-derived-sample
     rm -rf "$root"
     cp -R "$FIX/$name" "$root"
-    mkdir -p "$root/skills/demo/scripts" "$root/skills/demo/assets" "$root/shared/scripts"
-    : > "$root/skills/demo/assets/$skill.js"
-    cp "$ROOT/shared/scripts/model_checks.py" "$root/shared/scripts/"
-    cp "$ROOT/skills/uml/scripts/uml_class_diagram_model.py" "$root/skills/demo/scripts/${skill//-/_}_model.py"
+    mkdir -p "$root/plugins/artifacts/skills/demo/scripts" "$root/plugins/artifacts/skills/demo/assets" "$root/plugins/artifacts/shared/scripts"
+    : > "$root/plugins/artifacts/skills/demo/assets/$skill.js"
+    cp "$PLUGIN/shared/scripts/model_checks.py" "$root/plugins/artifacts/shared/scripts/"
+    cp "$PLUGIN/skills/uml/scripts/uml_class_diagram_model.py" "$root/plugins/artifacts/skills/demo/scripts/${skill//-/_}_model.py"
     if [ "$dest" != "-" ]; then
         mkdir -p "$(dirname "$root/$dest")"
         cp "$CD_FIX/$model" "$root/$dest"
@@ -132,10 +132,10 @@ run_case no-sample-line 1 "no Sample line"
 
 # a skill whose validator is missing is named too
 build_case valid valid/small.uml.json evals/uml-derived-sample/sample/library.uml.json
-rm "$TMP/valid/skills/demo/scripts/uml_derived_sample_model.py"
+rm "$TMP/valid/plugins/artifacts/skills/demo/scripts/uml_derived_sample_model.py"
 run_case valid 1 "no validator"
 # and one whose renderer no skill holds
-rm "$TMP/valid/skills/demo/assets/uml-derived-sample.js"
+rm "$TMP/valid/plugins/artifacts/skills/demo/assets/uml-derived-sample.js"
 run_case valid 1 "no skill holds"
 
 # a validation that names no anchor is checked like any other

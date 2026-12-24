@@ -15,25 +15,28 @@ Two guarantees bind every change to the plugin:
 
 Their checkable form is the `visual-contract` skill (invariants VC-1 to VC-6). The same guarantees are in `openspec/config.yaml`, which injects them into every OpenSpec artifact: change both together.
 
-The visual design is decided. The role vocabulary and drawing rules (`design.md`) live in the `visual-contract` skill under `references/`; the values live only in the plugin's themes, `shared/themes/default.css` (system fonts, nothing loaded) and `shared/themes/alt.css` (the former default look, a second theme for themability checks, loading its fonts from Google Fonts). Artifact pages are the primary target medium. Changing the principle, the vocabulary or the default values is the user's decision.
+The visual design is decided. The role vocabulary and drawing rules (`design.md`) live in the `visual-contract` skill under `references/`; the values live only in the plugin's themes, `plugins/artifacts/shared/themes/default.css` (system fonts, nothing loaded) and `alt.css` (the former default look, a second theme for themability checks, loading its fonts from Google Fonts). Artifact pages are the primary target medium. Changing the principle, the vocabulary or the default values is the user's decision.
 
 ## State
 
-Version 1.5.0, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace. `plugin.json` is the source of truth for the version.
+Version 1.5.1, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace, whose entry points at `plugins/artifacts/`. `plugin.json` is the source of truth for the version.
 
 ```
-.claude-plugin/          plugin.json (shipped)
-shared/themes/           the style source: default.css, alt.css (shipped)
-shared/page/             the page: shell.html, page.css, core.js (measurement, primitives, highlight registry), chrome.js (bar, zoom, view options, panel), board.js (AskStage); loaded only by the types that need them: views.js, edit.js, steps.js, drag.js, save.js, lang-it.js (shipped)
-shared/scripts/          artifact_page.py (the assembler), model_checks.py (what validators share), project_theme.py, theme_tokens.py, read_back.py (the changes a person made on an editable page, back into its model) (shipped)
-shared/libraries.json    external libraries, each pinned once by URL and digest (shipped)
-shared/uml/              graph layout, UML notation and the driver of the graph types (shipped)
-shared/references/       theme-choice.md, read only when a project has no theme (shipped)
-skills/<skill>/          SKILL.md, README.md, references/, scripts/<type>_model.py (validator), assets/<type>.js (renderer) and <type>.json (metadata) (shipped)
-tests/                   structural tests and fixtures; tests/browser/ needs Chrome and is run by hand (not shipped)
-evals/                   samples, testbeds, results, kpi.py, run.sh, sketch.sh (not shipped)
-.claude/                 the development harness, HISTORY.md (not shipped)
+plugins/artifacts/         the plugin, and all an installation receives; besides the folders below, its README.md and LICENSE
+  .claude-plugin/          plugin.json
+  shared/themes/           the style source: default.css, alt.css
+  shared/page/             the page: shell.html, page.css, core.js (measurement, primitives, highlight registry), chrome.js (bar, zoom, view options, panel), board.js (AskStage); loaded only by the types that need them: views.js, edit.js, steps.js, drag.js, save.js, lang-it.js
+  shared/scripts/          artifact_page.py (the assembler), model_checks.py (what validators share), project_theme.py, theme_tokens.py, read_back.py (the changes a person made on an editable page, back into its model)
+  shared/libraries.json    external libraries, each pinned once by URL and digest
+  shared/uml/              graph layout, UML notation and the driver of the graph types
+  shared/references/       theme-choice.md, read only when a project has no theme
+  skills/<skill>/          SKILL.md, README.md, references/, scripts/<type>_model.py (validator), assets/<type>.js (renderer) and <type>.json (metadata)
+tests/                     structural tests and fixtures; tests/browser/ needs Chrome and is run by hand (not shipped)
+evals/                     samples, testbeds, results, kpi.py, run.sh, sketch.sh (not shipped)
+.claude/                   the development harness, HISTORY.md (not shipped)
 ```
+
+Paths that start with `shared/` or `skills/`, in this file and in the specs, are inside `plugins/artifacts/`. Nothing else goes into that folder: every installation receives it whole.
 
 **A type** is one asset file `skills/*/assets/<type>.js` with its metadata, validator, reference and sample. A new UML type is added to the `uml` skill: a row in its table, a reference, a validator on `model_checks.py`, a renderer on the driver in `shared/uml/`, fixtures, a sample in `evals/<type>/sample/`. It touches `shared/page/` only for a new primitive.
 
@@ -44,7 +47,7 @@ External scripts load only from `cdn.jsdelivr.net`, `cdnjs.cloudflare.com` or `u
 ## Commands
 
 ```bash
-python3 shared/scripts/artifact_page.py <model> [--theme <default|alt|path>] [--out <file>]   # validate and produce a page; the type comes from the file name
+python3 plugins/artifacts/shared/scripts/artifact_page.py <model> [--theme <default|alt|path>] [--out <file>]   # validate and produce a page; the type comes from the file name
 bash tests/run-structural-tests.sh                      # every structural test; needs bash, jq, python3
 python3 tests/browser/drawings.py save|compare <file>   # did a change alter a drawing? every fixture, with and without the layout library
 python3 tests/browser/board.py                          # every type on a simulated AskStage board
@@ -90,7 +93,7 @@ Settle these through an OpenSpec change; none is decided, so do not assume an an
 
 The author's other plugin repositories carry conventions worth reusing here. Read them before inventing a layout; record in this file whichever ones this repository adopts.
 
-- `MrBogomips/agentic-harness` (adopted: single-plugin layout, manifests kept in sync, structural tests under `tests/` run by one `run-structural-tests.sh`): single-plugin layout (`.claude-plugin/plugin.json` plus a one-entry `marketplace.json` pointing at `./`), `skills/*/SKILL.md`, shared knowledge under `shared/` referenced as `${CLAUDE_PLUGIN_ROOT}/shared/...`, version kept in sync between the two manifests, structural tests in `tests/`.
+- `MrBogomips/agentic-harness` (adopted: structural tests under `tests/` run by one `run-structural-tests.sh`): single-plugin layout (`.claude-plugin/plugin.json` plus a one-entry `marketplace.json` pointing at `./`), `skills/*/SKILL.md`, shared knowledge under `shared/` referenced as `${CLAUDE_PLUGIN_ROOT}/shared/...`, version kept in sync between the two manifests, structural tests in `tests/`.
 - `MrBogomips/claude-code`: multi-plugin marketplace. Its `CLAUDE.md` lists skill frontmatter semantics that are easy to get wrong, the generic-usage principle (no dependence on the author's paths, global instructions or installed tools), and BSD-compatible shell rules. Its `plantuml/` plugin is the closest prior art for policy-driven visual consistency.
 
 On the author's machine both are checked out as siblings of this repository.

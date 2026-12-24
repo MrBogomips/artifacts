@@ -4,9 +4,9 @@ import os
 import sys
 import tempfile
 
-from board import ROOT, state
+from board import PLUGIN, ROOT, state
 
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 import read_back  # noqa: E402
 
 SAMPLE = os.path.join(ROOT, "evals", "risk-board", "sample", "shop.risks.json")
@@ -61,7 +61,7 @@ class Edits:
             with open(source, "w", encoding="utf-8") as fh:
                 json.dump({"decision": "approve", "edits": edits}, fh)
             try:
-                new, _ = read_back.read_back(ROOT, source, EMPTY, None)
+                new, _ = read_back.read_back(PLUGIN, source, EMPTY, None)
                 self.check([r["id"] for r in new["risks"]] == ["risk-1"], "read_back: %r" % new["risks"])
             except read_back.ReadBackError as exc:
                 self.check(False, "read_back refuses the first risk: %s" % exc)
@@ -258,7 +258,7 @@ class Edits:
             with open(source, "w", encoding="utf-8") as fh:
                 json.dump(value, fh)
             try:
-                new, report = read_back.read_back(ROOT, source, SAMPLE, None)
+                new, report = read_back.read_back(PLUGIN, source, SAMPLE, None)
                 ids, lines = [r["id"] for r in new["risks"]], "\n".join(report)
                 self.check("R-002" not in ids and "R-013" in ids and "+ risk:R-013 (New threat)" in lines and "- risk:R-002" in lines,
                            "read_back: %r" % lines)

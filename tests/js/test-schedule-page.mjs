@@ -10,7 +10,7 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const ctx = vm.createContext({ window: { Artifact: { t: (k) => k, esc: String, lang: "en", el() {}, statusMark() {} } }, console });
 for (const f of ["schedule-cpm.js", "schedule-data.js", "schedule-route.js", "schedule-gantt.js"]) {
-  vm.runInContext(read("skills/schedule/assets/" + f), ctx, { filename: f });
+  vm.runInContext(read("plugins/artifacts/skills/schedule/assets/" + f), ctx, { filename: f });
 }
 const SCH = ctx.window.SCH;
 const sample = () => JSON.parse(read("evals/schedule/sample/online-shop.schedule.json"));

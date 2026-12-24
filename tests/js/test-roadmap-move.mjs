@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const ctx = vm.createContext({ window: {} });
-vm.runInContext(readFileSync(new URL("../../skills/roadmap/assets/roadmap-move.js", import.meta.url), "utf8"), ctx);
+vm.runInContext(readFileSync(new URL("../../plugins/artifacts/skills/roadmap/assets/roadmap-move.js", import.meta.url), "utf8"), ctx);
 const M = ctx.window.RM;
 const d = (iso) => M.dayOf(iso);
 const bar = (s, e) => ({ start: d(s), end: d(e) });

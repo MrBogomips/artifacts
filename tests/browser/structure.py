@@ -24,6 +24,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 TYPES = ("uml-component-diagram", "uml-deployment-diagram", "uml-composite-structure-diagram", "uml-timing-diagram")
 
 PROBE = """() => {
@@ -64,7 +65,7 @@ PROBE = """() => {
 
 
 def build(kind, model, out):
-    asm = os.path.join(ROOT, "shared", "scripts", "artifact_page.py")
+    asm = os.path.join(PLUGIN, "shared", "scripts", "artifact_page.py")
     done = subprocess.run([sys.executable, asm, "--type", kind, "--model", model, "--theme", "default", "--out", out],
                           capture_output=True, text=True)
     return None if done.returncode == 0 else done.stderr.strip()

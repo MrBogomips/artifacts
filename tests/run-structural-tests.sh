@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every structural test (tests/validate-*.sh and tests/test-*.sh), at most JOBS at once, and, when
-# `claude` is on PATH, `claude plugin validate . --strict`. Each test's output is printed whole, in name
+# `claude` is on PATH, `claude plugin validate --strict` on the plugin's folder. Each test's output is printed whole, in name
 # order. Needs bash, jq and python3. Exits non-zero if any fails.
 set -u
 
@@ -46,24 +46,8 @@ for script in "${scripts[@]}"; do
     run "$(basename "$script")" report "$script"
 done
 
-# `claude plugin validate --strict` on the plugin as installed: a copy of the repository without the
-# development files. Validated in place, the repository's own AGENTS.md (development guidance, not
-# shipped) is reported as a warning, which --strict turns into a failure.
-validate_plugin() {
-    local stage rc entry
-    stage=$(mktemp -d "${TMPDIR:-/tmp}/artifacts-plugin.XXXXXX") || return 1
-    for entry in .claude-plugin shared skills tests evals README.md LICENSE; do
-        [ -e "$ROOT/$entry" ] && cp -R "$ROOT/$entry" "$stage/"
-    done
-    rm -rf "$stage/evals/results"
-    (cd "$stage" && claude plugin validate . --strict)
-    rc=$?
-    rm -rf "$stage"
-    return $rc
-}
-
 if command -v claude >/dev/null 2>&1; then
-    run "claude plugin validate --strict (installed content)" validate_plugin
+    run "claude plugin validate --strict" claude plugin validate "$ROOT/plugins/artifacts" --strict
 else
     echo "--- skipped: claude plugin validate (claude not on PATH)"
 fi

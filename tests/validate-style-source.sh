@@ -3,12 +3,12 @@
 #  1. No hex, rgb(), hsl() or named color and no font family name in shared/ or skills/ outside
 #     shared/themes/ (sample models *.erd.json and *.uml.json are content and are ignored, as is a "health" value).
 #  2. No plugin file references the development harness (.claude/, .agents/, openspec/, tests/,
-#     evals/, _agents_workspace/).
+#     evals/, site/, _agents_workspace/).
 # Usage: validate-style-source.sh [plugin-root]
 set -u
 . "$(dirname "$0")/lib.sh"
 
-BASE="${1:-$ROOT}"
+BASE="${1:-$PLUGIN}"
 cd "$BASE" || exit 2
 DIRS=""
 for d in shared skills; do [ -d "$d" ] && DIRS="$DIRS $d"; done
@@ -58,6 +58,6 @@ report "$(scan 'named color literal' "$NAMED_RE" | while IFS=: read -r f n what;
     sed -n "${n}p" "$f" | sed -E 's/"health": *"(green|amber|red)"//g' | grep -qE -e "$NAMED_RE" && printf '%s:%s:%s\n' "$f" "$n" "$what"
 done)"
 report "$(scan 'font family name outside the themes' "(^|[^A-Za-z0-9_-])(${FAMILIES})([^A-Za-z0-9_-]|\$)|font-family[[:space:]]*:[[:space:]]*[^v[:space:]]|font-family[[:space:]]*:[[:space:]]*v[^a]")"
-report "$(scan 'reference to the development harness' '(^|[^A-Za-z0-9_.-])(\.claude/|\.agents/|openspec/|tests/|evals/|_agents_workspace/)')"
+report "$(scan 'reference to the development harness' '(^|[^A-Za-z0-9_.-])(\.claude/|\.agents/|openspec/|tests/|evals/|site/|_agents_workspace/)')"
 
 finish validate-style-source

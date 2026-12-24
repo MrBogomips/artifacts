@@ -317,7 +317,7 @@ async def read_back(page, p, out, sample):
     model, answer = out / "read-back.roadmap.json", out / "answer.json"
     model.write_text(sample.read_text(encoding="utf-8"), encoding="utf-8")
     answer.write_text(json.dumps(value), encoding="utf-8")
-    script = pathlib.Path(B.ROOT) / "shared/scripts/read_back.py"
+    script = pathlib.Path(B.PLUGIN) / "shared/scripts/read_back.py"
     done = subprocess.run([sys.executable, str(script), str(answer), str(model)], capture_output=True, text=True)
     check("read_back takes the answer", done.returncode == 0, done.stderr)
     was = {i["id"]: i for i in json.loads(sample.read_text(encoding="utf-8"))["items"]}

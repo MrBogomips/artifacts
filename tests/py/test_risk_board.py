@@ -14,14 +14,15 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 SAMPLE = os.path.join(ROOT, "evals", "risk-board", "sample", "shop.risks.json")
 CASES = os.path.join(ROOT, "tests", "fixtures", "risk-board", "parity", "findings.json")
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 
 import artifact_page  # noqa: E402
 import read_back  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("risk_board_model", os.path.join(ROOT, "skills", "risk-board", "scripts", "risk_board_model.py"))
+spec = importlib.util.spec_from_file_location("risk_board_model", os.path.join(PLUGIN, "skills", "risk-board", "scripts", "risk_board_model.py"))
 V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 
@@ -79,7 +80,7 @@ class PageAndReadBack(unittest.TestCase):
         return path
 
     def test_edits_come_back(self):
-        new, report = read_back.read_back(ROOT, self.answer({"risk:R-004": {"owner": "Bo", "impact": 4, "targetProbability": None}}), self.model, None)
+        new, report = read_back.read_back(PLUGIN, self.answer({"risk:R-004": {"owner": "Bo", "impact": 4, "targetProbability": None}}), self.model, None)
         risk = next(r for r in new["risks"] if r["id"] == "R-004")
         self.assertEqual((risk["owner"], risk["impact"]), ("Bo", 4))
         self.assertNotIn("targetProbability", risk)
@@ -89,7 +90,7 @@ class PageAndReadBack(unittest.TestCase):
         for bad in ({"risk:R-004": {"impact": 9}}, {"risk:R-004": {"strategy": "exploit"}}, {"risk:R-004": {"id": "x"}},
                     {"risk:R-004": {"status": None}}):
             with self.assertRaises(read_back.ReadBackError, msg=str(bad)):
-                read_back.read_back(ROOT, self.answer(bad), self.model, None)
+                read_back.read_back(PLUGIN, self.answer(bad), self.model, None)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@ import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "shared/scripts"))
+PLUGIN = ROOT / "plugins/artifacts"
+sys.path.insert(0, str(PLUGIN / "shared/scripts"))
 import artifact_types  # noqa: E402
 import read_back  # noqa: E402
 

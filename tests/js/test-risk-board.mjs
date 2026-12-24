@@ -9,7 +9,7 @@ const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-vm.runInContext(read("skills/risk-board/assets/risk-board-data.js"), ctx);
+vm.runInContext(read("plugins/artifacts/skills/risk-board/assets/risk-board-data.js"), ctx);
 const RB = ctx.window.RB;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
