@@ -32,6 +32,8 @@ want=$(printf '%s\n' .claude-plugin LICENSE README.md evals evals/erd/complex/pr
 [ ! -e "$(cat "$TMP/folder")" ] || fail "run.sh:cleanup" "the copy of the plugin was left behind"
 grep -q '^report$' "$TMP/out" || fail "run.sh" "no report: $(cat "$TMP/out")"
 
+# a run is named by the second it starts in: without the first one's results, the second cannot read them
+rm -rf "$TMP/repo/evals/results"
 export EVAL_FAILS=1
 evaluate; [ $? = 2 ] || fail "run.sh:failure" "a failed evaluation did not exit 2"
 [ ! -e "$(cat "$TMP/folder")" ] || fail "run.sh:cleanup" "the copy was left behind by a failed evaluation"
