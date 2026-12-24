@@ -18,6 +18,7 @@ import threading
 
 from board import HOST, LAUNCH_FLAGS, ROOT, Handler, Run, Server, build, state
 from risk_board_edit import EMPTY, STEPS, Edits
+from risk_board_drag import DRAG_STEPS, Drags
 
 sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
 import read_back  # noqa: E402
@@ -28,7 +29,7 @@ TEN = os.path.join(ROOT, "tests", "fixtures", KIND, "valid", "scale-ten.risks.js
 CHORD = "Meta+Shift+Enter" if sys.platform == "darwin" else "Control+Shift+Enter"
 
 
-class RiskRun(Edits, Run):
+class RiskRun(Edits, Drags, Run):
     """HTML views, no drawing: board.py's drawing checks are replaced."""
 
     async def wait_drawn(self, frame):
@@ -250,7 +251,7 @@ async def main_async(keep):
                 finally:
                     await context.close()
                 return run.failures + ["%s: page error: %s" % (KIND, e) for e in run.errors]
-            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "date_across_redraw", "board", "hostile") + STEPS))
+            found = await asyncio.gather(*(step(n) for n in ("standalone", "targets", "typed_date", "tab_order", "date_across_redraw", "board", "hostile") + STEPS + DRAG_STEPS))
             await browser.close()
         server.shutdown()
     return [problem for problems in found for problem in problems]

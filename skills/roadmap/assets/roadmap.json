@@ -3,7 +3,7 @@
   "models": ".roadmap.json",
   "scripts": [],
   "languages": ["it", "en"],
-  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/steps.js", "page/save.js"],
+  "shared": ["page/lang-it.js", "page/views.js", "page/edit.js", "page/steps.js", "page/drag.js", "page/save.js"],
   "styles": ["page/views.css"],
   "edits": {
     "item": {"list": "items", "fields": ["name", "lane", "start", "end", "status"], "add": true, "remove": true},

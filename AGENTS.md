@@ -19,12 +19,12 @@ The visual design is decided. The role vocabulary and drawing rules (`design.md`
 
 ## State
 
-Version 1.4.0, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace. `plugin.json` is the source of truth for the version.
+Version 1.5.0, seven skills: `erd`, `uml` (thirteen diagram types, listed in its `SKILL.md`), `agile-board`, `risk-board`, `roadmap`, `schedule` and `status-report`. Published at `github.com/MrBogomips/artifacts`, listed in the `mrbogomips` marketplace (`MrBogomips/claude-plugins`), its only marketplace. `plugin.json` is the source of truth for the version.
 
 ```
 .claude-plugin/          plugin.json (shipped)
 shared/themes/           the style source: default.css, alt.css (shipped)
-shared/page/             the page: shell.html, page.css, core.js (measurement, primitives, highlight registry), chrome.js (bar, zoom, view options, panel), board.js (AskStage); loaded only by the types that need them: views.js, edit.js, save.js, lang-it.js (shipped)
+shared/page/             the page: shell.html, page.css, core.js (measurement, primitives, highlight registry), chrome.js (bar, zoom, view options, panel), board.js (AskStage); loaded only by the types that need them: views.js, edit.js, steps.js, drag.js, save.js, lang-it.js (shipped)
 shared/scripts/          artifact_page.py (the assembler), model_checks.py (what validators share), project_theme.py, theme_tokens.py, read_back.py (the changes a person made on an editable page, back into its model) (shipped)
 shared/libraries.json    external libraries, each pinned once by URL and digest (shipped)
 shared/uml/              graph layout, UML notation and the driver of the graph types (shipped)

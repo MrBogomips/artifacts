@@ -2,7 +2,7 @@
    and the edits to shared/page/views.js and edit.js. A change of the picked risk's card is a patch by key
    that goes through A.edit.change; a select commits on change, a text on leaving the field, a date on
    leaving the field or Enter, so that nothing is redrawn under a value being typed. Adding and removing
-   risks is risk-board-add.js. */
+   risks is risk-board-add.js, moving them on the matrix risk-board-drag.js. */
 (function () {
   "use strict";
   const A = window.Artifact, RB = window.RB, V = window.RBV, P = window.RBP, esc = A.esc, t = A.t;
@@ -12,6 +12,7 @@
   const risk = (m, id) => m.risks.find((r) => r.id === id);
 
   const adding = window.RBA(st);
+  window.RBD(adding.set);
   const narrow = window.matchMedia("(max-width: 620px)");
   narrow.addEventListener("change", () => A.redraw());
 
