@@ -96,7 +96,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
       title: "Correggere a mano, poi restituire", lead: "Spostare una barra è più rapido che spiegare dove metterla. Su una roadmap, una sprint board, uno schedule o una risk board è la pagina stessa ad accettare la correzione, e l’agente la riporta nei dati.",
       bar: "Pagamento in tre rate", hint: "Trascina la barra o usa le frecce", move: "Sposta", back: "Che cosa riceve l’agente", months: ["mar", "apr", "mag", "giu"], lanes: ["Vetrina", "Pagamenti", "Magazzino"], idle: "Ancora nessuna modifica",
       ways: [
-        { name: "Da sola", text: "Un unico file HTML, da aprire e condividere. Si sposta e si ingrandisce; un clic su un elemento mostra che cosa tocca." },
+        { name: "Da sola", text: "Un unico file HTML, da aprire e condividere. Si sposta e si ingrandisce; un clic su un elemento mostra a che cosa è collegato." },
         { name: "Su una board di AskStage", text: "La stessa pagina accetta un commento su ogni elemento, poi una sola decisione: approvare o chiedere modifiche.", link: { text: "Rivedere una pagina", page: "review/" } },
         { name: "Con quello che c’è da decidere", text: "Una persona oltre la capacità, una scadenza mancata, un rischio alto senza risposta: le board li elencano accanto al piano.", link: { text: "Agile board", page: "agile-board/" } },
       ],
