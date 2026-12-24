@@ -19,7 +19,7 @@ When the evaluation is recorded, a sanitized summary is also written to
 
     kpi.py doc [<skill>] [--check]
 
-renders the Performance section of `skills/<skill>/README.md` and the skills table of the root
+renders the Performance section of `skills/<skill>/README.md` and the skills table of the plugin's
 README from the adopted evaluations (see `kpidoc.py`).
 
 Exit status: 0 unless the evaluation is `incomplete` (1) or the tooling failed (2).

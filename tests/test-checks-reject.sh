@@ -20,17 +20,17 @@ expect_fail() { # expect_fail <label> <expected substring> <command...>
 
 # a version that is not semver, and a marketplace manifest of its own
 mkdir -p "$TMP/manifest"
-jq '.version = "1.0"' "$ROOT/.claude-plugin/plugin.json" > "$TMP/manifest/plugin.json"
+jq '.version = "1.0"' "$PLUGIN/.claude-plugin/plugin.json" > "$TMP/manifest/plugin.json"
 expect_fail "manifests: version" "is not MAJOR.MINOR.PATCH" \
     bash "$ROOT/tests/validate-manifests.sh" "$TMP/manifest/plugin.json"
-cp "$ROOT/.claude-plugin/plugin.json" "$TMP/manifest/plugin.json"
+cp "$PLUGIN/.claude-plugin/plugin.json" "$TMP/manifest/plugin.json"
 echo '{}' > "$TMP/manifest/marketplace.json"
 expect_fail "manifests: marketplace" "marketplace only" \
     bash "$ROOT/tests/validate-manifests.sh" "$TMP/manifest/plugin.json"
 
 # theme with one token removed (first occurrence only: the light block)
 mkdir -p "$TMP/themes"
-cp "$ROOT"/shared/themes/*.css "$TMP/themes/"
+cp "$PLUGIN"/shared/themes/*.css "$TMP/themes/"
 python3 - "$TMP/themes/alt.css" <<'PY'
 import sys
 p = sys.argv[1]
@@ -42,11 +42,11 @@ PY
 expect_fail "themes: token removed" "--status-late" bash "$ROOT/tests/validate-themes.sh" "$TMP/themes"
 
 # alternate theme identical to the default in the fonts group
-cp "$ROOT/shared/themes/default.css" "$TMP/themes/alt.css"
+cp "$PLUGIN/shared/themes/default.css" "$TMP/themes/alt.css"
 expect_fail "themes: alt equals default" "does not differ from the default" bash "$ROOT/tests/validate-themes.sh" "$TMP/themes"
 
 # a theme that imports its fonts from a host other than Google Fonts: rejected, naming theme and source
-cp "$ROOT"/shared/themes/*.css "$TMP/themes/"
+cp "$PLUGIN"/shared/themes/*.css "$TMP/themes/"
 python3 - "$TMP/themes/alt.css" <<'PY'
 import sys
 p = sys.argv[1]
@@ -56,7 +56,7 @@ PY
 expect_fail "themes: foreign font host" "alt.css: the theme loads fonts from \"https://fonts.example.org/" bash "$ROOT/tests/validate-themes.sh" "$TMP/themes"
 
 # a theme with system fonts only (no import at all) is accepted
-cp "$ROOT"/shared/themes/*.css "$TMP/themes/"
+cp "$PLUGIN"/shared/themes/*.css "$TMP/themes/"
 python3 - "$TMP/themes/alt.css" <<'PY'
 import re, sys
 p = sys.argv[1]
@@ -112,11 +112,26 @@ expect_fail "shared scripts: another type of a skill" 'type other: shared script
 
 # an artifact skill that runs the assembler points to the theme choice rules
 mkdir -p "$TMP/theme-plugin/shared/references" "$TMP/theme-plugin/shared/scripts" "$TMP/theme-plugin/skills/demo"
-cp "$ROOT/shared/references/theme-choice.md" "$TMP/theme-plugin/shared/references/"
+cp "$PLUGIN/shared/references/theme-choice.md" "$TMP/theme-plugin/shared/references/"
 : > "$TMP/theme-plugin/shared/scripts/project_theme.py"
 printf 'run artifact_page.py; on exit 3 read shared/references/theme-choice.md\n' > "$TMP/theme-plugin/skills/demo/SKILL.md"
 bash "$ROOT/tests/validate-theme-choice.sh" "$TMP/theme-plugin" >/dev/null 2>&1 || fail "theme choice: valid" "a skill that names the reference was rejected"
 printf 'run artifact_page.py\n' > "$TMP/theme-plugin/skills/demo/SKILL.md"
 expect_fail "theme choice: no pointer" 'skills/demo/SKILL.md: does not name shared/references/theme-choice.md' bash "$ROOT/tests/validate-theme-choice.sh" "$TMP/theme-plugin"
+
+# the plugin's folder: a development file inside it, a manifest at the root, a license of its own
+mkdir -p "$TMP/repo/plugins/artifacts/.claude-plugin" "$TMP/repo/plugins/artifacts/shared" "$TMP/repo/plugins/artifacts/skills"
+printf '{}\n' > "$TMP/repo/plugins/artifacts/.claude-plugin/plugin.json"
+printf 'x\n' | tee "$TMP/repo/LICENSE" "$TMP/repo/plugins/artifacts/LICENSE" > "$TMP/repo/plugins/artifacts/README.md"
+folder() { bash "$ROOT/tests/validate-plugin-folder.sh" "$TMP/repo"; }
+folder >/dev/null 2>&1 || fail "plugin folder: valid" "a folder with only the plugin was rejected"
+mkdir "$TMP/repo/plugins/artifacts/evals"
+expect_fail "plugin folder: development file" "plugins/artifacts/evals: not part of the plugin" folder
+rmdir "$TMP/repo/plugins/artifacts/evals"; : > "$TMP/repo/plugins/artifacts/.gitignore"
+expect_fail "plugin folder: hidden file" "plugins/artifacts/.gitignore: not part of the plugin" folder
+rm "$TMP/repo/plugins/artifacts/.gitignore"; mkdir "$TMP/repo/.claude-plugin"
+expect_fail "plugin folder: manifest at the root" ".claude-plugin: the repository root is not a plugin" folder
+rmdir "$TMP/repo/.claude-plugin"; printf 'y\n' > "$TMP/repo/LICENSE"
+expect_fail "plugin folder: license" "plugins/artifacts/LICENSE: differs" folder
 
 finish test-checks-reject

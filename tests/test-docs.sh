@@ -17,9 +17,9 @@ out=$(python3 -I "$KPI" doc --check 2>&1) || fail "docs" "kpi.py doc --check fai
 
 # a scratch repository holding only what the generator reads
 copy_repo() { # copy_repo <dir>
-    mkdir -p "$1/evals"
-    cp "$ROOT/README.md" "$1/README.md"
-    cp -R "$ROOT/skills" "$1/skills"
+    mkdir -p "$1/evals" "$1/plugins/artifacts"
+    cp "$PLUGIN/README.md" "$1/plugins/artifacts/README.md"
+    cp -R "$PLUGIN/skills" "$1/plugins/artifacts/skills"
     for eval_dir in "$ROOT"/evals/*/; do
         [ -f "$eval_dir/RESULTS.md" ] && cp -R "${eval_dir%/}" "$1/evals/"
     done
@@ -45,33 +45,33 @@ check_in "$TMP/ok" >/dev/null || fail "docs:copy" "the untouched copy does not p
 
 # a hand-edited Performance value
 copy_repo "$TMP/edit"
-edit_first_pct "$TMP/edit/skills/erd/README.md" '<!-- performance:start -->'
+edit_first_pct "$TMP/edit/plugins/artifacts/skills/erd/README.md" '<!-- performance:start -->'
 out=$(check_in "$TMP/edit"); rc=$?
 [ "$rc" = 1 ] || fail "docs:edited-value" "exit status $rc, expected 1"
-printf '%s' "$out" | grep -q '^skills/erd/README.md:' || fail "docs:edited-value" "the file is not named: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/skills/erd/README.md:' || fail "docs:edited-value" "the file is not named: $out"
 
 # a hand-edited row of the skills table
 copy_repo "$TMP/row"
-edit_first_pct "$TMP/row/README.md" ""
+edit_first_pct "$TMP/row/plugins/artifacts/README.md" ""
 out=$(check_in "$TMP/row"); rc=$?
 [ "$rc" = 1 ] || fail "docs:edited-row" "exit status $rc, expected 1"
-printf '%s' "$out" | grep -q '^README.md:' || fail "docs:edited-row" "the file is not named: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/README.md:' || fail "docs:edited-row" "the file is not named: $out"
 
 # generating twice gives the same files
 copy_repo "$TMP/gen"
 python3 -I "$KPI" doc --root "$TMP/gen" >/dev/null 2>&1 || fail "docs:generate" "doc failed"
-cp "$TMP/gen/README.md" "$TMP/g1.md"; cp "$TMP/gen/skills/erd/README.md" "$TMP/g1-erd.md"
+cp "$TMP/gen/plugins/artifacts/README.md" "$TMP/g1.md"; cp "$TMP/gen/plugins/artifacts/skills/erd/README.md" "$TMP/g1-erd.md"
 python3 -I "$KPI" doc --root "$TMP/gen" >/dev/null 2>&1
-cmp -s "$TMP/g1.md" "$TMP/gen/README.md" && cmp -s "$TMP/g1-erd.md" "$TMP/gen/skills/erd/README.md" \
+cmp -s "$TMP/g1.md" "$TMP/gen/plugins/artifacts/README.md" && cmp -s "$TMP/g1-erd.md" "$TMP/gen/plugins/artifacts/skills/erd/README.md" \
     || fail "docs:determinism" "two runs give different files"
-cmp -s "$ROOT/skills/erd/README.md" "$TMP/gen/skills/erd/README.md" || fail "docs:determinism" "the regenerated README differs from the committed one"
+cmp -s "$PLUGIN/skills/erd/README.md" "$TMP/gen/plugins/artifacts/skills/erd/README.md" || fail "docs:determinism" "the regenerated README differs from the committed one"
 
 # missing markers: named, exit 2
 copy_repo "$TMP/nomark"
-grep -v 'performance:' "$TMP/nomark/skills/erd/README.md" > "$TMP/nomark/x" && mv "$TMP/nomark/x" "$TMP/nomark/skills/erd/README.md"
+grep -v 'performance:' "$TMP/nomark/plugins/artifacts/skills/erd/README.md" > "$TMP/nomark/x" && mv "$TMP/nomark/x" "$TMP/nomark/plugins/artifacts/skills/erd/README.md"
 out=$(check_in "$TMP/nomark"); rc=$?
 [ "$rc" = 2 ] || fail "docs:no-markers" "exit status $rc, expected 2"
-printf '%s' "$out" | grep -q 'skills/erd/README.md' || fail "docs:no-markers" "the file is not named: $out"
+printf '%s' "$out" | grep -q 'plugins/artifacts/skills/erd/README.md' || fail "docs:no-markers" "the file is not named: $out"
 
 # only an `adopt` decision counts: the newest adopted entry is used, a later pending one is ignored,
 # and with none adopted the skill has no row and no Performance section is required
@@ -82,27 +82,27 @@ copy_repo "$TMP/none"
 sed 's/^Decision: adopt.*/Decision: rework (more cases)/' "$TMP/none/evals/erd/RESULTS.md" > "$TMP/none/x" && mv "$TMP/none/x" "$TMP/none/evals/erd/RESULTS.md"
 out=$(check_in "$TMP/none"); rc=$?
 [ "$rc" = 1 ] || fail "docs:no-adopted" "exit status $rc, expected 1 (the skills table must lose the row)"
-printf '%s' "$out" | grep -q '^README.md:' || fail "docs:no-adopted" "the skills table is not reported stale: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/README.md:' || fail "docs:no-adopted" "the skills table is not reported stale: $out"
 
 # one README table for a skill of several types, one row per adopted type
-table="$ROOT/skills/uml/README.md"
+table="$PLUGIN/skills/uml/README.md"
 for type in class sequence object package use-case communication; do
     grep -q "^| \`uml-$type-diagram\` |" "$table" || fail "docs:type-table" "no row for uml-$type-diagram in skills/uml/README.md"
 done
 grep -q '^| `uml-class-diagram` |.*→.*| 0\.3\.0 | 2026-11-18 |$' "$table" || fail "docs:type-table" "the measured row lacks its figures, plugin version or date"
 grep -q '^| `uml-object-diagram` | not measured |.*| 0\.5\.0 | validated 2026-11-19, derived from \[`uml-class-diagram`\](\.\./uml/README\.md) |$' "$table" \
     || fail "docs:type-table" "the validated row is not as expected"
-grep -q '^| \[`uml-object-diagram`\](skills/uml/README\.md) | UML object diagram' "$ROOT/README.md" || fail "docs:row-per-type" "the root table does not link a type to its skill"
-row_summary=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "$ROOT/skills/uml/assets/uml-object-diagram.json")
-grep '^| \[`uml-object-diagram`\]' "$ROOT/README.md" | grep -qF "| $row_summary |" || fail "docs:summary" "the row's summary is not the type's metadata"
+grep -q '^| \[`uml-object-diagram`\](skills/uml/README\.md) | UML object diagram' "$PLUGIN/README.md" || fail "docs:row-per-type" "the skills table does not link a type to its skill"
+row_summary=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "$PLUGIN/skills/uml/assets/uml-object-diagram.json")
+grep '^| \[`uml-object-diagram`\]' "$PLUGIN/README.md" | grep -qF "| $row_summary |" || fail "docs:summary" "the row's summary is not the type's metadata"
 
 # a type validated on a sample page, not measured
 add_validated() { # add_validated <dir> <skill> <type> [anchor]: a scratch type with a validation entry; a new skill gets its README
     local dir=$1 skill=$2 type=$3 anchor=${4:-} why=""
-    mkdir -p "$dir/skills/$skill/assets" "$dir/evals/$type/sample"
-    : > "$dir/skills/$skill/assets/$type.js"
-    printf '{"summary": "A %s of things", "models": ".%s.json", "scripts": []}\n' "$type" "$type" > "$dir/skills/$skill/assets/$type.json"
-    [ -f "$dir/skills/$skill/README.md" ] || printf '%s\n' "# $skill" '' '<!-- performance:start -->' '<!-- performance:end -->' > "$dir/skills/$skill/README.md"
+    mkdir -p "$dir/plugins/artifacts/skills/$skill/assets" "$dir/evals/$type/sample"
+    : > "$dir/plugins/artifacts/skills/$skill/assets/$type.js"
+    printf '{"summary": "A %s of things", "models": ".%s.json", "scripts": []}\n' "$type" "$type" > "$dir/plugins/artifacts/skills/$skill/assets/$type.json"
+    [ -f "$dir/plugins/artifacts/skills/$skill/README.md" ] || printf '%s\n' "# $skill" '' '<!-- performance:start -->' '<!-- performance:end -->' > "$dir/plugins/artifacts/skills/$skill/README.md"
     [ -n "$anchor" ] && why="; derived from $anchor"
     {
         printf '# Evaluation results: %s\n\n## 2026-11-20: validation\n\n- Plugin version: 0.5.0\n' "$type"
@@ -117,28 +117,28 @@ copy_repo "$TMP/derived"
 add_validated "$TMP/derived" uml uml-timing-diagram uml-class-diagram
 out=$(check_in "$TMP/derived"); rc=$?
 [ "$rc" = 1 ] || fail "docs:derived-stale" "exit status $rc, expected 1 before the section is generated"
-printf '%s' "$out" | grep -q '^skills/uml/README.md:' || fail "docs:derived-stale" "the README is not named: $out"
-printf '%s' "$out" | grep -q '^README.md:' || fail "docs:derived-stale" "the skills table is not reported stale: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/skills/uml/README.md:' || fail "docs:derived-stale" "the README is not named: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/README.md:' || fail "docs:derived-stale" "the skills table is not reported stale: $out"
 generate "$TMP/derived" docs:derived-generate
-perf="$TMP/derived/skills/uml/README.md"
-row=$(grep '^| \[`uml-timing-diagram`\]' "$TMP/derived/README.md")
+perf="$TMP/derived/plugins/artifacts/skills/uml/README.md"
+row=$(grep '^| \[`uml-timing-diagram`\]' "$TMP/derived/plugins/artifacts/README.md")
 [ "$row" = '| [`uml-timing-diagram`](skills/uml/README.md) | A uml-timing-diagram of things | not measured | not measured | 2026-11-20, derived from [`uml-class-diagram`](skills/uml/README.md) |' ] \
     || fail "docs:derived-row" "unexpected row: $row"
 grep -q '^| `uml-timing-diagram` | not measured | not measured | not measured | 0\.5\.0 | validated 2026-11-20, derived from \[`uml-class-diagram`\]' "$perf" \
     || fail "docs:derived-section" "no row for the validated type"
-[ "$(grep -c '^| \[`erd`\]' "$TMP/derived/README.md")" = 1 ] || fail "docs:derived-row" "the measured rows are lost"
-cmp -s "$TMP/ok/skills/erd/README.md" "$TMP/derived/skills/erd/README.md" || fail "docs:derived-measured" "the erd README changed"
+[ "$(grep -c '^| \[`erd`\]' "$TMP/derived/plugins/artifacts/README.md")" = 1 ] || fail "docs:derived-row" "the measured rows are lost"
+cmp -s "$TMP/ok/plugins/artifacts/skills/erd/README.md" "$TMP/derived/plugins/artifacts/skills/erd/README.md" || fail "docs:derived-measured" "the erd README changed"
 # a hand-edited derived row fails and names README.md
-sed 's/2026-11-20, derived from/2026-11-21, derived from/' "$TMP/derived/README.md" > "$TMP/derived/x" && mv "$TMP/derived/x" "$TMP/derived/README.md"
+sed 's/2026-11-20, derived from/2026-11-21, derived from/' "$TMP/derived/plugins/artifacts/README.md" > "$TMP/derived/x" && mv "$TMP/derived/x" "$TMP/derived/plugins/artifacts/README.md"
 out=$(check_in "$TMP/derived"); rc=$?
 [ "$rc" = 1 ] || fail "docs:derived-edited-row" "exit status $rc, expected 1"
-printf '%s' "$out" | grep -q '^README.md:' || fail "docs:derived-edited-row" "the file is not named: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/README.md:' || fail "docs:derived-edited-row" "the file is not named: $out"
 # a hand-edited derived Performance section fails and names the skill README
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1
 sed 's/validated 2026-11-20/validated 2026-11-22/' "$perf" > "$TMP/derived/x" && mv "$TMP/derived/x" "$perf"
 out=$(check_in "$TMP/derived"); rc=$?
 [ "$rc" = 1 ] || fail "docs:derived-edited-section" "exit status $rc, expected 1"
-printf '%s' "$out" | grep -q '^skills/uml/README.md:' || fail "docs:derived-edited-section" "the file is not named: $out"
+printf '%s' "$out" | grep -q '^plugins/artifacts/skills/uml/README.md:' || fail "docs:derived-edited-section" "the file is not named: $out"
 # the generator is deterministic on a validated type
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1; cp "$perf" "$TMP/d1.md"
 python3 -I "$KPI" doc --root "$TMP/derived" >/dev/null 2>&1
@@ -148,7 +148,7 @@ cmp -s "$TMP/d1.md" "$perf" || fail "docs:derived-determinism" "two runs give di
 copy_repo "$TMP/single"
 add_validated "$TMP/single" wbs wbs erd
 generate "$TMP/single" docs:single
-perf="$TMP/single/skills/wbs/README.md"
+perf="$TMP/single/plugins/artifacts/skills/wbs/README.md"
 grep -q '^## Performance$' "$perf" || fail "docs:single" "no Performance heading"
 grep -q '^Not measured\. This skill is derived from \[`erd`\](\.\./erd/README\.md)' "$perf" || fail "docs:single" "the not-measured paragraph does not link the anchor"
 grep -q 'validated a sample page on 2026-11-20 (plugin 0\.5\.0)' "$perf" || fail "docs:single" "the validation date and plugin version are missing"
@@ -158,8 +158,8 @@ grep -q '\*\*Decision:\*\* adopt (validated, not measured)' "$perf" || fail "doc
 copy_repo "$TMP/noanchor"
 add_validated "$TMP/noanchor" wbs wbs
 generate "$TMP/noanchor" docs:no-anchor
-grep -q '^Not measured\. A person validated a sample page' "$TMP/noanchor/skills/wbs/README.md" || fail "docs:no-anchor" "unexpected paragraph"
-grep -q '^| \[`wbs`\](skills/wbs/README\.md) | A wbs of things | not measured | not measured | 2026-11-20, validated |$' "$TMP/noanchor/README.md" \
+grep -q '^Not measured\. A person validated a sample page' "$TMP/noanchor/plugins/artifacts/skills/wbs/README.md" || fail "docs:no-anchor" "unexpected paragraph"
+grep -q '^| \[`wbs`\](skills/wbs/README\.md) | A wbs of things | not measured | not measured | 2026-11-20, validated |$' "$TMP/noanchor/plugins/artifacts/README.md" \
     || fail "docs:no-anchor" "unexpected row"
 
 # an anchor that is unknown or has no adopted entry, or is derived from without an Anchor line: exit 2
@@ -192,7 +192,7 @@ for f in "$ROOT"/evals/*/runs/*.json; do
 done
 
 # relative links of the READMEs resolve
-for readme in "$ROOT/README.md" "$ROOT"/skills/*/README.md; do
+for readme in "$ROOT/README.md" "$PLUGIN/README.md" "$PLUGIN"/skills/*/README.md; do
     [ -f "$readme" ] || continue
     dir=$(dirname "$readme")
     grep -oE '\]\([^)[:space:]]+\)' "$readme" | sed 's/^](//; s/)$//' | while IFS= read -r link; do

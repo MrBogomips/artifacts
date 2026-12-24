@@ -87,7 +87,7 @@ A type validated instead of evaluated has a `validation` entry whose decision st
 
 The last step of a type's delivery, after `adopt` and before the archive.
 
-- **Where.** `skills/<skill>/README.md` (capabilities, inputs, options, example, requirements, Performance). `skills/uml/README.md` holds one Performance table for all UML types. Never put performance in `SKILL.md`: it loads on every use.
+- **Where.** `plugins/artifacts/skills/<skill>/README.md` (capabilities, inputs, options, example, requirements, Performance). `plugins/artifacts/skills/uml/README.md` holds one Performance table for all UML types. Never put performance in `SKILL.md`: it loads on every use.
 - **Shape.** The README starts with a front block holding a `summary:` line and has the markers `<!-- performance:start -->` and `<!-- performance:end -->`. Nothing between them is written by hand.
 - **Data.** Each type's newest `adopt` entry. A measured one has its figures in `evals/<type>/runs/<run-id>.json` (committed), and they stay, with their plugin version, until a new evaluation is adopted. A validated one reads "not measured", with its date and, if named, its anchor.
-- **Command.** `python3 evals/kpi.py doc [<type>]` renders the sections and the root `README.md` skills table; `--check` writes nothing and names each stale file. `tests/test-docs.sh` runs the check, and `tests/test-derived-samples.sh` checks each validated sample.
+- **Command.** `python3 evals/kpi.py doc [<type>]` renders the sections and the skills table of the plugin's `README.md`; `--check` writes nothing and names each stale file. `tests/test-docs.sh` runs the check, and `tests/test-derived-samples.sh` checks each validated sample.

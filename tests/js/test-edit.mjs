@@ -15,10 +15,10 @@ function load(locked = false) {
   const model = sample(), registered = {};
   const A = {
     base: model, model, t: (k) => k, esc: String, redraw() {}, on() {}, h() {}, save: null,
-    typeMeta: { edits: JSON.parse(read("skills/agile-board/assets/agile-board.json")).edits },
+    typeMeta: { edits: JSON.parse(read("plugins/artifacts/skills/agile-board/assets/agile-board.json")).edits },
     board: { locked: () => locked, register(spec) { registered.spec = spec; } }, panel: { tabs() {}, refresh() {} },
   };
-  vm.runInContext(read("shared/page/edit.js"), vm.createContext({ window: { Artifact: A }, document: { addEventListener() {} } }));
+  vm.runInContext(read("plugins/artifacts/shared/page/edit.js"), vm.createContext({ window: { Artifact: A }, document: { addEventListener() {} } }));
   return A;
 }
 
@@ -184,7 +184,7 @@ test("the list of changes names what was added and removed, each with its Undo",
   const A = { base: model, model, t: (k) => k, esc: String, redraw() {}, on(n, f) { if (n === "init") this.init = f; }, save: null,
     h: () => ({ setAttribute() {}, firstChild: { setAttribute() {} }, lastChild: {} }), typeMeta: { edits: shared.kinds },
     board: { locked: () => false, register() {} }, panel: { tabs(list) { tab = list[0]; }, refresh() {} } };
-  vm.runInContext(read("shared/page/edit.js"), vm.createContext({ window: { Artifact: A },
+  vm.runInContext(read("plugins/artifacts/shared/page/edit.js"), vm.createContext({ window: { Artifact: A },
     document: { addEventListener() {}, getElementById: () => null, querySelector: () => ({ insertBefore() {}, querySelector: () => null }) } }));
   A.init();
   A.edit.labels.element = (key, x) => (x ? x.name : key);

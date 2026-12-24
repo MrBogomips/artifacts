@@ -31,6 +31,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 TYPES = {
     "uml-state-machine-diagram": ".state.uml.json",
     "uml-activity-diagram": ".activity.uml.json",
@@ -158,7 +159,7 @@ FACES_STYLE = ("<style>:root{--font-display:%s !important;--font-body:%s !import
 
 def build(model, theme, out):
     """theme: a theme, or 'faces' (the default theme in the board's faces)"""
-    asm = os.path.join(ROOT, "shared", "scripts", "artifact_page.py")
+    asm = os.path.join(PLUGIN, "shared", "scripts", "artifact_page.py")
     done = subprocess.run([sys.executable, asm, model, "--theme", "default" if theme == "faces" else theme, "--out", out],
                           capture_output=True, text=True, cwd=ROOT)
     if done.returncode:

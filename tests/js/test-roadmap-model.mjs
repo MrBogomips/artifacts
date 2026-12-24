@@ -6,9 +6,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 
 const root = new URL("../../", import.meta.url);
-const { edits } = JSON.parse(readFileSync(new URL("skills/roadmap/assets/roadmap.json", root), "utf8"));
+const { edits } = JSON.parse(readFileSync(new URL("plugins/artifacts/skills/roadmap/assets/roadmap.json", root), "utf8"));
 const ctx = vm.createContext({ window: { Artifact: { typeMeta: { edits } } } });
-for (const path of ["skills/roadmap/assets/roadmap-move.js", "skills/roadmap/assets/roadmap-data.js", "shared/page/steps.js"])
+for (const path of ["plugins/artifacts/skills/roadmap/assets/roadmap-move.js", "plugins/artifacts/skills/roadmap/assets/roadmap-data.js", "plugins/artifacts/shared/page/steps.js"])
   vm.runInContext(readFileSync(new URL(path, root), "utf8"), ctx);
 const RM = ctx.window.RM;
 RM.steps = ctx.window.Artifact.steps;

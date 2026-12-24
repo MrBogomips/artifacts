@@ -27,7 +27,7 @@ def parse_theme(path):
     so the tests and the assembler cannot disagree about what a theme contains.
     """
     here = os.path.dirname(os.path.abspath(__file__))
-    sys.path.insert(0, os.path.join(here, "..", "..", "shared", "scripts"))
+    sys.path.insert(0, os.path.join(here, "..", "..", "plugins", "artifacts", "shared", "scripts"))
     import theme_tokens
     raw = open(path, encoding="utf-8").read()
     text = theme_tokens._strip_comments(raw)

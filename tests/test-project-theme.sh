@@ -8,7 +8,7 @@ set -u
 need python3
 need git
 
-SCRIPT="$ROOT/shared/scripts/project_theme.py"
+SCRIPT="$PLUGIN/shared/scripts/project_theme.py"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/artifacts-theme.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 TMP=$(cd "$TMP" && pwd -P)

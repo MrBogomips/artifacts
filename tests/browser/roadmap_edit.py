@@ -7,6 +7,7 @@ import sys
 from roadmap_pointer import bar, box, check, data, drag, edits, ppd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+PLUGIN = ROOT / "plugins/artifacts"
 
 
 async def gone(page, key):
@@ -166,7 +167,7 @@ async def handed_over(browser, base, page, p, out, sample, board_page, framed, B
     model, path = out / "added.roadmap.json", out / "added-answer.json"
     model.write_text(sample.read_text(encoding="utf-8"), encoding="utf-8")
     path.write_text(json.dumps(value), encoding="utf-8")
-    done = subprocess.run([sys.executable, str(ROOT / "shared/scripts/read_back.py"), str(path), str(model)], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, str(PLUGIN / "shared/scripts/read_back.py"), str(path), str(model)], capture_output=True, text=True)
     ids = [i["id"] for i in json.loads(model.read_text(encoding="utf-8"))["items"]]
     check("read_back adds and removes and says so", done.returncode == 0 and "R-04" not in ids and "+ milestone:" in done.stdout
           and "- item:R-04 (Gift cards)" in done.stdout, (done.stdout, done.stderr))

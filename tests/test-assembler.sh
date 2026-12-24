@@ -9,7 +9,7 @@ set -u
 need python3
 need git
 
-ASM="$ROOT/shared/scripts/artifact_page.py"
+ASM="$PLUGIN/shared/scripts/artifact_page.py"
 FIX="$ROOT/tests/fixtures/erd"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/artifacts-asm.XXXXXX")
 TMP=$(cd "$TMP" && pwd -P)
@@ -17,7 +17,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 # a project theme: a complete copy of the default (system fonts, no import) with a few values changed
 PROJECT="$TMP/project-theme.css"
-python3 - "$ROOT/shared/themes/default.css" "$PROJECT" <<'PY'
+python3 - "$PLUGIN/shared/themes/default.css" "$PROJECT" <<'PY'
 import sys
 t = open(sys.argv[1]).read().replace("#2563eb", "#2a8f4d").replace("--radius: 8px", "--radius: 6px")
 open(sys.argv[2], "w").write(t)
@@ -70,7 +70,7 @@ PY
 
 # one line per type: name, skill folder, model suffix, number of external scripts
 types() {
-    python3 -I - "$ROOT" <<'PY'
+    python3 -I - "$PLUGIN" <<'PY'
 import glob, json, os, sys
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "skills", "*", "assets", "*.json"))):
     art_type = os.path.basename(path)[:-5]
@@ -82,7 +82,7 @@ PY
 
 # every shared script and helper of a type is in the page exactly once, helpers before the renderer
 check_inlined() { # check_inlined <page> <type> <skill> <label>
-    python3 -I - "$ROOT" "$1" "$2" "$3" <<'PY' || fail "$4" "a shared script or helper is not inlined exactly once, before the renderer"
+    python3 -I - "$PLUGIN" "$1" "$2" "$3" <<'PY' || fail "$4" "a shared script or helper is not inlined exactly once, before the renderer"
 import glob, json, os, sys
 root, page, art_type, skill = sys.argv[1:]
 assets = os.path.join(root, "skills", skill, "assets")
@@ -154,7 +154,7 @@ $TYPES
 TYPES
 
 # a project theme written before the stereotype role existed is rejected, the token named
-python3 - "$ROOT/shared/themes/default.css" "$TMP/no-stereotype.css" <<'PY'
+python3 - "$PLUGIN/shared/themes/default.css" "$TMP/no-stereotype.css" <<'PY'
 import sys
 t = "\n".join(l for l in open(sys.argv[1]).read().split("\n") if "--key-stereotype" not in l)
 open(sys.argv[2], "w").write(t)
@@ -173,7 +173,7 @@ grep -q 'fonts.googleapis.com' "$TMP/erd-small-default.html" && fail "assembler:
 grep -q 'fonts.googleapis.com' "$TMP/erd-small-alt.html" || fail "assembler:web fonts" "the alternate page does not load its Google Fonts"
 
 # a theme that imports from another host is refused, nothing written
-python3 - "$ROOT/shared/themes/alt.css" "$TMP/foreign.css" <<'PY'
+python3 - "$PLUGIN/shared/themes/alt.css" "$TMP/foreign.css" <<'PY'
 import sys
 open(sys.argv[2], "w").write(open(sys.argv[1]).read().replace("fonts.googleapis.com", "fonts.example.org"))
 PY
@@ -193,7 +193,7 @@ grep -q '<h1 class="page-title">Orders &amp;' "$TMP/title.html" || fail "assembl
 grep -q 'class="page-desc">Who pays for what</p>' "$TMP/title.html" || fail "assembler:title" "description missing"
 
 # incomplete project theme: rejected, every missing token listed, no file
-python3 - "$ROOT/shared/themes/default.css" "$TMP/incomplete.css" <<'PY'
+python3 - "$PLUGIN/shared/themes/default.css" "$TMP/incomplete.css" <<'PY'
 import sys
 t = open(sys.argv[1]).read()
 for tok in ("--mark:", "--group-5:"):
@@ -265,7 +265,7 @@ no_theme() { # no_theme <project> <label>
     build "$TMP/$1/sub" shop.erd.json
     [ "$RC" = 3 ] || fail "assembler:$2" "exit status $RC, expected 3: $ERR"
     [ ! -e "$TMP/$1/sub/shop.erd.html" ] || fail "assembler:$2" "a page was written"
-    printf '%s' "$ERR" | grep -qF "$ROOT/shared/references/theme-choice.md" || fail "assembler:$2" "no pointer to theme-choice.md: $ERR"
+    printf '%s' "$ERR" | grep -qF "$PLUGIN/shared/references/theme-choice.md" || fail "assembler:$2" "no pointer to theme-choice.md: $ERR"
     [ -z "$OUT" ] || fail "assembler:$2" "printed on stdout: $OUT"
 }
 project none; no_theme none "no theme"
@@ -290,8 +290,14 @@ python3 -I "$ASM" --type nope --model "$FIX/valid/small.erd.json" --theme defaul
 python3 -I "$ASM" --type erd --model "$TMP/missing.json" --theme default --out "$TMP/m.html" >/dev/null 2>&1; [ $? = 1 ] || fail "assembler:missing model" "exit status is not 1"
 [ ! -e "$TMP/n.html" ] && [ ! -e "$TMP/m.html" ] || fail "assembler:errors" "a page was written"
 
+# the plugin's folder works alone: a copy outside the repository writes the same page
+cp -R "$PLUGIN" "$TMP/alone"
+python3 -I "$ASM" --type erd --model "$FIX/valid/small.erd.json" --theme default --out "$TMP/inside.html" >/dev/null 2>&1 \
+    && python3 -I "$TMP/alone/shared/scripts/artifact_page.py" --type erd --model "$FIX/valid/small.erd.json" --theme default --out "$TMP/outside.html" >/dev/null 2>&1 \
+    && cmp -s "$TMP/inside.html" "$TMP/outside.html" || fail "assembler:plugin alone" "a copy of the plugin's folder does not write the same page"
+
 # an unpinned or off-list external script is refused, nothing written
-CP="$TMP/plugin-copy"; mkdir -p "$CP"; cp -R "$ROOT/shared" "$ROOT/skills" "$CP/"
+CP="$TMP/plugin-copy"; mkdir -p "$CP"; cp -R "$PLUGIN/shared" "$PLUGIN/skills" "$CP/"
 for bad in 'https://cdn.jsdelivr.net/npm/elkjs/lib/elk.bundled.js' 'https://cdn.jsdelivr.net/npm/elkjs@0/lib/elk.bundled.js' 'https://example.org/elk.js'; do
     printf '{"scripts":[{"src":"%s"}]}\n' "$bad" > "$CP/skills/erd/assets/erd.json"
     rm -f "$TMP/bad.html"
