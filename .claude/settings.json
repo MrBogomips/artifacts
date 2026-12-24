@@ -1,5 +1,28 @@
 {
   "enabledPlugins": {
-    "skill-creator@anthropic-plugin-directory": true
+    "skill-creator@anthropic-plugin-directory": true,
+    "site-kit@web-platform": true
+  },
+  "extraKnownMarketplaces": {
+    "web-platform": {
+      "source": {
+        "source": "github",
+        "repo": "MrBogomips/web-platform"
+      },
+      "autoUpdate": true
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/site/node_modules/.bin/mrbogomips-seo\" site-kit check 2>/dev/null || echo 'site-kit: could not verify the plugin; install or update the dependencies of the site (pnpm install in ./site).'",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

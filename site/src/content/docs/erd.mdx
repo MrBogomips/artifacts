@@ -1,0 +1,55 @@
+---
+title: "Entity relationship diagrams"
+description: "Draw a database as an ERD in crow's foot notation from a description, SQL DDL or an ORM model: tables, keys, cardinalities and areas."
+---
+
+import Shot from "../../components/Shot.astro";
+
+An ERD shows the tables of a database, their keys and how many rows of one relate to a row of another, in crow's foot notation.
+
+<Shot first lang="en" id="erd" />
+
+```text
+Draw an ERD from db/schema.sql.
+```
+
+## <a id="shows" />What it shows
+
+- **Tables** with columns, types and key chips (PK, FK, UK), and a `null` marker on a column that may be empty.
+- **Relationships** with the cardinality at each end. The line is solid when the child is **owned**, that is when it exists only as part of its parent, and dashed when it only **references** it.
+- **Areas**: up to sixteen groups of tables, each coloured and labelled.
+
+The bar reduces the tables to their key columns or to their names, and hides the referenced relationships.
+
+## <a id="sources" />What to start from
+
+| Source | What the skill does |
+|---|---|
+| A description | Sensible columns and types, keys marked, both cardinalities of every relationship |
+| `CREATE TABLE` statements | One entity per table, with types and constraints; the cardinalities follow from `NOT NULL` and `UNIQUE` |
+| An ORM model | Reads it as a schema |
+| A change request | Edits the model and writes the page again |
+
+Say which children are owned, or leave it to the skill: a foreign key inside the child's primary key counts as owned.
+
+## <a id="model" />The model
+
+`<name>.erd.json`, by default in `./erd/`:
+
+```json
+{
+  "title": "Orders",
+  "entities": [
+    { "name": "customer", "columns": [{ "name": "id", "type": "uuid", "pk": true }] },
+    { "name": "order", "columns": [
+      { "name": "id", "type": "uuid", "pk": true },
+      { "name": "customer_id", "type": "uuid", "fk": true }
+    ] }
+  ],
+  "relationships": [
+    { "from": "order", "to": "customer", "fromCard": "0..*", "toCard": "1" }
+  ]
+}
+```
+
+Every field is in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/erd/references/model.md).

@@ -1,0 +1,32 @@
+---
+// The home of artifacts: four things that never change hands while the notation around them does, then the proofs.
+import "./home.css";
+import "./sections.css";
+import type { Lang } from "../../data/artifacts";
+import Change from "./Change.astro";
+import Correct from "./Correct.astro";
+import Opening from "./Opening.astro";
+import Race from "./Race.astro";
+import Start from "./Start.astro";
+import Wall from "./Wall.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="bleed home">
+  <Opening lang={lang} />
+  <Change lang={lang} />
+  <Race lang={lang} />
+  <Wall lang={lang} />
+  <Correct lang={lang} />
+  <Start lang={lang} />
+</div>
+
+<script>
+  import { initHome } from "./play";
+  initHome();
+</script>

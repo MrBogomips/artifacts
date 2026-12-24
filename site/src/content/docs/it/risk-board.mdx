@@ -1,0 +1,37 @@
+---
+title: "Risk board con matrice"
+description: "Minacce e opportunità su una matrice di probabilità e impatto, con risposte, responsabili e revisioni, in una pagina dove i rischi si trascinano."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+La risk board mostra quali rischi contano adesso, qual è la risposta a ciascuno e quali revisioni sono in scadenza.
+
+<Shot first lang="it" id="risk-board" />
+
+```text
+Mostra i rischi di docs/RISKS.md come risk board.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Matrice**: probabilità verso l’alto e impatto verso destra, una matrice per le minacce e una per le opportunità. **Obiettivi** mostra dove ogni risposta punta a portare il rischio.
+- **Registro**: ogni rischio con valutazione, strategia, risposta, responsabile, stato e data di revisione.
+- **Revisioni**: quello che è ancora aperto, per data di revisione, a partire dalle scadute.
+
+Punteggio e livello sono calcolati da probabilità e impatto. Un livello è sempre una forma e una parola, mai solo un colore.
+
+**Da decidere** elenca le minacce alte senza risposta o senza responsabile, le revisioni scadute, le strategie mancanti e gli obiettivi che non migliorano nulla.
+
+## <a id="edit" />Che cosa si può cambiare nella pagina
+
+Per rivalutare un rischio lo si trascina in un’altra cella, o si usano le frecce. Un doppio clic in una zona vuota di una cella aggiunge un rischio con quella probabilità e quell’impatto. La scheda cambia tutto il resto. Un rischio chiuso resta nel registro: chiuderlo è il modo abituale di ritirarlo. Le modifiche [tornano nel modello](/artifacts/it/review/#back).
+
+## <a id="sources" />Da che cosa partire
+
+| Fonte | Che cosa fa la skill |
+|---|---|
+| Un registro dei rischi o una tabella | Un rischio per riga, conservando id e testo |
+| Un elenco di preoccupazioni | Rischi scritti come causa, evento ed effetto; chiede le valutazioni che non trova |
+
+Il modello è `<nome>.risks.json`, in `./risk-board/` se non indicato altrimenti. I campi, con un esempio completo, sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/risk-board/references/model.md), in inglese. La pagina è in italiano; con `"lang": "en"` è in inglese.

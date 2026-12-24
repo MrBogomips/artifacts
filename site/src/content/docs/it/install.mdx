@@ -1,0 +1,39 @@
+---
+title: "Installare il plugin"
+description: "Installare il plugin artifacts in Claude Code con due comandi, verificare che cosa richiede, aggiornarlo e rimuoverlo."
+---
+
+Il plugin è nel marketplace `mrbogomips`. Aggiunge a Claude Code sette skill: una per ogni tipo di board o report, una per gli ERD e una per i tredici diagrammi UML.
+
+## <a id="requirements" />Che cosa richiede
+
+- Claude Code con il supporto ai plugin.
+- `python3`, versione 3.8 o successiva. Usa solo la libreria standard: non ci sono pacchetti da installare.
+- Una connessione di rete quando si apre un diagramma. I diagrammi a grafo caricano la libreria di layout da una CDN, in una versione fissa verificata con un digest. Senza rete ripiegano su una semplice griglia, e la pagina lo segnala. Le board, i report e il diagramma di sequenza non caricano librerie.
+
+## <a id="install" />Installazione
+
+Da un terminale:
+
+```sh
+claude plugin marketplace add MrBogomips/claude-plugins
+claude plugin install artifacts@mrbogomips
+```
+
+Oppure in una sessione di Claude Code:
+
+```text
+/plugin marketplace add MrBogomips/claude-plugins
+/plugin install artifacts@mrbogomips
+```
+
+Non ci sono comandi da imparare. La skill si attiva dalla richiesta: basta chiedere un diagramma o una board a parole, come in [Il primo artifact](/artifacts/it/first-artifact/).
+
+## <a id="update" />Aggiornamento e rimozione
+
+```sh
+claude plugin update artifacts@mrbogomips
+claude plugin uninstall artifacts@mrbogomips
+```
+
+L’aggiornamento vale dalla sessione successiva. Le pagine già scritte continuano a funzionare in entrambi i casi: ognuna contiene i propri stili, script e dati. Per dare a una vecchia pagina l’aspetto di una nuova versione, basta chiedere di riscriverla dal suo file di dati.

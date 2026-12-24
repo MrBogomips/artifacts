@@ -1,0 +1,29 @@
+---
+title: "What was measured, and how"
+description: "Tokens, time and cost of three artifact types with and without the plugin: the figures, the conditions they were taken in, and their limits."
+---
+
+Three types have been measured against the same prompts without the plugin. The other sixteen have not: a person checked each of them on a sample page, and no saving is claimed for them.
+
+## <a id="figures" />Figures
+
+| Type | Tokens | Time | Cost |
+|---|---:|---:|---:|
+| [ERD](/artifacts/erd/) | 581,640 → 308,618 (−46.9%) | 676.4 s → 82.0 s (−87.9%) | −67.1% |
+| [Class diagram](/artifacts/uml-structure/#class) | 2,779,257 → 401,875 (−85.5%) | 1,490.9 s → 152.3 s (−89.8%) | −77.9% |
+| [Sequence diagram](/artifacts/uml-behaviour/#sequence) | 3,461,153 → 474,450 (−86.3%) | 1,529.8 s → 210.5 s (−86.2%) | −76.8% |
+
+Each figure adds up the medians of the test cases of the type: the first value is without the plugin, the second with it.
+
+## <a id="conditions" />Conditions
+
+- Three cases for each type: easy, medium and complex. Three runs for each case, with the plugin and without.
+- Model Claude Opus 5.5, medium effort.
+- Tokens count input, cache and output. Time is wall-clock.
+- Plugin 0.2.0 for the ERD, 0.3.0 for the class diagram, 0.6.0 for the sequence diagram, in November 2026. Later versions have not been measured again.
+
+## <a id="limits" />How to read them
+
+The advantage grows with the size of the diagram. On the easy class diagram the plugin used more tokens than the plain request, though it took less time. Another model, or another kind of prompt, will give other numbers.
+
+The [evaluation folders](https://github.com/MrBogomips/artifacts/tree/main/evals) hold the prompts, the checks and the results of every case.

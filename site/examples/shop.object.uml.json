@@ -1,0 +1,120 @@
+{
+ "title": "One order, one afternoon",
+ "description": "Alice pays with a gift card and a card.",
+ "packages": [
+  {
+   "id": "ordering",
+   "label": "ordering"
+  },
+  {
+   "id": "billing",
+   "label": "billing"
+  }
+ ],
+ "objects": [
+  {
+   "id": "alice",
+   "class": "Customer",
+   "name": "alice",
+   "package": "ordering",
+   "slots": [
+    {
+     "name": "email",
+     "value": "alice@example.org"
+    }
+   ]
+  },
+  {
+   "id": "o",
+   "class": "Order",
+   "name": "order1042",
+   "package": "ordering",
+   "slots": [
+    {
+     "name": "status",
+     "value": "Paid"
+    },
+    {
+     "name": "total",
+     "value": "64.90"
+    }
+   ]
+  },
+  {
+   "id": "l1",
+   "class": "OrderLine",
+   "name": "mug",
+   "package": "ordering",
+   "slots": [
+    {
+     "name": "quantity",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "class": "OrderLine",
+   "name": "teapot",
+   "package": "ordering",
+   "slots": [
+    {
+     "name": "quantity",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "id": "g",
+   "class": "GiftCard",
+   "name": "voucher",
+   "package": "billing",
+   "slots": [
+    {
+     "name": "paid",
+     "value": "25.00"
+    }
+   ]
+  },
+  {
+   "id": "cc",
+   "class": "Card",
+   "name": "visa",
+   "package": "billing",
+   "slots": [
+    {
+     "name": "paid",
+     "value": "39.90"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "o",
+   "to": "alice",
+   "toEnd": {
+    "role": "customer",
+    "navigable": true
+   }
+  },
+  {
+   "from": "o",
+   "to": "l1"
+  },
+  {
+   "from": "o",
+   "to": "l2"
+  },
+  {
+   "from": "o",
+   "to": "g",
+   "name": "paid with"
+  },
+  {
+   "from": "o",
+   "to": "cc",
+   "name": "paid with"
+  }
+ ]
+}

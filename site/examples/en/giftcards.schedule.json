@@ -1,0 +1,162 @@
+{
+ "meta": {
+  "title": "Gift cards: schedule",
+  "project": "Shop",
+  "lang": "en",
+  "statusDate": "2027-01-22"
+ },
+ "phases": [
+  {
+   "id": "d",
+   "name": "Design"
+  },
+  {
+   "id": "b",
+   "name": "Build"
+  },
+  {
+   "id": "r",
+   "name": "Release"
+  }
+ ],
+ "activities": [
+  {
+   "id": "A1",
+   "name": "Agree the rules",
+   "phase": "d",
+   "duration": 5,
+   "start": "2027-01-11",
+   "finish": "2027-01-15",
+   "progress": 100
+  },
+  {
+   "id": "A2",
+   "name": "Design the card",
+   "phase": "d",
+   "duration": 8,
+   "predecessors": [
+    {
+     "id": "A1"
+    }
+   ],
+   "start": "2027-01-18",
+   "progress": 50
+  },
+  {
+   "id": "A3",
+   "name": "Balance and codes",
+   "phase": "b",
+   "duration": 10,
+   "predecessors": [
+    {
+     "id": "A1"
+    }
+   ],
+   "start": "2027-01-18",
+   "progress": 40
+  },
+  {
+   "id": "A4",
+   "name": "Checkout",
+   "phase": "b",
+   "duration": 5,
+   "predecessors": [
+    {
+     "id": "A3"
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "name": "Card by email",
+   "phase": "b",
+   "duration": 5,
+   "predecessors": [
+    {
+     "id": "A2"
+    }
+   ]
+  },
+  {
+   "id": "A6",
+   "name": "Test with real payments",
+   "phase": "r",
+   "duration": 3,
+   "predecessors": [
+    {
+     "id": "A4"
+    },
+    {
+     "id": "A5"
+    }
+   ]
+  },
+  {
+   "id": "A7",
+   "name": "Support guide",
+   "phase": "r",
+   "duration": 3,
+   "predecessors": [
+    {
+     "id": "A5"
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "name": "Gift cards live",
+   "phase": "r",
+   "duration": 0,
+   "predecessors": [
+    {
+     "id": "A6"
+    },
+    {
+     "id": "A7"
+    }
+   ],
+   "deadline": "2027-02-17"
+  }
+ ],
+ "baselines": [
+  {
+   "id": "B1",
+   "name": "Approved plan",
+   "approved": "2027-01-08",
+   "dates": {
+    "A1": {
+     "start": "2027-01-11",
+     "finish": "2027-01-15"
+    },
+    "A2": {
+     "start": "2027-01-18",
+     "finish": "2027-01-27"
+    },
+    "A3": {
+     "start": "2027-01-18",
+     "finish": "2027-01-28"
+    },
+    "A4": {
+     "start": "2027-01-29",
+     "finish": "2027-02-04"
+    },
+    "A5": {
+     "start": "2027-01-28",
+     "finish": "2027-02-03"
+    },
+    "A6": {
+     "start": "2027-02-05",
+     "finish": "2027-02-09"
+    },
+    "A7": {
+     "start": "2027-02-04",
+     "finish": "2027-02-08"
+    },
+    "M1": {
+     "start": "2027-02-09",
+     "finish": "2027-02-09"
+    }
+   }
+  }
+ ]
+}

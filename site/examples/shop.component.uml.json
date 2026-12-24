@@ -1,0 +1,75 @@
+{
+ "title": "Shop components",
+ "description": "What each service offers and what it needs.",
+ "interfaces": [
+  {
+   "id": "orders",
+   "name": "Orders"
+  },
+  {
+   "id": "payments",
+   "name": "Payments"
+  },
+  {
+   "id": "stock",
+   "name": "Stock"
+  }
+ ],
+ "components": [
+  {
+   "id": "web",
+   "name": "Web shop",
+   "requires": [
+    "orders"
+   ]
+  },
+  {
+   "id": "order",
+   "name": "Order service",
+   "provides": [
+    "orders"
+   ],
+   "requires": [
+    "payments",
+    "stock"
+   ]
+  },
+  {
+   "id": "wh",
+   "name": "Warehouse",
+   "provides": [
+    "stock"
+   ]
+  },
+  {
+   "id": "gw",
+   "name": "Payment gateway",
+   "stereotypes": [
+    "external"
+   ],
+   "provides": [
+    "payments"
+   ]
+  }
+ ],
+ "connectors": [
+  {
+   "kind": "assembly",
+   "from": "web",
+   "to": "order",
+   "interface": "orders"
+  },
+  {
+   "kind": "assembly",
+   "from": "order",
+   "to": "gw",
+   "interface": "payments"
+  },
+  {
+   "kind": "assembly",
+   "from": "order",
+   "to": "wh",
+   "interface": "stock"
+  }
+ ]
+}

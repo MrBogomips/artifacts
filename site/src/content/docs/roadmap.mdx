@@ -1,0 +1,40 @@
+---
+title: "Roadmaps to move by hand"
+description: "Draw initiatives as bars on lanes over time, with milestones and today, on a page where the bars can be dragged, stretched, added and removed."
+---
+
+import Shot from "../../components/Shot.astro";
+
+A roadmap shows what runs when, on which lane, and the milestones. The bars move by hand, so a planning conversation can happen on the page itself.
+
+<Shot first lang="en" id="roadmap" />
+
+```text
+Make a roadmap of these initiatives that I can rearrange.
+```
+
+## <a id="shows" />What it shows
+
+- **Roadmap**: lanes as rows, quarters, months and weeks across, a bar with a status mark for each initiative, a diamond for each milestone and a dashed line on today.
+- **List**: the initiatives by lane, with dates, length, status and owner.
+- **To decide**: what has ended and is not done, and what should have started and is still planned.
+
+## <a id="edit" />Moving things
+
+| Action | Effect |
+|---|---|
+| Drag a bar or a milestone | Moves it in time, or to another lane |
+| Drag an edge of a bar | Changes that end only |
+| Hold Alt while dragging | Snaps by the day; otherwise by day, week or month, as chosen |
+| Arrows on a focused bar | Move it by one step, up and down change lane; Shift moves the end, Alt the start |
+| Double click on an empty place | Adds an initiative there |
+| Delete, or **Remove** in the card | Removes it at once |
+| Ctrl Z or Cmd Z | Takes back the last step |
+
+The changes [come back to the model](/artifacts/review/#back).
+
+## <a id="limits" />What it leaves out
+
+A roadmap has no dependencies, critical path, baselines or load. For those, ask for a [schedule](/artifacts/schedule/) or an [agile board](/artifacts/agile-board/). Lanes are added in the model, not on the page.
+
+The model is `<name>.roadmap.json`, by default in `./roadmap/`. The fields, with a complete example, are in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/roadmap/references/model.md). Set `"lang": "en"` for a page in English: the default is Italian.

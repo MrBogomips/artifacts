@@ -1,0 +1,29 @@
+---
+title: "Che cosa è stato misurato, e come"
+description: "Token, tempo e costo di tre tipi di artifact con e senza il plugin: i valori, le condizioni in cui sono stati raccolti e i loro limiti."
+---
+
+Tre tipi sono stati misurati con le stesse richieste eseguite senza il plugin. Gli altri sedici no: una persona ha verificato ciascuno su una pagina di esempio, e per questi non si dichiara alcun risparmio.
+
+## <a id="figures" />Valori
+
+| Tipo | Token | Tempo | Costo |
+|---|---:|---:|---:|
+| [ERD](/artifacts/it/erd/) | 581.640 → 308.618 (−46,9%) | 676,4 s → 82,0 s (−87,9%) | −67,1% |
+| [Diagramma delle classi](/artifacts/it/uml-structure/#class) | 2.779.257 → 401.875 (−85,5%) | 1.490,9 s → 152,3 s (−89,8%) | −77,9% |
+| [Diagramma di sequenza](/artifacts/it/uml-behaviour/#sequence) | 3.461.153 → 474.450 (−86,3%) | 1.529,8 s → 210,5 s (−86,2%) | −76,8% |
+
+Ogni valore somma le mediane dei casi di prova del tipo: il primo è senza il plugin, il secondo con il plugin.
+
+## <a id="conditions" />Condizioni
+
+- Tre casi per tipo: facile, medio e complesso. Tre esecuzioni per ogni caso, con il plugin e senza.
+- Modello Claude Opus 5.5, effort medio.
+- I token contano input, cache e output. Il tempo è quello di orologio.
+- Plugin 0.2.0 per l’ERD, 0.3.0 per il diagramma delle classi, 0.6.0 per il diagramma di sequenza, nel novembre 2026. Le versioni successive non sono state rimisurate.
+
+## <a id="limits" />Come leggerli
+
+Il vantaggio cresce con la dimensione del diagramma. Nel caso facile del diagramma delle classi il plugin ha usato più token della richiesta semplice, pur impiegando meno tempo. Un altro modello, o un altro tipo di richiesta, darà numeri diversi.
+
+Le [cartelle delle valutazioni](https://github.com/MrBogomips/artifacts/tree/main/evals) contengono le richieste, i controlli e i risultati di ogni caso.

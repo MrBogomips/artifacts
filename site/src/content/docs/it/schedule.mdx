@@ -1,0 +1,38 @@
+---
+title: "Schedule e percorso critico"
+description: "Un Gantt con baseline, milestone e percorso critico, che ricalcola le date quando cambiano una durata, un vincolo o l’avanzamento."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Uno schedule mostra quando si svolge ogni attività, quali determinano la data di fine e quanto il piano si è allontanato da quello approvato.
+
+<Shot first lang="it" id="schedule" />
+
+```text
+Prepara un Gantt di questo piano e mostrami il percorso critico.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Gantt**: le attività per fase con l’avanzamento, la baseline sotto ogni barra, milestone, dipendenze, giorni non lavorativi e data di stato. **Solo critiche** lascia le attività che determinano la data di fine.
+- **Milestone**: baseline, data prevista o effettiva, scadenza e scostamento in giorni lavorativi.
+- **Percorso critico**: le catene, poi ogni attività con le date minime e massime e il suo margine.
+
+**Da decidere** elenca le scadenze mancate, le milestone oltre la baseline, le attività senza nulla prima o dopo, e il lavoro dovuto e non finito.
+
+## <a id="edit" />Che cosa si può cambiare nella pagina
+
+Nella scheda di un’attività: durata, avanzamento, vincolo di inizio e scadenza. Date, margini, percorso critico e segnalazioni si aggiornano subito. Le baseline non si modificano. Le modifiche [tornano nel modello](/artifacts/it/review/#back).
+
+## <a id="sources" />Da che cosa partire
+
+| Fonte | Che cosa fa la skill |
+|---|---|
+| Un registro dello schedule o un export | Attività, dipendenze, date effettive e baseline, conservando gli id |
+| Una descrizione con durate e dipendenze | Lo stesso, dichiarando che cosa ha dovuto assumere |
+| Festività e chiusure | Giorni non lavorativi nel calendario |
+
+Le dipendenze sono fine-inizio, inizio-inizio e fine-fine, con ritardo o anticipo. Non ci sono livellamento delle risorse, costi o earned value.
+
+Il modello è `<nome>.schedule.json`, in `./schedule/` se non indicato altrimenti. I campi, con un esempio completo, sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/schedule/references/model.md), in inglese. La pagina è in italiano; con `"lang": "en"` è in inglese.

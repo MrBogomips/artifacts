@@ -1,0 +1,49 @@
+---
+// The wall of the room: what the reader gains, and the same four things drawn in five notations by one line.
+import { ARROW } from "@mrbogomips/components/line";
+import { around, lineOf, nameAt, NOTATIONS, TALL, WIDE } from "./scene";
+import { HOME } from "./text";
+import type { Lang } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].opening;
+const first = NOTATIONS[0];
+const stages = [["wide", WIDE], ["tall", TALL]] as const;
+---
+
+<section class="open on-wall" aria-labelledby="_top" data-scene>
+  <div class="wrap open__in">
+    <h1 class="open__title" id="_top" data-page-title>{t.headline.map((line, i) => <>{i > 0 && " "}<span>{line}</span></>)}</h1>
+    <div class="open__say">
+      <p class="open__lead">{t.lead}</p>
+      <div class="open__do">
+        <p class="open__act"><a class="btn btn--chalk" href="#start">{t.install}<Fragment set:html={ARROW} /></a><a class="btn btn--chalkline" href="#wall">{t.see}</a></p>
+        <p class="open__meta">{t.meta}</p>
+      </div>
+    </div>
+    <div class="open__stage">
+      {stages.map(([name, stage]) => (
+        <svg class:list={["fig", "scene", `scene--${name}`]} viewBox={`0 0 ${stage.width} ${stage.height}`} style={`--fw:${stage.weight}`} role="img" aria-label={t.describe} data-stage={name}>
+          {NOTATIONS.slice(1).map((notation) => <g class="around" data-around={notation} set:html={around(stage, notation, t.words)} />)}
+          <path class="ln" data-line d={lineOf(stage.poses[first].line, stage.radius)} />
+          {stage.poses[first].boxes.map((box, i) => (
+            <g data-box>
+              <rect class="bx" x={box[0]} y={box[1]} width={box[2]} height={box[3]} />
+              <text class="fig__t fig__t--strong" text-anchor="middle" x={nameAt(box)[0]} y={nameAt(box)[1]}>{t.things[i]}</text>
+            </g>
+          ))}
+          <g class="around is-on" data-around={first} set:html={around(stage, first, t.words)} />
+          <circle class="dot" data-dot r={stage.weight * 1.35} cx="-100" cy="-100" />
+        </svg>
+      ))}
+    </div>
+    <div class="open__pick js-only" role="group" aria-label={t.pick} data-parity-panel>
+      <span>{t.pick}</span>
+      {NOTATIONS.map((notation) => <button type="button" class="chip" data-notation={notation} aria-pressed={String(notation === first)}>{t.notations[notation]}</button>)}
+    </div>
+  </div>
+</section>

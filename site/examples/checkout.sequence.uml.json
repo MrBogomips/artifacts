@@ -1,0 +1,82 @@
+{
+ "title": "Checkout",
+ "description": "From the click on Pay to the confirmation.",
+ "participants": [
+  {
+   "name": "Customer",
+   "kind": "actor"
+  },
+  {
+   "name": "Shop",
+   "kind": "lifeline"
+  },
+  {
+   "name": "Orders",
+   "kind": "lifeline"
+  },
+  {
+   "name": "Payments",
+   "kind": "lifeline",
+   "stereotypes": [
+    "external"
+   ]
+  }
+ ],
+ "interactions": [
+  {
+   "name": "Checkout",
+   "steps": [
+    {
+     "message": "pay(basket)",
+     "kind": "sync",
+     "from": "Customer",
+     "to": "Shop",
+     "steps": [
+      {
+       "message": "place(order)",
+       "kind": "sync",
+       "from": "Shop",
+       "to": "Orders",
+       "reply": "order 1042"
+      },
+      {
+       "message": "charge(64.90)",
+       "kind": "sync",
+       "from": "Shop",
+       "to": "Payments",
+       "reply": "answer"
+      },
+      {
+       "fragment": "alt",
+       "operands": [
+        {
+         "guard": "approved",
+         "steps": [
+          {
+           "message": "markPaid(1042)",
+           "kind": "async",
+           "from": "Shop",
+           "to": "Orders"
+          }
+         ]
+        },
+        {
+         "guard": "declined",
+         "steps": [
+          {
+           "message": "hold(1042)",
+           "kind": "async",
+           "from": "Shop",
+           "to": "Orders"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "reply": "confirmation"
+    }
+   ]
+  }
+ ]
+}

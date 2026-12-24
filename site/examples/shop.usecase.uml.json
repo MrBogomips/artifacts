@@ -1,0 +1,89 @@
+{
+ "title": "Shop use cases",
+ "description": "Who does what at the checkout.",
+ "subjects": [
+  {
+   "id": "shop",
+   "name": "Shop"
+  }
+ ],
+ "actors": [
+  {
+   "id": "customer",
+   "name": "Customer"
+  },
+  {
+   "id": "clerk",
+   "name": "Warehouse clerk"
+  },
+  {
+   "id": "pay",
+   "name": "Payment provider",
+   "notation": "box"
+  }
+ ],
+ "useCases": [
+  {
+   "id": "order",
+   "name": "Place order",
+   "subject": "shop",
+   "extensionPoints": [
+    "payment"
+   ]
+  },
+  {
+   "id": "payo",
+   "name": "Pay",
+   "subject": "shop"
+  },
+  {
+   "id": "gift",
+   "name": "Redeem gift card",
+   "subject": "shop"
+  },
+  {
+   "id": "ship",
+   "name": "Ship order",
+   "subject": "shop"
+  },
+  {
+   "id": "track",
+   "name": "Track parcel",
+   "subject": "shop"
+  }
+ ],
+ "relationships": [
+  {
+   "kind": "association",
+   "from": "customer",
+   "to": "order"
+  },
+  {
+   "kind": "association",
+   "from": "customer",
+   "to": "track"
+  },
+  {
+   "kind": "association",
+   "from": "clerk",
+   "to": "ship"
+  },
+  {
+   "kind": "association",
+   "from": "payo",
+   "to": "pay"
+  },
+  {
+   "kind": "include",
+   "from": "order",
+   "to": "payo"
+  },
+  {
+   "kind": "extend",
+   "from": "gift",
+   "to": "order",
+   "condition": "has a code",
+   "extensionPoint": "payment"
+  }
+ ]
+}

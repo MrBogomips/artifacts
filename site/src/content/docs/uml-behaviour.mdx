@@ -1,0 +1,97 @@
+---
+title: "UML diagrams of behaviour"
+description: "Use case, sequence, communication, interaction overview, timing, activity and state machine diagrams: which one to ask for, and from what."
+---
+
+import Shot from "../../components/Shot.astro";
+
+Seven diagrams show what a system does. Four of them can tell the same exchange: by time (sequence), by links (communication), by scenario (interaction overview) and by the clock (timing).
+
+## <a id="use-case" />Use case diagram
+
+Actors, use cases and the boundary of the system, with include and extend.
+
+<Shot first lang="en" id="uml-use-case-diagram" />
+
+```text
+Draw the use cases of the user stories in docs/stories.md.
+```
+
+**Starts from**: user stories, requirements or a feature list.
+
+## <a id="sequence" />Sequence diagram
+
+Messages over time between the participants, with fragments for alternatives, loops and parallel work, reusable interactions and notes.
+
+<Shot lang="en" id="uml-sequence-diagram" />
+
+```text
+Draw the sequence of a checkout: the customer pays, the shop places the order,
+the provider approves or declines.
+```
+
+**Starts from**: code, an API description, a trace or a scenario.
+
+## <a id="communication" />Communication diagram
+
+The same messages, numbered along the links between the objects. It favours who talks to whom over when. A sequence model can be converted into one.
+
+<Shot lang="en" id="uml-communication-diagram" />
+
+```text
+Turn the checkout sequence into a communication diagram.
+```
+
+**Starts from**: a scenario, code or an existing sequence model.
+
+## <a id="interaction-overview" />Interaction overview diagram
+
+A flow whose steps are whole interactions, drawn in place or named by reference.
+
+<Shot lang="en" id="uml-interaction-overview-diagram" />
+
+```text
+Show how the checkout scenarios follow one another.
+```
+
+**Starts from**: a scenario with several exchanges.
+
+## <a id="timing" />Timing diagram
+
+The states and the values of each participant against a time scale, with messages and limits. A limit that is not met stands out.
+
+<Shot lang="en" id="uml-timing-diagram" />
+
+```text
+Draw the timing of a payment from this trace.
+```
+
+**Starts from**: a protocol, a trace with times or a real-time requirement.
+
+## <a id="activity" />Activity diagram
+
+The steps of a process with decisions, parallel flows, objects and signals, in lanes that say who does what.
+
+<Shot lang="en" id="uml-activity-diagram" />
+
+```text
+Draw how an order is fulfilled, with a lane for the shop and one for the warehouse.
+```
+
+**Starts from**: a process, a procedure or code.
+
+## <a id="state-machine" />State machine diagram
+
+The states of one thing, nested or parallel, and the events and guards that move it from one to the next.
+
+<Shot lang="en" id="uml-state-machine-diagram" />
+
+```text
+Draw the life of an order as a state machine.
+```
+
+**Starts from**: a status field, a specification or code.
+
+## <a id="formats" />Model formats
+
+Each diagram has its own model, listed in [Models and command line](/artifacts/models/#files). The fields, with a complete example each, are in the [references of the skill](https://github.com/MrBogomips/artifacts/tree/main/plugins/artifacts/skills/uml/references).

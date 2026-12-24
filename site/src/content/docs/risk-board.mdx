@@ -1,0 +1,37 @@
+---
+title: "Risk board with a live matrix"
+description: "Threats and opportunities on a probability and impact matrix, with responses, owners and reviews due, on a page where risks can be dragged."
+---
+
+import Shot from "../../components/Shot.astro";
+
+The risk board shows which risks matter now, what the response to each is and which reviews are due.
+
+<Shot first lang="en" id="risk-board" />
+
+```text
+Show the risks in docs/RISKS.md as a risk board.
+```
+
+## <a id="shows" />What it shows
+
+- **Matrix**: probability upward and impact to the right, one matrix for threats and one for opportunities. **Targets** shows where each response aims to bring the risk.
+- **Register**: every risk with assessment, strategy, response, owner, status and review date.
+- **Reviews**: what is still open, by review date, the overdue first.
+
+Score and level are computed from probability and impact. A level is always a shape and a word, never a colour alone.
+
+**To decide** lists high threats with no response or no owner, overdue reviews, missing strategies and targets that do not improve anything.
+
+## <a id="edit" />What can be changed on the page
+
+Drag a risk to another cell to assess it again, or use the arrow keys. A double click on an empty part of a cell adds a risk with that probability and impact. The card changes everything else. A closed risk stays in the register, so closing is the usual way to retire one. The changes [come back to the model](/artifacts/review/#back).
+
+## <a id="sources" />What to start from
+
+| Source | What the skill does |
+|---|---|
+| A risk register or a table | One risk for each row, ids and wording kept |
+| A list of worries | Risks written as cause, event and effect; it asks for the assessments it cannot find |
+
+The model is `<name>.risks.json`, by default in `./risk-board/`. The fields, with a complete example, are in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/risk-board/references/model.md). Set `"lang": "en"` for a page in English: the default is Italian.

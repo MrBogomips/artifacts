@@ -1,0 +1,33 @@
+---
+title: "Status reports on one screen"
+description: "A project status report as a page: overall health with its reason, the decisions needed and a card per dimension, then detail and sources."
+---
+
+import Shot from "../../components/Shot.astro";
+
+A status report says where a project stands at the end of a period, what the reader has to decide and what the evidence is.
+
+<Shot first lang="en" id="status-report" />
+
+```text
+Make a status report page for the sponsor from docs/status.md.
+```
+
+## <a id="shows" />What it shows
+
+- **Summary**: one screen with the overall health and its reason, the decisions needed, up to five summary lines and a card for each dimension.
+- **Detail**: outcomes with their evidence, milestones with plan and forecast, budget, risks, scope changes, decisions taken and the next period.
+- **Sources**: what was read, the date of its data, and what could not be read.
+
+**To decide** points at reports that contradict themselves: a red health with no decision needed, an overall health better than its worst dimension, a green schedule with a late milestone, a green budget with a forecast over the total.
+
+The page is read only. Printing it from the browser gives the three views in sequence on a light ground.
+
+## <a id="sources" />What to start from
+
+| Source | What the skill does |
+|---|---|
+| A written report | The same facts in the model, nothing added |
+| Registers, trackers or a description | Facts with their sources; it asks about a health it cannot back |
+
+The model is `<name>.status.json`, by default in `./status-report/`. The fields, with a complete example, are in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/status-report/references/model.md). Set `"lang": "en"` for a page in English: the default is Italian.

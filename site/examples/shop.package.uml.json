@@ -1,0 +1,86 @@
+{
+ "title": "Shop modules",
+ "description": "Which module may depend on which.",
+ "packages": [
+  {
+   "id": "web",
+   "name": "web",
+   "members": [
+    {
+     "name": "CheckoutPage"
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "name": "application",
+   "members": [
+    {
+     "name": "PlaceOrder"
+    },
+    {
+     "name": "PayOrder"
+    }
+   ]
+  },
+  {
+   "id": "domain",
+   "name": "domain"
+  },
+  {
+   "id": "ordering",
+   "name": "ordering",
+   "parent": "domain",
+   "members": [
+    {
+     "name": "Order"
+    },
+    {
+     "name": "OrderRepository",
+     "kind": "interface"
+    }
+   ]
+  },
+  {
+   "id": "billing",
+   "name": "billing",
+   "parent": "domain",
+   "members": [
+    {
+     "name": "Receipt"
+    }
+   ]
+  },
+  {
+   "id": "infra",
+   "name": "infrastructure",
+   "members": [
+    {
+     "name": "SqlOrderRepository"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "from": "web",
+   "to": "app",
+   "kind": "import"
+  },
+  {
+   "from": "app",
+   "to": "domain",
+   "kind": "import"
+  },
+  {
+   "from": "infra",
+   "to": "ordering",
+   "kind": "import"
+  },
+  {
+   "from": "billing",
+   "to": "ordering",
+   "kind": "access"
+  }
+ ]
+}

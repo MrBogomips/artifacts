@@ -1,0 +1,59 @@
+---
+title: "The first artifact"
+description: "Ask for a diagram in plain words, open the page, ask for a change: how a request becomes a data file and a page that always match."
+---
+
+import Shot from "../../components/Shot.astro";
+
+## <a id="ask" />Ask
+
+Say what to draw and what it is about. Code, a schema, a backlog or a register work as well as a description:
+
+```text
+Draw an ERD of customers, orders, order lines, products and payments. An order line
+belongs to its order; an order only references its customer. Group them as Sales
+(customer, order, order line, payment) and Catalog (product).
+```
+
+The first time in a project, the skill asks which [theme](/artifacts/themes/) to use and records the answer in the project's instructions file.
+
+## <a id="get" />What comes out
+
+Two files, side by side:
+
+| File | What it is |
+|---|---|
+| `erd/shop.erd.json` | The model: entities, columns and relationships. Data only, a few dozen lines, easy to review in a diff. |
+| `erd/shop.erd.html` | The page: open it in a browser, share it, publish it. |
+
+<Shot first lang="en" id="erd" />
+
+The agent writes the model. The page is the plugin's work: it checks the model, lays the drawing out and applies the theme. That split is why two diagrams made weeks apart match, and why a change costs little.
+
+```mermaid
+%% ink1: M
+%% hot: C>P
+flowchart LR
+  accTitle: From a request to a page
+  accDescr: The agent turns the request into a model. The plugin checks the model: when it is sound it writes the page, otherwise it returns the problems to the agent.
+  R[Request] --> M[Model]
+  M --> C{Check}
+  C -->|sound| P[Page]
+  C -.->|problems| F[Back to the agent]
+```
+
+When the model has a mistake, such as a relationship to a table that does not exist, no page is written. The agent gets the list of problems and corrects the data.
+
+## <a id="change" />Ask for a change
+
+```text
+Add a shipment table linked to order.
+```
+
+The skill edits the model, keeps what it was not asked to change, and writes the page again. Commit both files, or the model alone: [the page can be produced again](/artifacts/models/) at any time.
+
+## <a id="next" />Where to go next
+
+- [Read a page](/artifacts/reading/): zoom, levels of detail, highlighting.
+- [Review and correct](/artifacts/review/): comments, edits by hand, and how they come back.
+- The artifacts one by one, from the [ERD](/artifacts/erd/) to the [status report](/artifacts/status-report/).

@@ -1,0 +1,57 @@
+{
+ "title": "Checkout, by who talks to whom",
+ "description": "The same checkout, seen along its links.",
+ "lifelines": [
+  {
+   "name": "customer",
+   "kind": "actor"
+  },
+  {
+   "name": "shop",
+   "type": "Shop"
+  },
+  {
+   "name": "orders",
+   "type": "OrderService"
+  },
+  {
+   "name": "payments",
+   "type": "PaymentGateway"
+  },
+  {
+   "name": "mail",
+   "type": "Mailer"
+  }
+ ],
+ "messages": [
+  {
+   "message": "pay(basket)",
+   "kind": "sync",
+   "from": "customer",
+   "to": "shop",
+   "reply": "confirmation",
+   "steps": [
+    {
+     "message": "place(order)",
+     "kind": "sync",
+     "from": "shop",
+     "to": "orders",
+     "reply": "order 1042"
+    },
+    {
+     "message": "charge(64.90)",
+     "kind": "sync",
+     "from": "shop",
+     "to": "payments",
+     "reply": "approved"
+    },
+    {
+     "message": "receipt(1042)",
+     "kind": "async",
+     "from": "shop",
+     "to": "mail"
+    }
+   ]
+  }
+ ]
+}

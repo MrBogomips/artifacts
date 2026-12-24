@@ -1,0 +1,55 @@
+---
+title: "Diagrammi entità-relazioni"
+description: "Disegnare un database come ERD in notazione crow’s foot da una descrizione, dal DDL SQL o da un modello ORM: tabelle, chiavi e cardinalità."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Un ERD mostra le tabelle di un database, le loro chiavi e quante righe di una corrispondono a una riga dell’altra, in notazione crow’s foot.
+
+<Shot first lang="it" id="erd" />
+
+```text
+Disegna l’ERD a partire da db/schema.sql.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Tabelle** con colonne, tipi e chiavi (PK, FK, UK), e un segno `null` sulle colonne che possono essere vuote.
+- **Relazioni** con la cardinalità a ogni estremo. La linea è continua quando la tabella figlia è **posseduta**, cioè esiste solo come parte della tabella madre, e tratteggiata quando fa solo **riferimento** a essa.
+- **Aree**: fino a sedici gruppi di tabelle, ciascuno con colore ed etichetta.
+
+La barra riduce le tabelle alle colonne chiave o ai soli nomi, e nasconde le relazioni di riferimento.
+
+## <a id="sources" />Da che cosa partire
+
+| Fonte | Che cosa fa la skill |
+|---|---|
+| Una descrizione | Colonne e tipi sensati, chiavi indicate, entrambe le cardinalità di ogni relazione |
+| Istruzioni `CREATE TABLE` | Un’entità per tabella, con tipi e vincoli; le cardinalità derivano da `NOT NULL` e `UNIQUE` |
+| Un modello ORM | Lo legge come uno schema |
+| Una richiesta di modifica | Modifica il modello e riscrive la pagina |
+
+Si può indicare quali tabelle figlie sono possedute, o lasciar decidere la skill: una chiave esterna dentro la chiave primaria della figlia vale come possesso.
+
+## <a id="model" />Il modello
+
+`<nome>.erd.json`, in `./erd/` se non indicato altrimenti:
+
+```json
+{
+  "title": "Ordini",
+  "entities": [
+    { "name": "customer", "columns": [{ "name": "id", "type": "uuid", "pk": true }] },
+    { "name": "order", "columns": [
+      { "name": "id", "type": "uuid", "pk": true },
+      { "name": "customer_id", "type": "uuid", "fk": true }
+    ] }
+  ],
+  "relationships": [
+    { "from": "order", "to": "customer", "fromCard": "0..*", "toCard": "1" }
+  ]
+}
+```
+
+Tutti i campi sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/erd/references/model.md), in inglese.

@@ -1,0 +1,59 @@
+---
+title: "Chiedere il primo artifact"
+description: "Chiedere un diagramma a parole, aprire la pagina, chiedere una modifica: come una richiesta diventa un file di dati e una pagina coerente."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+## <a id="ask" />Chiedere
+
+Basta dire che cosa disegnare e di che cosa si tratta. Codice, uno schema, un backlog o un registro vanno bene quanto una descrizione:
+
+```text
+Disegna l’ERD di clienti, ordini, righe d’ordine, prodotti e pagamenti. Una riga
+appartiene al suo ordine; un ordine fa solo riferimento al cliente. Raggruppa in
+Vendite (cliente, ordine, riga, pagamento) e Catalogo (prodotto).
+```
+
+La prima volta in un progetto la skill chiede quale [tema](/artifacts/it/themes/) usare e annota la risposta nel file di istruzioni del progetto.
+
+## <a id="get" />Che cosa ne esce
+
+Due file, uno accanto all’altro:
+
+| File | Che cos’è |
+|---|---|
+| `erd/shop.erd.json` | Il modello: entità, colonne e relazioni. Solo dati, poche decine di righe, facili da rivedere in un diff. |
+| `erd/shop.erd.html` | La pagina: da aprire nel browser, condividere, pubblicare. |
+
+<Shot first lang="it" id="erd" />
+
+L’agente scrive il modello. La pagina è compito del plugin, che controlla il modello, dispone il disegno e applica il tema. Per questo due diagrammi fatti a settimane di distanza sono coerenti, e una modifica costa poco.
+
+```mermaid
+%% ink1: M
+%% hot: C>P
+flowchart LR
+  accTitle: Dalla richiesta alla pagina
+  accDescr: L’agente trasforma la richiesta in un modello. Il plugin controlla il modello: se è corretto scrive la pagina, altrimenti restituisce i problemi all’agente.
+  R[Richiesta] --> M[Modello]
+  M --> C{Controllo}
+  C -->|corretto| P[Pagina]
+  C -.->|problemi| F[Di nuovo all’agente]
+```
+
+Se nel modello c’è un errore, per esempio una relazione con una tabella inesistente, non viene scritta nessuna pagina. L’agente riceve l’elenco dei problemi e corregge i dati.
+
+## <a id="change" />Chiedere una modifica
+
+```text
+Aggiungi una tabella spedizione collegata all’ordine.
+```
+
+La skill modifica il modello, conserva quello che non è stato chiesto di cambiare e riscrive la pagina. Nel repository si possono salvare entrambi i file, o solo il modello: [la pagina si produce di nuovo](/artifacts/it/models/) in qualsiasi momento.
+
+## <a id="next" />Come proseguire
+
+- [Leggere una pagina](/artifacts/it/reading/): zoom, livelli di dettaglio, evidenziazione.
+- [Rivedere e correggere](/artifacts/it/review/): commenti, modifiche a mano e come tornano all’agente.
+- Gli artifact uno per uno, dall’[ERD](/artifacts/it/erd/) allo [status report](/artifacts/it/status-report/).

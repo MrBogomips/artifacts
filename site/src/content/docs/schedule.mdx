@@ -1,0 +1,38 @@
+---
+title: "Schedules and critical path"
+description: "A Gantt chart with baseline, milestones and critical path that computes the dates again when a duration, a constraint or the progress changes."
+---
+
+import Shot from "../../components/Shot.astro";
+
+A schedule shows when each activity happens, which ones hold the end date, and how far the plan is from the one that was approved.
+
+<Shot first lang="en" id="schedule" />
+
+```text
+Make a Gantt of this plan and show me the critical path.
+```
+
+## <a id="shows" />What it shows
+
+- **Gantt**: activities by phase with their progress, the baseline under each bar, milestones, dependencies, days off and the status date. **Critical only** leaves the activities that hold the end date.
+- **Milestones**: baseline, forecast or actual date, deadline and variance in working days.
+- **Critical path**: the chains, then every activity with its early and late dates and its float.
+
+**To decide** lists the deadlines missed, the milestones behind the baseline, the activities with nothing before or after them, and the work that is due and not finished.
+
+## <a id="edit" />What can be changed on the page
+
+In the card of an activity: duration, progress, start constraint and deadline. Dates, float, critical path and findings follow at once. Baselines cannot be edited. The changes [come back to the model](/artifacts/review/#back).
+
+## <a id="sources" />What to start from
+
+| Source | What the skill does |
+|---|---|
+| A schedule register or an export | Activities, dependencies, actual dates and baselines, ids kept |
+| A description with durations and what depends on what | The same, and it says what it had to assume |
+| Holidays and closures | Days off in the calendar |
+
+Dependencies are finish to start, start to start and finish to finish, with a lag or a lead. There is no levelling of resources, no costs and no earned value.
+
+The model is `<name>.schedule.json`, by default in `./schedule/`. The fields, with a complete example, are in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/skills/schedule/references/model.md). Set `"lang": "en"` for a page in English: the default is Italian.

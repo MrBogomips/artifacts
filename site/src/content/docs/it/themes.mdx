@@ -1,0 +1,44 @@
+---
+title: "Temi, modalità chiara e scura"
+description: "Un solo file di tema cambia l’aspetto di ogni artifact, in chiaro e in scuro: scegliere un tema incluso, annotarlo nel progetto o scriverne uno."
+---
+
+Un tema è un unico file CSS di valori con un nome. Ogni artifact ne ricava il proprio aspetto e non contiene colori propri: sostituire il tema cambia tutti e diciannove.
+
+## <a id="shipped" />I due inclusi
+
+| Tema | Aspetto | Caratteri |
+|---|---|---|
+| `default` | Intestazioni chiare su nodi semplici | Di sistema, senza caricamenti |
+| `alt` | Intestazioni piene, angoli piccoli | Google Fonts, caricati all’apertura della pagina |
+
+Entrambi hanno una versione chiara e una scura.
+
+## <a id="project" />Il tema di un progetto
+
+La prima volta che una skill viene usata in un progetto chiede quale tema usare, poi lo annota in `AGENTS.md`, o in `CLAUDE.md` se `AGENTS.md` non c’è:
+
+```md
+## Artifacts
+
+- artifacts theme: default
+```
+
+Da quel momento lo usa ogni artifact del progetto. Per cambiarlo basta chiederlo o modificare la riga. Un tema indicato in una richiesta vale solo per quella pagina. Una sessione che non può fare domande usa `default` e non annota nulla.
+
+## <a id="own" />Un tema proprio
+
+1. Copiare [`shared/themes/default.css`](https://github.com/MrBogomips/artifacts/blob/main/plugins/artifacts/shared/themes/default.css) nel progetto.
+2. Cambiare i valori e conservare tutti i nomi. Ogni colore ha un valore chiaro e uno scuro; quelli scuri compaiono due volte, per la preferenza del sistema e per l’interruttore, e i due blocchi devono coincidere.
+3. Indicarne il percorso quando la skill chiede il tema, o nella riga qui sopra.
+
+```css
+:root {
+  --canvas: #f5f6f8;   /* fondo della pagina */
+  --accent: #2563eb;   /* un nodo fuori da ogni gruppo */
+  --mark: #e11d48;     /* percorso critico, oggi, elemento in discussione */
+  --group-1: #2563eb;  /* la prima area, corsia o package */
+}
+```
+
+Un tema con un valore mancante viene rifiutato, con l’elenco di quello che manca. Un tema usa caratteri di sistema oppure di Google Fonts.
