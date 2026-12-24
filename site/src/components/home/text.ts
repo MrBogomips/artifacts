@@ -69,7 +69,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
   it: {
     opening: {
       headline: ["Diagrammi e piani", "coerenti, ogni volta"],
-      lead: "Oggi uno schema del database, a marzo un Gantt. Il linguaggio visivo è lo stesso, e nessuno deve imparare ogni volta a leggerlo. Basta chiedere a parole per avere una pagina da aprire, rivedere e correggere.",
+      lead: "Oggi uno schema del database, a marzo un Gantt. Il linguaggio visivo è lo stesso e nessuno deve imparare di nuovo a leggerlo. Basta chiedere a parole per avere una pagina da aprire, rivedere e correggere.",
       install: "Installa artifacts", see: "Tutti e diciannove", meta: `Plugin per Claude Code · versione ${VERSION} · licenza MIT`,
       pick: "Lo stesso negozio come", describe: "Cliente, ordine, pagamento e pacco uniti da una linea. Le stesse quattro cose diventano un ERD, una sequenza, una sprint board, una roadmap e una matrice dei rischi, disegnate sempre allo stesso modo.",
       notations: { erd: "ERD", sequence: "Sequenza", board: "Sprint board", roadmap: "Roadmap", risks: "Matrice dei rischi" },
@@ -77,26 +77,26 @@ export const HOME: Readonly<Record<Lang, Words>> = {
     },
     change: {
       title: "Chiedere una modifica senza perdere il disegno",
-      lead: "Un diagramma generato due volte può tornare in due stili diversi. Qui l’agente modifica solo poche righe di dati. Forme, colori e notazione sono del plugin: cambia il contenuto, non l’aspetto.",
+      lead: "Un diagramma generato due volte può uscire in due stili diversi. Qui l’agente modifica solo poche righe di dati. Forme, colori e notazione sono del plugin: cambia il contenuto, non l’aspetto.",
       ask: "Chiedi una modifica", asks: { refund: "Aggiungi i rimborsi, legati al pagamento", gift: "Un ordine può essere un regalo", areas: "Separa vendite e fatturazione" },
       model: "Che cosa modifica l’agente, in breve", drawing: "Che cosa ne esce", describe: "Tre tabelle, customer, order e payment, unite da una linea. Le modifiche aggiungono la tabella refund, una colonna e due aree.",
-      note: "I dati sono controllati prima di scrivere la pagina: un collegamento a una tabella inesistente si ferma con un messaggio, non con un disegno sbagliato.",
+      note: "I dati vengono controllati prima di scrivere la pagina: un collegamento a una tabella inesistente ferma la generazione con un messaggio, invece di produrre un disegno sbagliato.",
     },
     race: {
-      title: "Meno attesa, meno token", lead: "Scrivere da zero una pagina HTML richiede minuti a ogni richiesta. Un breve file di dati richiede secondi. Le stesse richieste sono state eseguite con il plugin e senza.",
+      title: "Meno attesa, meno token", lead: "Per scrivere da zero una pagina HTML servono minuti a ogni richiesta. Per un breve file di dati bastano secondi. Le stesse richieste sono state eseguite con il plugin e senza.",
       without: "Senza il plugin", with: "Con il plugin", time: "tempo", tokens: "token", again: "Ripeti",
-      note: "Tempo per i casi di prova di ogni tipo: mediane di tre esecuzioni, sommate. Finora i tipi misurati sono tre; gli altri sedici non lo sono.", more: "Come è stato misurato",
+      note: "Tempo per i casi di prova di ogni tipo: mediane di tre esecuzioni, sommate. Finora sono stati misurati tre tipi; gli altri sedici no.", more: "Come è stato misurato",
       minutes: (seconds) => `${Math.floor(seconds / 60)} min ${String(Math.round(seconds % 60)).padStart(2, "0")} s`,
     },
     wall: {
-      title: "Diciannove artifact, una sola mano", lead: "Un negozio inventato, raccontato da ogni tipo che il plugin disegna. Sono le sue pagine vere, così come escono. Basta cambiare la luce: la seguono tutte.",
+      title: "Diciannove artifact, una sola mano", lead: "Un negozio inventato, raccontato con ogni tipo di artifact che il plugin disegna. Sono le sue pagine vere, così come escono. Basta cambiare la luce: la seguono tutte.",
       mode: "Chiaro o scuro", light: "Chiaro", dark: "Scuro", groups: { structure: "Dati e struttura", behaviour: "Comportamento", plans: "Piani e report" }, more: "Colori propri, in un solo file di tema",
     },
     correct: {
       title: "Correggere a mano, poi restituire", lead: "Spostare una barra è più rapido che spiegare dove metterla. Su una roadmap, una sprint board, uno schedule o una risk board è la pagina stessa ad accettare la correzione, e l’agente la riporta nei dati.",
-      bar: "Pagamento in tre rate", hint: "Trascina la barra, o usa le frecce", move: "Sposta", back: "Che cosa riceve l’agente", months: ["mar", "apr", "mag", "giu"], lanes: ["Vetrina", "Pagamenti", "Magazzino"], idle: "Ancora nessuna modifica",
+      bar: "Pagamento in tre rate", hint: "Trascina la barra o usa le frecce", move: "Sposta", back: "Che cosa riceve l’agente", months: ["mar", "apr", "mag", "giu"], lanes: ["Vetrina", "Pagamenti", "Magazzino"], idle: "Ancora nessuna modifica",
       ways: [
-        { name: "Da sola", text: "Un unico file HTML, da aprire e condividere. Si sposta, si ingrandisce, e un clic su un elemento mostra che cosa tocca." },
+        { name: "Da sola", text: "Un unico file HTML, da aprire e condividere. Si sposta e si ingrandisce; un clic su un elemento mostra che cosa tocca." },
         { name: "Su una board di AskStage", text: "La stessa pagina accetta un commento su ogni elemento, poi una sola decisione: approvare o chiedere modifiche.", link: { text: "Rivedere una pagina", page: "review/" } },
         { name: "Con quello che c’è da decidere", text: "Una persona oltre la capacità, una scadenza mancata, un rischio alto senza risposta: le board li elencano accanto al piano.", link: { text: "Agile board", page: "agile-board/" } },
       ],
