@@ -1,0 +1,33 @@
+---
+title: "Status report in una schermata"
+description: "Lo stato di un progetto in una pagina: salute complessiva con il motivo, decisioni da prendere e una scheda per dimensione, poi dettaglio e fonti."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Uno status report dice a che punto è un progetto alla fine di un periodo, che cosa deve decidere chi legge e su quali prove si basa.
+
+<Shot lang="it" id="status-report" />
+
+```text
+Prepara una pagina di status report per lo sponsor da docs/status.md.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Sintesi**: una schermata con la salute complessiva e il motivo, le decisioni da prendere, fino a cinque righe di riepilogo e una scheda per ogni dimensione.
+- **Dettaglio**: risultati con le prove, milestone con piano e previsione, budget, rischi, variazioni di ambito, decisioni prese e periodo successivo.
+- **Fonti**: che cosa è stato letto, la data dei dati e che cosa non è stato possibile leggere.
+
+**Da decidere** segnala i report che si contraddicono: una salute rossa senza decisioni da prendere, una salute complessiva migliore della dimensione peggiore, tempi verdi con una milestone in ritardo, un budget verde con una previsione oltre il totale.
+
+La pagina è di sola lettura. Stampata dal browser riporta le tre viste in sequenza su fondo chiaro.
+
+## <a id="sources" />Da che cosa partire
+
+| Fonte | Che cosa fa la skill |
+|---|---|
+| Un report già scritto | Gli stessi fatti nel modello, senza aggiunte |
+| Registri, tracker o una descrizione | Fatti con le loro fonti; chiede conferma di una salute che non può motivare |
+
+Il modello è `<nome>.status.json`, in `./status-report/` se non indicato altrimenti. I campi, con un esempio completo, sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/skills/status-report/references/model.md), in inglese. La pagina è in italiano; con `"lang": "en"` è in inglese.

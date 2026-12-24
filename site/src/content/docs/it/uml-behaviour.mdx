@@ -1,0 +1,97 @@
+---
+title: "Diagrammi UML di comportamento"
+description: "Casi d’uso, sequenza, comunicazione, panoramica delle interazioni, tempi, attività e macchine a stati: quale chiedere, e a partire da che cosa."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Sette diagrammi mostrano che cosa fa un sistema. Quattro possono raccontare lo stesso scambio: nel tempo (sequenza), lungo i collegamenti (comunicazione), per scenari (panoramica) e con l’orologio (tempi).
+
+## <a id="use-case" />Diagramma dei casi d’uso
+
+Attori, casi d’uso e confine del sistema, con include ed extend.
+
+<Shot lang="it" id="uml-use-case-diagram" />
+
+```text
+Disegna i casi d’uso delle user story in docs/stories.md.
+```
+
+**Parte da**: user story, requisiti o un elenco di funzionalità.
+
+## <a id="sequence" />Diagramma di sequenza
+
+Messaggi nel tempo tra i partecipanti, con frammenti per alternative, cicli e lavoro parallelo, interazioni riusabili e note.
+
+<Shot lang="it" id="uml-sequence-diagram" />
+
+```text
+Disegna la sequenza di un acquisto: il cliente paga, il negozio registra l’ordine,
+il fornitore approva o rifiuta.
+```
+
+**Parte da**: codice, la descrizione di un’API, una traccia o uno scenario.
+
+## <a id="communication" />Diagramma di comunicazione
+
+Gli stessi messaggi, numerati lungo i collegamenti tra gli oggetti. Privilegia chi parla con chi, più che il quando. Si ricava anche da un modello di sequenza.
+
+<Shot lang="it" id="uml-communication-diagram" />
+
+```text
+Trasforma la sequenza dell’acquisto in un diagramma di comunicazione.
+```
+
+**Parte da**: uno scenario, codice o un modello di sequenza esistente.
+
+## <a id="interaction-overview" />Panoramica delle interazioni
+
+Un flusso i cui passi sono interazioni intere, disegnate sul posto o richiamate per nome.
+
+<Shot lang="it" id="uml-interaction-overview-diagram" />
+
+```text
+Mostra come si susseguono gli scenari dell’acquisto.
+```
+
+**Parte da**: uno scenario con più scambi.
+
+## <a id="timing" />Diagramma temporale
+
+Stati e valori di ogni partecipante su una scala dei tempi, con messaggi e limiti. Un limite non rispettato risalta.
+
+<Shot lang="it" id="uml-timing-diagram" />
+
+```text
+Disegna i tempi di un pagamento da questa traccia.
+```
+
+**Parte da**: un protocollo, una traccia con i tempi o un requisito real-time.
+
+## <a id="activity" />Diagramma di attività
+
+I passi di un processo con decisioni, flussi paralleli, oggetti e segnali, in corsie che dicono chi fa che cosa.
+
+<Shot lang="it" id="uml-activity-diagram" />
+
+```text
+Disegna l’evasione di un ordine, con una corsia per il negozio e una per il magazzino.
+```
+
+**Parte da**: un processo, una procedura o codice.
+
+## <a id="state-machine" />Macchina a stati
+
+Gli stati di un oggetto, annidati o paralleli, e gli eventi e le condizioni che lo portano dall’uno all’altro.
+
+<Shot lang="it" id="uml-state-machine-diagram" />
+
+```text
+Disegna la vita di un ordine come macchina a stati.
+```
+
+**Parte da**: un campo di stato, una specifica o codice.
+
+## <a id="formats" />Formati dei modelli
+
+Ogni diagramma ha il proprio modello, elencato in [Modelli e riga di comando](/artifacts/it/models/#files). I campi, con un esempio completo per ciascuno, sono nei [riferimenti della skill](https://github.com/MrBogomips/artifacts/tree/main/skills/uml/references), in inglese.

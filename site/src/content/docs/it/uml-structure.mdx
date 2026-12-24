@@ -1,0 +1,84 @@
+---
+title: "Diagrammi UML di struttura"
+description: "Diagrammi delle classi, degli oggetti, dei package, dei componenti, di struttura composita e di deployment: quando servono e che cosa chiedere."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Sei diagrammi mostrano come è fatto un sistema, da una singola classe ai server su cui gira. Vengono tutti dalla stessa skill: la stessa classe, interfaccia o area ha lo stesso aspetto in ognuno.
+
+## <a id="class" />Diagramma delle classi
+
+Classi, interfacce ed enumerazioni con i loro membri, le sei relazioni UML e i package che le contengono. La barra mostra solo i membri pubblici, o solo i nomi.
+
+<Shot lang="it" id="uml-class-diagram" />
+
+```text
+Disegna il diagramma delle classi del codice in src/domain.
+```
+
+**Parte da**: codice sorgente, una descrizione del dominio o un modello DDD.
+
+## <a id="object" />Diagramma degli oggetti
+
+Istanze con i loro valori in un dato momento, e i collegamenti tra loro. Rende concreta una regola, o mostra che cosa prepara un caso di test.
+
+<Shot lang="it" id="uml-object-diagram" />
+
+```text
+Mostra come oggetti l’ordine 1042: due righe, pagato con carta regalo e carta.
+```
+
+**Parte da**: una situazione descritta, dati di test o un modello delle classi con dati di esempio.
+
+## <a id="package" />Diagramma dei package
+
+Package annidati e le loro dipendenze: import, access e merge. Utile per vedere se i livelli di un codice rispettano la loro direzione.
+
+<Shot lang="it" id="uml-package-diagram" />
+
+```text
+Disegna i moduli di questo repository e le loro dipendenze.
+```
+
+**Parte da**: un albero di sorgenti, un’architettura a livelli o un modello delle classi.
+
+## <a id="component" />Diagramma dei componenti
+
+Componenti e porte, con le interfacce che ciascuno offre e richiede, unite da sfera e incavo.
+
+<Shot lang="it" id="uml-component-diagram" />
+
+```text
+Disegna i nostri servizi, che cosa offre ciascuno e di che cosa ha bisogno.
+```
+
+**Parte da**: moduli, servizi o la descrizione di un’architettura.
+
+## <a id="composite-structure" />Diagramma di struttura composita
+
+L’interno di una classe o di un componente: le parti, le porte e i connettori che le uniscono.
+
+<Shot lang="it" id="uml-composite-structure-diagram" />
+
+```text
+Mostra l’interno del servizio ordini: handler, cashier e repository.
+```
+
+**Parte da**: una classe o un componente e il suo interno.
+
+## <a id="deployment" />Diagramma di deployment
+
+Dispositivi, server e ambienti di esecuzione, gli artefatti installati e i protocolli con cui comunicano.
+
+<Shot lang="it" id="uml-deployment-diagram" />
+
+```text
+Disegna l’ambiente di produzione a partire da infra/.
+```
+
+**Parte da**: file di infrastruttura o la descrizione di un ambiente.
+
+## <a id="formats" />Formati dei modelli
+
+Ogni diagramma ha il proprio modello, elencato in [Modelli e riga di comando](/artifacts/it/models/#files). I campi, con un esempio completo per ciascuno, sono nei [riferimenti della skill](https://github.com/MrBogomips/artifacts/tree/main/skills/uml/references), in inglese.

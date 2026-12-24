@@ -1,0 +1,39 @@
+---
+title: "Agile planning board"
+description: "Plan sprints on a board that shows load against capacity, release dates and dependencies, and answers when a story moves or is re-estimated."
+---
+
+import Shot from "../../components/Shot.astro";
+
+The agile board answers three questions about a plan: what is in each sprint, whether it fits the team, and whether each release makes its date.
+
+<Shot lang="en" id="agile-board" />
+
+```text
+Make a sprint board from docs/epics.md for a team of four.
+```
+
+## <a id="shows" />What it shows
+
+- **Sprints**: a column for each, with load against capacity and the stories by epic. What is outside the sprints has its own column.
+- **Roadmap**: a bar for each epic along the sprints, with the release dates and today.
+- **Progress**: a card for each release, which says whether it fits and why not, and a burn-up.
+- **Allocation**: load against capacity for each person and sprint.
+
+The **To decide** panel lists what does not add up: people over capacity, dependencies planned too late, releases that slip, missing estimates.
+
+## <a id="edit" />What can be changed on the page
+
+Drag a story to another sprint, or change its assignee, status, release or estimate in its card. When estimates follow a rule, such as half a day for each acceptance scenario, a slider changes the rule for all of them. With automatic planning the page spreads the work over the team's capacity and plans again at every change; **Freeze the plan** stops it.
+
+The changes [come back to the model](/artifacts/review/#back).
+
+## <a id="sources" />What to start from
+
+| Source | What the skill does |
+|---|---|
+| An epics file or a backlog | One epic and one story for each entry, with ids and requirement references kept |
+| Dates and a team | Sprints, people, capacities and releases; nothing is invented |
+| Something to size by, such as scenarios or screens | A size for each story and an estimation rule for each type |
+
+The model is `<name>.board.json`, by default in `./agile-board/`. The fields, with a complete example, are in the [reference of the model](https://github.com/MrBogomips/artifacts/blob/main/skills/agile-board/references/model.md). Set `"lang": "en"` for a page in English: the default is Italian.

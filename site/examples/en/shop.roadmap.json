@@ -1,0 +1,111 @@
+{
+ "meta": {
+  "title": "Shop roadmap",
+  "project": "First half of 2027",
+  "lang": "en",
+  "today": "2027-02-10",
+  "start": "2027-01-01",
+  "end": "2027-06-30"
+ },
+ "lanes": [
+  {
+   "id": "web",
+   "name": "Storefront"
+  },
+  {
+   "id": "pay",
+   "name": "Payments"
+  },
+  {
+   "id": "wh",
+   "name": "Warehouse"
+  }
+ ],
+ "items": [
+  {
+   "id": "R-01",
+   "name": "New product page",
+   "lane": "web",
+   "start": "2027-01-04",
+   "end": "2027-02-14",
+   "status": "active",
+   "owner": "Bruno"
+  },
+  {
+   "id": "R-02",
+   "name": "Wish lists",
+   "lane": "web",
+   "start": "2027-03-01",
+   "end": "2027-04-11",
+   "status": "planned",
+   "owner": "Bruno"
+  },
+  {
+   "id": "R-03",
+   "name": "Reviews with photos",
+   "lane": "web",
+   "start": "2027-05-03",
+   "end": "2027-06-13",
+   "status": "planned",
+   "owner": "Bruno"
+  },
+  {
+   "id": "R-04",
+   "name": "Gift cards",
+   "lane": "pay",
+   "start": "2027-01-04",
+   "end": "2027-02-14",
+   "status": "active",
+   "owner": "Alice"
+  },
+  {
+   "id": "R-05",
+   "name": "Pay in three parts",
+   "lane": "pay",
+   "start": "2027-03-15",
+   "end": "2027-05-16",
+   "status": "planned",
+   "owner": "Alice"
+  },
+  {
+   "id": "R-06",
+   "name": "Barcode scanning",
+   "lane": "wh",
+   "start": "2027-01-11",
+   "end": "2027-02-07",
+   "status": "done",
+   "owner": "Chiara"
+  },
+  {
+   "id": "R-07",
+   "name": "Second carrier",
+   "lane": "wh",
+   "start": "2027-02-15",
+   "end": "2027-04-04",
+   "status": "risk",
+   "owner": "Chiara"
+  },
+  {
+   "id": "R-08",
+   "name": "Easy returns",
+   "lane": "wh",
+   "start": "2027-04-19",
+   "end": "2027-06-06",
+   "status": "planned",
+   "owner": "Chiara"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Spring sale",
+   "date": "2027-04-15"
+  },
+  {
+   "id": "M2",
+   "name": "Gift cards live",
+   "date": "2027-02-11",
+   "lane": "pay"
+  }
+ ]
+}

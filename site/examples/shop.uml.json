@@ -1,0 +1,166 @@
+{
+ "title": "Shop domain model",
+ "description": "The order aggregate and how it is paid.",
+ "packages": [
+  {
+   "id": "ordering",
+   "label": "ordering"
+  },
+  {
+   "id": "billing",
+   "label": "billing"
+  }
+ ],
+ "classifiers": [
+  {
+   "name": "Order",
+   "kind": "class",
+   "package": "ordering",
+   "stereotypes": [
+    "aggregate root"
+   ],
+   "attributes": [
+    {
+     "name": "id",
+     "type": "OrderId",
+     "visibility": "public"
+    },
+    {
+     "name": "status",
+     "type": "OrderStatus",
+     "visibility": "public"
+    }
+   ],
+   "operations": [
+    {
+     "name": "total",
+     "visibility": "public",
+     "returns": "Money"
+    },
+    {
+     "name": "pay",
+     "visibility": "public",
+     "returns": "Receipt",
+     "params": [
+      {
+       "name": "by",
+       "type": "PaymentMethod"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "OrderLine",
+   "kind": "class",
+   "package": "ordering",
+   "attributes": [
+    {
+     "name": "product",
+     "type": "ProductId",
+     "visibility": "public"
+    },
+    {
+     "name": "quantity",
+     "type": "int",
+     "visibility": "public"
+    }
+   ]
+  },
+  {
+   "name": "OrderStatus",
+   "kind": "enumeration",
+   "package": "ordering",
+   "literals": [
+    "Placed",
+    "Paid",
+    "Shipped"
+   ]
+  },
+  {
+   "name": "PaymentMethod",
+   "kind": "interface",
+   "package": "billing",
+   "operations": [
+    {
+     "name": "charge",
+     "visibility": "public",
+     "returns": "Receipt",
+     "params": [
+      {
+       "name": "amount",
+       "type": "Money"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Card",
+   "kind": "class",
+   "package": "billing",
+   "attributes": [
+    {
+     "name": "token",
+     "type": "string",
+     "visibility": "private"
+    }
+   ]
+  },
+  {
+   "name": "GiftCard",
+   "kind": "class",
+   "package": "billing",
+   "attributes": [
+    {
+     "name": "balance",
+     "type": "Money",
+     "visibility": "private"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "kind": "composition",
+   "from": "Order",
+   "to": "OrderLine",
+   "fromEnd": {
+    "multiplicity": "1"
+   },
+   "toEnd": {
+    "role": "lines",
+    "multiplicity": "1..*"
+   }
+  },
+  {
+   "kind": "association",
+   "from": "Order",
+   "to": "OrderStatus",
+   "fromEnd": {
+    "multiplicity": "*"
+   },
+   "toEnd": {
+    "role": "status",
+    "multiplicity": "1",
+    "navigable": true
+   }
+  },
+  {
+   "kind": "dependency",
+   "from": "Order",
+   "to": "PaymentMethod",
+   "label": "use"
+  },
+  {
+   "kind": "realization",
+   "from": "Card",
+   "to": "PaymentMethod"
+  },
+  {
+   "kind": "realization",
+   "from": "GiftCard",
+   "to": "PaymentMethod"
+  }
+ ]
+}

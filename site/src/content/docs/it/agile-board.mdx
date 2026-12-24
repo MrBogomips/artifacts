@@ -1,0 +1,39 @@
+---
+title: "Agile board per pianificare"
+description: "Pianificare gli sprint su una board che mostra carico e capacità, date di rilascio e dipendenze, e reagisce quando una storia si sposta."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+L’agile board risponde a tre domande su un piano: che cosa c’è in ogni sprint, se il team ce la fa e se ogni release rispetta la sua data.
+
+<Shot lang="it" id="agile-board" />
+
+```text
+Prepara una sprint board da docs/epics.md per un team di quattro persone.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Sprint**: una colonna per ciascuno, con carico e capacità e le storie per epic. Quello che resta fuori dagli sprint ha una colonna propria.
+- **Roadmap**: una barra per ogni epic lungo gli sprint, con le date di rilascio e oggi.
+- **Avanzamento**: una scheda per ogni release, che dice se ci sta e perché no, e un burn-up.
+- **Allocazione**: carico e capacità per persona e per sprint.
+
+Il pannello **Da decidere** elenca quello che non torna: persone oltre la capacità, dipendenze pianificate troppo tardi, release in ritardo, stime mancanti.
+
+## <a id="edit" />Che cosa si può cambiare nella pagina
+
+Si trascina una storia in un altro sprint, o se ne cambiano assegnatario, stato, release o stima nella scheda. Quando le stime seguono una regola, per esempio mezza giornata per ogni scenario di accettazione, un cursore cambia la regola per tutte. Con la pianificazione automatica la pagina distribuisce il lavoro sulla capacità del team e ripianifica a ogni modifica, finché non si usa **Fissa la pianificazione**.
+
+Le modifiche [tornano nel modello](/artifacts/it/review/#back).
+
+## <a id="sources" />Da che cosa partire
+
+| Fonte | Che cosa fa la skill |
+|---|---|
+| Un file di epic o un backlog | Un epic e una storia per ogni voce, conservando id e riferimenti ai requisiti |
+| Date e un team | Sprint, persone, capacità e release; nulla è inventato |
+| Una misura, come scenari o schermate | Una dimensione per ogni storia e una regola di stima per tipo |
+
+Il modello è `<nome>.board.json`, in `./agile-board/` se non indicato altrimenti. I campi, con un esempio completo, sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/skills/agile-board/references/model.md), in inglese. La pagina è in italiano; con `"lang": "en"` è in inglese.

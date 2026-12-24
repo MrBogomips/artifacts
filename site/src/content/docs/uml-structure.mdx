@@ -1,0 +1,84 @@
+---
+title: "UML diagrams of structure"
+description: "Class, object, package, component, composite structure and deployment diagrams: when each one helps, what to ask and what it starts from."
+---
+
+import Shot from "../../components/Shot.astro";
+
+Six diagrams show how a system is made, from one class to the servers it runs on. All come from the same skill, so the same class, interface or group looks the same in each.
+
+## <a id="class" />Class diagram
+
+Classes, interfaces and enumerations with their members, the six UML relationships and the packages that hold them. The bar shows public members only, or names only.
+
+<Shot lang="en" id="uml-class-diagram" />
+
+```text
+Draw the class diagram of the code in src/domain.
+```
+
+**Starts from**: source code, a domain description or a DDD model.
+
+## <a id="object" />Object diagram
+
+Instances with their values at one moment, and the links between them. It makes a rule concrete, or shows what a test case sets up.
+
+<Shot lang="en" id="uml-object-diagram" />
+
+```text
+Show order 1042 as objects: two lines, paid with a gift card and a card.
+```
+
+**Starts from**: a described situation, test data or a class model with example data.
+
+## <a id="package" />Package diagram
+
+Nested packages and their dependencies: import, access and merge. Useful to see whether the layers of a code base respect their direction.
+
+<Shot lang="en" id="uml-package-diagram" />
+
+```text
+Draw the modules of this repository and what depends on what.
+```
+
+**Starts from**: a source tree, a layered architecture or a class model.
+
+## <a id="component" />Component diagram
+
+Components and ports, with the interfaces each one provides and requires, joined as ball and socket.
+
+<Shot lang="en" id="uml-component-diagram" />
+
+```text
+Draw our services, what each one offers and what it needs.
+```
+
+**Starts from**: modules, services or an architecture description.
+
+## <a id="composite-structure" />Composite structure diagram
+
+The inside of one class or component: its parts, its ports and the connectors that wire them.
+
+<Shot lang="en" id="uml-composite-structure-diagram" />
+
+```text
+Show the inside of the order service: handler, cashier and repository.
+```
+
+**Starts from**: a class or a component and its internals.
+
+## <a id="deployment" />Deployment diagram
+
+Devices, servers and execution environments, the artifacts deployed on them and the protocols they talk over.
+
+<Shot lang="en" id="uml-deployment-diagram" />
+
+```text
+Draw the production environment from infra/.
+```
+
+**Starts from**: infrastructure files or an environment description.
+
+## <a id="formats" />Model formats
+
+Each diagram has its own model, listed in [Models and command line](/artifacts/models/#files). The fields, with a complete example each, are in the [references of the skill](https://github.com/MrBogomips/artifacts/tree/main/skills/uml/references).

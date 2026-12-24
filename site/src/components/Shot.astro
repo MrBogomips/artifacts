@@ -1,0 +1,31 @@
+---
+// The page of an artifact as the plugin writes it: whole on a wide screen, its most telling part on a phone, in the reader's mode.
+import { Picture } from "astro:assets";
+import { artifactOf, type Lang, shotOf } from "../data/artifacts";
+
+interface Props {
+  id: string;
+  lang: Lang;
+}
+
+const { id, lang } = Astro.props;
+const artifact = artifactOf(id);
+const alt = artifact.alt[lang];
+const shared = { formats: ["avif", "webp"], fallbackFormat: "jpg", alt, loading: "lazy" } as const;
+---
+
+<div class="shot">
+  {(["light", "dark"] as const).map((mode) => (
+    <div class:list={["shot__in", mode === "light" ? "dark:sl-hidden" : "light:sl-hidden"]}>
+      <div class="shot__whole"><Picture {...shared} src={shotOf(artifact, lang, mode)} widths={[800, 1600, 2400]} sizes="(min-width: 72rem) 768px, 100vw" /></div>
+      <div class="shot__part"><Picture {...shared} src={shotOf(artifact, lang, mode, true)} widths={[400, 800]} sizes="100vw" /></div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .shot { margin-block: var(--s-5); border: 1px solid var(--rule); }
+  .shot :global(img) { width: 100%; height: auto; }
+  .shot__part { display: none; }
+  @media (max-width: 599px) { .shot__whole { display: none; } .shot__part { display: block; } }
+</style>

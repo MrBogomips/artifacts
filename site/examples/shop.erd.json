@@ -1,0 +1,175 @@
+{
+ "title": "Shop database",
+ "description": "Customers, their orders and what they buy.",
+ "groups": [
+  {
+   "id": "sales",
+   "label": "Sales"
+  },
+  {
+   "id": "catalog",
+   "label": "Catalog"
+  }
+ ],
+ "entities": [
+  {
+   "name": "customer",
+   "group": "sales",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "pk": true
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "uk": true
+    },
+    {
+     "name": "name",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "name": "order",
+   "group": "sales",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "pk": true
+    },
+    {
+     "name": "customer_id",
+     "type": "uuid",
+     "fk": true
+    },
+    {
+     "name": "status",
+     "type": "text"
+    },
+    {
+     "name": "placed_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "name": "order_line",
+   "group": "sales",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "uuid",
+     "pk": true,
+     "fk": true
+    },
+    {
+     "name": "line_no",
+     "type": "int",
+     "pk": true
+    },
+    {
+     "name": "product_id",
+     "type": "uuid",
+     "fk": true
+    },
+    {
+     "name": "quantity",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "name": "payment",
+   "group": "sales",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "pk": true
+    },
+    {
+     "name": "order_id",
+     "type": "uuid",
+     "fk": true
+    },
+    {
+     "name": "amount",
+     "type": "numeric(10,2)"
+    },
+    {
+     "name": "paid_at",
+     "type": "timestamp",
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "name": "product",
+   "group": "catalog",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "pk": true
+    },
+    {
+     "name": "title",
+     "type": "text"
+    },
+    {
+     "name": "price",
+     "type": "numeric(10,2)"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "from": "order",
+   "to": "customer",
+   "fromCard": "0..*",
+   "toCard": "1",
+   "columns": [
+    "customer_id",
+    "id"
+   ],
+   "label": "placed by"
+  },
+  {
+   "from": "order_line",
+   "to": "order",
+   "fromCard": "1..*",
+   "toCard": "1",
+   "kind": "owned",
+   "columns": [
+    "order_id",
+    "id"
+   ]
+  },
+  {
+   "from": "order_line",
+   "to": "product",
+   "fromCard": "0..*",
+   "toCard": "1",
+   "columns": [
+    "product_id",
+    "id"
+   ]
+  },
+  {
+   "from": "payment",
+   "to": "order",
+   "fromCard": "0..*",
+   "toCard": "1",
+   "columns": [
+    "order_id",
+    "id"
+   ],
+   "label": "pays"
+  }
+ ]
+}

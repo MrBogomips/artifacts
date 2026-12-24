@@ -1,0 +1,45 @@
+---
+// The nineteen, side by side: their likeness is the argument. Each picture is a part of the page the plugin wrote.
+import { Picture } from "astro:assets";
+import { ARROW } from "@mrbogomips/components/line";
+import { HOME } from "./text";
+import { ARTIFACTS, type Group, type Lang, shotOf, urlOf } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].wall;
+const GROUPS: readonly Group[] = ["structure", "behaviour", "plans"];
+const MODES = ["light", "dark"] as const;
+const shared = { formats: ["avif", "webp"], fallbackFormat: "jpg", widths: [400, 800], sizes: "(min-width: 1100px) 310px, (min-width: 700px) 45vw, 92vw", loading: "lazy" } as const;
+---
+
+<section class="nine" id="wall" aria-labelledby="h-wall" data-wall>
+  <div class="wrap">
+    <header class="head"><h2 class="h" id="h-wall">{t.title}</h2><p class="lead">{t.lead}</p></header>
+    <div class="nine__mode js-only" role="group" aria-label={t.mode} data-parity-panel>
+      {MODES.map((mode) => <button type="button" class="chip" data-light={mode} aria-pressed="false">{t[mode]}</button>)}
+    </div>
+    {GROUPS.map((group) => (
+      <div class="nine__group">
+        <h3 id={`wall-${group}`}>{t.groups[group]}</h3>
+        <ul class="nine__list">
+          {ARTIFACTS.filter((artifact) => artifact.group === group).map((artifact) => (
+            <li>
+              <a class="piece" href={urlOf(lang, artifact.page)}>
+                <span class="piece__pic">
+                  {MODES.map((mode) => <span class={`piece__${mode}`}><Picture {...shared} src={shotOf(artifact, lang, mode, true)} alt={artifact.alt[lang]} /></span>)}
+                </span>
+                <span class="piece__name">{artifact.name[lang]}</span>
+                <span class="piece__what">{artifact.shows[lang]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <p class="nine__more"><a href={urlOf(lang, "themes/")}>{t.more}<Fragment set:html={ARROW} /></a></p>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+// The measured types, each a pair of lines as long as the time it took: the dots leave together.
+import { ARROW } from "@mrbogomips/components/line";
+import { HOME, MEASURES } from "./text";
+import { artifactOf, type Lang, urlOf } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].race;
+const longest = Math.max(...MEASURES.map((measure) => measure.without));
+const percent = (text: string): string => (lang === "it" ? text.replace(".", ",") : text);
+---
+
+<section class="race on-wall" aria-labelledby="h-race" data-race>
+  <div class="wrap">
+    <header class="head"><h2 class="h" id="h-race">{t.title}</h2><p class="lead">{t.lead}</p></header>
+    <ol class="race__list">
+      {MEASURES.map((measure) => (
+        <li class="race__one">
+          <h3 id={`race-${measure.id}`}>{artifactOf(measure.id).name[lang]}</h3>
+          <div class="race__lanes">
+            {([["without", measure.without], ["with", measure.with]] as const).map(([side, seconds]) => (
+              <div class:list={["lane", `lane--${side}`]} style={`--long:${(seconds / longest).toFixed(4)}`} data-lane={seconds}>
+                <span class="lane__name">{t[side]}<b>{t.minutes(seconds)}</b></span>
+                <span class="lane__track" aria-hidden="true"><span class="lane__line"><i class="lane__dot"></i></span></span>
+              </div>
+            ))}
+          </div>
+          <dl class="race__gain">
+            <div><dt>{t.time}</dt><dd>{percent(measure.time)}</dd></div>
+            <div><dt>{t.tokens}</dt><dd>{percent(measure.tokens)}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+    <div class="race__foot">
+      <p>{t.note} <a href={urlOf(lang, "measurements/")}>{t.more}<Fragment set:html={ARROW} /></a></p>
+      <button type="button" class="btn btn--chalkline btn--s js-only" data-again data-parity-panel>{t.again}</button>
+    </div>
+  </div>
+</section>

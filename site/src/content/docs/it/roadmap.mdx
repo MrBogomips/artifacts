@@ -1,0 +1,40 @@
+---
+title: "Roadmap da spostare a mano"
+description: "Iniziative come barre su corsie nel tempo, con milestone e la linea di oggi, in una pagina dove le barre si trascinano, allungano e aggiungono."
+---
+
+import Shot from "../../../components/Shot.astro";
+
+Una roadmap mostra che cosa si fa e quando, su quale corsia, e le milestone. Le barre si spostano a mano: una riunione di pianificazione può svolgersi direttamente sulla pagina.
+
+<Shot lang="it" id="roadmap" />
+
+```text
+Prepara una roadmap di queste iniziative che io possa riorganizzare.
+```
+
+## <a id="shows" />Che cosa mostra
+
+- **Roadmap**: corsie come righe, trimestri, mesi e settimane in orizzontale, una barra con il suo stato per ogni iniziativa, un rombo per ogni milestone e una linea tratteggiata su oggi.
+- **Elenco**: le iniziative per corsia, con date, durata, stato e responsabile.
+- **Da decidere**: quello che è finito ma non risulta fatto, e quello che doveva iniziare ed è ancora pianificato.
+
+## <a id="edit" />Spostare le cose
+
+| Azione | Effetto |
+|---|---|
+| Trascinare una barra o una milestone | La sposta nel tempo, o su un’altra corsia |
+| Trascinare un bordo della barra | Cambia solo quell’estremo |
+| Tenere premuto Alt durante il trascinamento | Aggancia al giorno; altrimenti a giorno, settimana o mese, secondo la scelta |
+| Frecce su una barra con il focus | La spostano di un passo, su e giù cambiano corsia; Maiusc sposta la fine, Alt l’inizio |
+| Doppio clic in un punto vuoto | Aggiunge lì un’iniziativa |
+| Canc, o **Rimuovi** nella scheda | La rimuove subito |
+| Ctrl Z o Cmd Z | Annulla l’ultimo passo |
+
+Le modifiche [tornano nel modello](/artifacts/it/review/#back).
+
+## <a id="limits" />Che cosa non c’è
+
+Una roadmap non ha dipendenze, percorso critico, baseline o carico. Per questi servono uno [schedule](/artifacts/it/schedule/) o una [agile board](/artifacts/it/agile-board/). Le corsie si aggiungono nel modello, non sulla pagina.
+
+Il modello è `<nome>.roadmap.json`, in `./roadmap/` se non indicato altrimenti. I campi, con un esempio completo, sono nel [riferimento del modello](https://github.com/MrBogomips/artifacts/blob/main/skills/roadmap/references/model.md), in inglese. La pagina è in italiano; con `"lang": "en"` è in inglese.

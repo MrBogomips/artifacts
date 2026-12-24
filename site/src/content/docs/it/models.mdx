@@ -1,0 +1,69 @@
+---
+title: "Modelli e riga di comando"
+description: "Il file di dati dietro ogni artifact, dove si trova e come ricavarne una pagina senza agente: comandi, opzioni e codici di uscita."
+---
+
+Ogni pagina nasce da un modello: un file JSON con i soli dati, senza colori né coordinate. Conviene tenerlo nel repository: si legge bene in un diff, e la pagina si può produrre di nuovo in qualsiasi momento.
+
+## <a id="files" />File dei modelli
+
+La fine del nome del file indica il tipo.
+
+| Artifact | Modello | Cartella predefinita |
+|---|---|---|
+| [ERD](/artifacts/it/erd/) | `*.erd.json` | `./erd/` |
+| [Agile board](/artifacts/it/agile-board/) | `*.board.json` | `./agile-board/` |
+| [Roadmap](/artifacts/it/roadmap/) | `*.roadmap.json` | `./roadmap/` |
+| [Schedule](/artifacts/it/schedule/) | `*.schedule.json` | `./schedule/` |
+| [Risk board](/artifacts/it/risk-board/) | `*.risks.json` | `./risk-board/` |
+| [Status report](/artifacts/it/status-report/) | `*.status.json` | `./status-report/` |
+| [Diagramma delle classi](/artifacts/it/uml-structure/#class) | `*.uml.json` | `./uml/` |
+| [Diagramma degli oggetti](/artifacts/it/uml-structure/#object) | `*.object.uml.json` | `./uml/` |
+| [Diagramma dei package](/artifacts/it/uml-structure/#package) | `*.package.uml.json` | `./uml/` |
+| [Diagramma dei componenti](/artifacts/it/uml-structure/#component) | `*.component.uml.json` | `./uml/` |
+| [Struttura composita](/artifacts/it/uml-structure/#composite-structure) | `*.composite.uml.json` | `./uml/` |
+| [Diagramma di deployment](/artifacts/it/uml-structure/#deployment) | `*.deployment.uml.json` | `./uml/` |
+| [Diagramma dei casi d’uso](/artifacts/it/uml-behaviour/#use-case) | `*.usecase.uml.json` | `./uml/` |
+| [Diagramma di sequenza](/artifacts/it/uml-behaviour/#sequence) | `*.sequence.uml.json` | `./uml/` |
+| [Diagramma di comunicazione](/artifacts/it/uml-behaviour/#communication) | `*.communication.uml.json` | `./uml/` |
+| [Panoramica delle interazioni](/artifacts/it/uml-behaviour/#interaction-overview) | `*.overview.uml.json` | `./uml/` |
+| [Diagramma temporale](/artifacts/it/uml-behaviour/#timing) | `*.timing.uml.json` | `./uml/` |
+| [Diagramma di attività](/artifacts/it/uml-behaviour/#activity) | `*.activity.uml.json` | `./uml/` |
+| [Macchina a stati](/artifacts/it/uml-behaviour/#state-machine) | `*.state.uml.json` | `./uml/` |
+
+## <a id="produce" />Scrivere una pagina da un modello
+
+Il comando richiede `python3` e una copia del [repository](https://github.com/MrBogomips/artifacts), e si esegue dalla sua radice:
+
+```sh
+python3 shared/scripts/artifact_page.py order.erd.json --theme default
+```
+
+| Opzione | Effetto |
+|---|---|
+| `--theme <nome o file>` | Il tema di questa pagina. Se manca, quello annotato nel progetto |
+| `--out <file>` | Dove scrivere la pagina. Se manca, accanto al modello |
+| `--type <tipo>` | Il tipo, quando il nome del file non lo indica |
+
+Stampa il percorso della pagina e il tema, poi una riga `warning:` per ogni punto da decidere. Non viene scritto nulla se non passano tutti i controlli.
+
+| Codice di uscita | Significato |
+|---|---|
+| 0 | La pagina è scritta |
+| 1 | Il modello o il tema ha un problema; vengono elencati tutti |
+| 2 | Uso errato |
+| 3 | Nessun tema indicato, e il progetto non ne annota uno |
+
+## <a id="read-back" />Riportare le modifiche
+
+```sh
+python3 shared/scripts/read_back.py shop.roadmap.html shop.roadmap.json
+```
+
+La fonte è una pagina salvata dopo le modifiche, la risposta di una board di AskStage o il testo delle modifiche copiate dalla pagina (un file, o `-` per lo standard input). Il risultato viene controllato prima di scrivere il modello.
+
+## <a id="convert" />Da una sequenza a un diagramma di comunicazione
+
+```sh
+python3 skills/uml/scripts/from_sequence.py checkout.sequence.uml.json
+```

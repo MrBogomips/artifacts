@@ -1,0 +1,106 @@
+{
+ "title": "Fulfilling an order",
+ "description": "From the paid order to the parcel at the door.",
+ "partitions": [
+  {
+   "id": "shop",
+   "name": "Shop"
+  },
+  {
+   "id": "wh",
+   "name": "Warehouse"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial",
+   "partition": "shop"
+  },
+  {
+   "id": "check",
+   "name": "Check payment",
+   "partition": "shop"
+  },
+  {
+   "id": "d",
+   "kind": "decision",
+   "partition": "shop"
+  },
+  {
+   "id": "remind",
+   "name": "Ask to pay again",
+   "partition": "shop"
+  },
+  {
+   "id": "x",
+   "kind": "flowFinal",
+   "partition": "shop"
+  },
+  {
+   "id": "pick",
+   "name": "Pick items",
+   "partition": "wh"
+  },
+  {
+   "id": "pack",
+   "name": "Pack parcel",
+   "partition": "wh"
+  },
+  {
+   "id": "ship",
+   "name": "Ship",
+   "partition": "wh"
+  },
+  {
+   "id": "mail",
+   "name": "Send tracking link",
+   "partition": "shop"
+  },
+  {
+   "id": "e",
+   "kind": "final",
+   "partition": "shop"
+  }
+ ],
+ "flows": [
+  {
+   "from": "s",
+   "to": "check"
+  },
+  {
+   "from": "check",
+   "to": "d"
+  },
+  {
+   "from": "d",
+   "to": "remind",
+   "guard": "declined"
+  },
+  {
+   "from": "remind",
+   "to": "x"
+  },
+  {
+   "from": "d",
+   "to": "pick",
+   "guard": "paid"
+  },
+  {
+   "from": "pick",
+   "to": "pack"
+  },
+  {
+   "from": "pack",
+   "to": "ship"
+  },
+  {
+   "from": "ship",
+   "to": "mail"
+  },
+  {
+   "from": "mail",
+   "to": "e"
+  }
+ ]
+}

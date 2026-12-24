@@ -1,0 +1,53 @@
+---
+title: "Review a page and correct it"
+description: "Comment on any element on an AskStage board, or edit a board by hand, and bring comments and changes back into the data without retyping them."
+---
+
+A page is meant to be answered. A diagram takes comments; a board also takes corrections made by hand. Either way the agent gets back data, not a description of what somebody meant.
+
+```mermaid
+%% ink1: P
+%% hot: V>M
+flowchart LR
+  accTitle: From the page back to the model
+  accDescr: The model produces the page. A person comments or edits on the page, the result returns to the model, and the page is written again.
+  M[Model] --> P[Page]
+  P --> V[Comments and edits]
+  V --> M
+```
+
+## <a id="askstage" />On an AskStage board
+
+[AskStage](https://mrbogomips.github.io/askstage/) shows an agent's questions on a local board. An artifact page works there as it is, with nothing to set. It takes the board's mode, neutral colours and fonts, and adds:
+
+- a comment on any element, from a column of a table to a bar of a Gantt;
+- one decision for the page, **Approve** or **Ask for changes**, sent with the comments.
+
+Each comment names the element of the model it is about, so the agent knows what to change.
+
+```text
+/askstage let me review the checkout sequence before you implement it
+```
+
+## <a id="edit" />Edit by hand
+
+Four artifacts accept changes on the page, and compute again what depends on them:
+
+| Artifact | What can be changed |
+|---|---|
+| [Agile board](/artifacts/agile-board/#edit) | Sprint, assignee, status, release, estimate, estimation rules |
+| [Roadmap](/artifacts/roadmap/#edit) | Position, length, lane, status; initiatives and milestones added and removed |
+| [Schedule](/artifacts/schedule/#edit) | Duration, progress, start constraint, deadline |
+| [Risk board](/artifacts/risk-board/#edit) | Probability, impact, response and the rest of the card; risks added and removed |
+
+The **Changes** tab lists every change, each with its own Undo.
+
+## <a id="back" />How the changes come back
+
+| Where the page is | How they return |
+|---|---|
+| On an AskStage board | With the decision, whether it approves or asks for changes |
+| Published as an artifact | **Save** keeps them in the page, which the agent then reads |
+| Opened from a file | **Copy the changes** gives a text to paste into the session. Until then the page is a simulation, and says so |
+
+The plugin checks the changes before it writes them. If one does not fit the model, the file stays as it was and the problem is reported.

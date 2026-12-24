@@ -1,0 +1,45 @@
+---
+// A bar the reader moves, and the change as the agent receives it: the shape is that of the answer of a real page.
+import { ARROW } from "@mrbogomips/components/line";
+import { HOME } from "./text";
+import { type Lang, urlOf } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].correct;
+---
+
+<section class="correct" aria-labelledby="h-correct" data-correct>
+  <div class="wrap">
+    <header class="head"><h2 class="h" id="h-correct">{t.title}</h2><p class="lead">{t.lead}</p></header>
+    <div class="fix">
+      <div class="fix__plan" data-plan>
+        <div class="fix__months" aria-hidden="true">{t.months.map((month) => <span>{month}</span>)}</div>
+        {t.lanes.map((lane, i) => (
+          <div class="fix__lane">
+            <span class="fix__name">{lane}</span>
+            <span class="fix__row">
+              {i === 0 && <span class="fix__still" style="--at:0;--len:.345" aria-hidden="true"></span>}
+              {i === 1 && <button type="button" class="fix__bar" data-bar aria-describedby="fix-hint">{t.bar}</button>}
+              {i === 2 && <span class="fix__still" style="--at:.41;--len:.4" aria-hidden="true"></span>}
+            </span>
+          </div>
+        ))}
+        <p class="fix__hint js-only" id="fix-hint" data-parity-panel>{t.hint}</p>
+      </div>
+      <svg class="fig fix__way" viewBox="0 0 120 200" style="--fw:7" aria-hidden="true"><path class="ln" d="M-20 100 H140" /><circle class="st" cx="24" cy="100" r="9" /><circle class="dot" data-fix-dot cx="24" cy="100" r="10" /></svg>
+      <div class="fix__back">
+        <h3 id="h-back">{t.back}</h3>
+        <pre class="fix__json" translate="no" data-edit data-idle={t.idle} data-parity-panel><code class="language-json">{`{ "edits": { "item:R-05": {\n  "start": "2027-03-29",\n  "end": "2027-05-30"\n} } }`}</code></pre>
+      </div>
+    </div>
+    <ul class="ways">
+      {t.ways.map(({ name, text, link }, i) => (
+        <li><h3 id={`way-${i + 1}`}>{name}</h3><p>{text}{link && <>{" "}<a href={urlOf(lang, link.page)}>{link.text}<Fragment set:html={ARROW} /></a></>}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>

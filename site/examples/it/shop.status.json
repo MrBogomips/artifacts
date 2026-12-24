@@ -1,0 +1,109 @@
+{
+ "meta": {
+  "title": "Carte regalo: stato di avanzamento",
+  "project": "Negozio",
+  "lang": "it",
+  "period": {
+   "from": "2027-01-11",
+   "to": "2027-01-22"
+  }
+ },
+ "overall": {
+  "health": "amber",
+  "trend": "same",
+  "reason": "Il fornitore potrebbe certificare con una settimana di ritardo."
+ },
+ "summary": [
+  "Nel negozio di prova le carte si comprano e si inviano.",
+  "L’uso alla cassa è a metà.",
+  "Serve una decisione questa settimana."
+ ],
+ "dimensions": [
+  {
+   "id": "schedule",
+   "name": "Tempi",
+   "health": "amber",
+   "trend": "down",
+   "reason": "La certificazione può richiedere una settimana in più."
+  },
+  {
+   "id": "scope",
+   "name": "Ambito",
+   "health": "green",
+   "trend": "same",
+   "reason": "Nessuna variazione."
+  },
+  {
+   "id": "budget",
+   "name": "Budget",
+   "health": "green",
+   "trend": "same",
+   "reason": "La spesa è in linea."
+  },
+  {
+   "id": "risks",
+   "name": "Rischi",
+   "health": "amber",
+   "trend": "up",
+   "reason": "Due rischi alti, entrambi con una risposta."
+  }
+ ],
+ "decisionsNeeded": [
+  {
+   "id": "D1",
+   "text": "Partire senza pagamento misto",
+   "owner": "Dana",
+   "by": "2027-01-27",
+   "impact": "Mantiene l’11 febbraio"
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "Una carta arriva nella posta in un minuto",
+   "evidence": "Prova del 20 gennaio"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Carte regalo online",
+   "plan": "2027-02-09",
+   "forecast": "2027-02-11",
+   "deadline": "2027-02-17"
+  }
+ ],
+ "budget": {
+  "unit": "EUR",
+  "total": 40000,
+  "planned": 18000,
+  "spent": 17500,
+  "forecast": 39500
+ },
+ "risks": [
+  {
+   "id": "R1",
+   "title": "Certificazione in ritardo",
+   "level": "high",
+   "response": "Piano consegnato in anticipo"
+  }
+ ],
+ "next": [
+  {
+   "id": "N1",
+   "text": "Completare l’uso alla cassa"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Registro delle attività",
+   "date": "2027-01-22",
+   "read": true
+  },
+  {
+   "name": "Registro dei costi",
+   "date": "2027-01-21",
+   "read": true
+  }
+ ]
+}

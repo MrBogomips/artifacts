@@ -1,0 +1,77 @@
+---
+// A change is a few lines of data: the reader asks for one, the lines light up and only their part of the drawing moves.
+import { HOME, type ChangeId } from "./text";
+import type { Lang } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].change;
+const ASKS: readonly ChangeId[] = ["refund", "gift", "areas"];
+
+/** The model as it reads after every change; a line with a change belongs to it. */
+const MODEL: readonly (readonly [text: string, change?: ChangeId])[] = [
+  ['"groups": ["sales", "billing"],', "areas"],
+  ['"entities": ['],
+  ['  { "name": "customer" },'],
+  ['  { "name": "order", "columns": ["id", "placed_at"'],
+  ['      , "gift_note"', "gift"],
+  ["  ] },"],
+  ['  { "name": "payment" },'],
+  ['  { "name": "refund" }', "refund"],
+  ["],"],
+  ['"relationships": ['],
+  ['  { "from": "order", "to": "customer" },'],
+  ['  { "from": "payment", "to": "order" },'],
+  ['  { "from": "refund", "to": "payment" }', "refund"],
+  ["]"],
+];
+/** A table of the drawing: its name, its rows and the change it comes with. */
+const TABLES = [
+  { x: 24, y: 40, name: "customer", rows: ["id", "email"] },
+  { x: 24, y: 250, name: "order", rows: ["id", "placed_at"] },
+  { x: 330, y: 250, name: "payment", rows: ["id", "amount"] },
+] as const;
+const W = 190;
+---
+
+<section class="change" aria-labelledby="h-change" data-change>
+  <div class="wrap">
+    <header class="head"><h2 class="h" id="h-change">{t.title}</h2><p class="lead">{t.lead}</p></header>
+    <div class="change__ask js-only" role="group" aria-label={t.ask} data-parity-panel>
+      {ASKS.map((id) => <button type="button" class="chip" data-ask={id} aria-pressed="false">{t.asks[id]}</button>)}
+    </div>
+    <div class="change__pair">
+      <div class="change__model">
+        <h3 id="h-model">{t.model}</h3>
+        <div class="model" translate="no">{MODEL.map(([text, change]) => <code class:list={["model__l", change && "is-on"]} data-of={change} data-parity-panel={change ? "" : undefined}>{text}</code>)}</div>
+      </div>
+      <div class="change__draw">
+        <h3 id="h-drawing">{t.drawing}</h3>
+        <svg class="fig erd" viewBox="0 0 544 420" style="--fw:7" role="img" aria-label={t.describe}>
+          <g class="part is-on" data-of="areas">
+            <path class="area" d="M4 8 H234 V412 H4 Z" /><path class="area" d="M310 8 H540 V412 H310 Z" />
+            <text class="fig__t" x="24" y="30">sales</text><text class="fig__t" x="330" y="30">billing</text>
+          </g>
+          <path class="ln" d="M119 130 V250" /><path class="ln" d="M214 315 H330" />
+          <g class="part is-on" data-of="refund"><path class="ln ln--alt" pathLength="1" d="M425 250 V130" /></g>
+          {TABLES.map(({ x, y, name, rows }) => (
+            <g>
+              <rect class="tb" x={x} y={y} width={W} height="130" /><path class="tb__h" d={`M${x} ${y + 38} h${W}`} />
+              <text class="fig__t fig__t--strong" x={x + 14} y={y + 26}>{name}</text>
+              {rows.map((row, i) => <text class="fig__t tb__r" x={x + 14} y={y + 62 + i * 25}>{row}</text>)}
+            </g>
+          ))}
+          <g class="part is-on" data-of="gift"><rect class="tb__new" x="25" y="341" width="188" height="28" /><text class="fig__t tb__r tb__r--new" x="38" y="362">gift_note</text></g>
+          <g class="part is-on" data-of="refund">
+            <rect class="tb tb--new" x="330" y="40" width={W} height="130" /><path class="tb__h" d={`M330 78 h${W}`} />
+            <text class="fig__t fig__t--strong" x="344" y="66">refund</text><text class="fig__t tb__r" x="344" y="102">id</text><text class="fig__t tb__r" x="344" y="127">amount</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="footnote">{t.note}</p>
+  </div>
+</section>

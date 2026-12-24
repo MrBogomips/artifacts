@@ -1,0 +1,44 @@
+---
+title: "Themes, light and dark"
+description: "One theme file restyles every artifact, in light and in dark: choose a shipped theme, record it for the project, or write a theme of your own."
+---
+
+A theme is one CSS file of named values. Every artifact takes its look from it and holds no colour of its own, so replacing the theme restyles all nineteen.
+
+## <a id="shipped" />The two that come with it
+
+| Theme | Look | Fonts |
+|---|---|---|
+| `default` | Pale header bands on plain nodes | System fonts, nothing loaded |
+| `alt` | Solid header bands, small corners | Google Fonts, loaded when the page opens |
+
+Both have a light and a dark version.
+
+## <a id="project" />The theme of a project
+
+The first time a skill runs in a project it asks which theme to use, then records it in `AGENTS.md`, or in `CLAUDE.md` when there is no `AGENTS.md`:
+
+```md
+## Artifacts
+
+- artifacts theme: default
+```
+
+From then on every artifact of the project uses it. To change it, say so or edit the line. A theme named in a request applies to that page only. A session that cannot ask uses `default` and records nothing.
+
+## <a id="own" />A theme of your own
+
+1. Copy [`shared/themes/default.css`](https://github.com/MrBogomips/artifacts/blob/main/shared/themes/default.css) into the project.
+2. Change the values and keep every name. Each colour has a light value and a dark one; the dark values appear twice, once for the system's preference and once for the switch, and the two blocks must match.
+3. Give its path when the skill asks for the theme, or in the line above.
+
+```css
+:root {
+  --canvas: #f5f6f8;   /* page ground */
+  --accent: #2563eb;   /* a node outside any group */
+  --mark: #e11d48;     /* critical path, today, the element under discussion */
+  --group-1: #2563eb;  /* the first area, lane or package */
+}
+```
+
+A theme with a missing value is refused, with the list of what is missing. A theme uses system fonts, or fonts from Google Fonts.

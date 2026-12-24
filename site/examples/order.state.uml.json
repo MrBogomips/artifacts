@@ -1,0 +1,77 @@
+{
+ "title": "The life of an order",
+ "description": "Every state an order can be in, and what moves it on.",
+ "states": [
+  {
+   "id": "s",
+   "kind": "initial"
+  },
+  {
+   "id": "placed",
+   "name": "Placed",
+   "entry": "send confirmation"
+  },
+  {
+   "id": "paid",
+   "name": "Paid"
+  },
+  {
+   "id": "shipped",
+   "name": "Shipped",
+   "do": "track parcel"
+  },
+  {
+   "id": "delivered",
+   "name": "Delivered"
+  },
+  {
+   "id": "cancelled",
+   "name": "Cancelled",
+   "entry": "refund"
+  },
+  {
+   "id": "e",
+   "kind": "final"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "s",
+   "to": "placed"
+  },
+  {
+   "from": "placed",
+   "to": "paid",
+   "trigger": "payment approved"
+  },
+  {
+   "from": "paid",
+   "to": "shipped",
+   "trigger": "parcel handed over"
+  },
+  {
+   "from": "shipped",
+   "to": "delivered",
+   "trigger": "carrier confirms"
+  },
+  {
+   "from": "placed",
+   "to": "cancelled",
+   "trigger": "customer cancels"
+  },
+  {
+   "from": "paid",
+   "to": "cancelled",
+   "trigger": "out of stock"
+  },
+  {
+   "from": "delivered",
+   "to": "e",
+   "trigger": "after 30 days"
+  },
+  {
+   "from": "cancelled",
+   "to": "e"
+  }
+ ]
+}

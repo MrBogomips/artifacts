@@ -1,0 +1,53 @@
+---
+title: "Rivedere una pagina e correggerla"
+description: "Commentare ogni elemento su una board di AskStage, o modificare una board a mano, e riportare commenti e modifiche nei dati senza riscriverli."
+---
+
+Una pagina è fatta per ricevere una risposta. Un diagramma accetta commenti; una board accetta anche correzioni a mano. In entrambi i casi all’agente tornano dati, non la descrizione di quello che qualcuno intendeva.
+
+```mermaid
+%% ink1: P
+%% hot: V>M
+flowchart LR
+  accTitle: Dalla pagina di nuovo al modello
+  accDescr: Il modello produce la pagina. Una persona commenta o modifica sulla pagina, il risultato torna nel modello e la pagina viene riscritta.
+  M[Modello] --> P[Pagina]
+  P --> V[Commenti e modifiche]
+  V --> M
+```
+
+## <a id="askstage" />Su una board di AskStage
+
+[AskStage](https://mrbogomips.github.io/askstage/it/) mostra le domande di un agente su una board locale. La pagina di un artifact vi funziona così com’è, senza impostazioni. Prende dalla board il modo, i colori neutri e i caratteri, e aggiunge:
+
+- un commento su ogni elemento, dalla colonna di una tabella alla barra di un Gantt;
+- una sola decisione per la pagina, approvare o chiedere modifiche, inviata insieme ai commenti.
+
+Ogni commento indica l’elemento del modello a cui si riferisce: l’agente sa che cosa cambiare.
+
+```text
+/askstage fammi rivedere la sequenza dell’acquisto prima di implementarla
+```
+
+## <a id="edit" />Modificare a mano
+
+Quattro artifact accettano modifiche sulla pagina, e ricalcolano quello che ne dipende:
+
+| Artifact | Che cosa si può cambiare |
+|---|---|
+| [Agile board](/artifacts/it/agile-board/#edit) | Sprint, assegnatario, stato, release, stima, regole di stima |
+| [Roadmap](/artifacts/it/roadmap/#edit) | Posizione, durata, corsia, stato; iniziative e milestone aggiunte e rimosse |
+| [Schedule](/artifacts/it/schedule/#edit) | Durata, avanzamento, vincolo di inizio, scadenza |
+| [Risk board](/artifacts/it/risk-board/#edit) | Probabilità, impatto, risposta e il resto della scheda; rischi aggiunti e rimossi |
+
+La scheda **Modifiche** elenca ogni modifica, ciascuna annullabile da sola.
+
+## <a id="back" />Come tornano le modifiche
+
+| Dove si trova la pagina | Come tornano |
+|---|---|
+| Su una board di AskStage | Con la decisione, che approvi o chieda modifiche |
+| Pubblicata come artifact | **Salva** le conserva nella pagina, che l’agente poi rilegge |
+| Aperta da un file | **Copia le modifiche** dà un testo da incollare nella sessione. Fino ad allora la pagina è una simulazione, e lo dichiara |
+
+Il plugin controlla le modifiche prima di scriverle. Se una non è compatibile con il modello, il file resta com’era e il problema viene segnalato.

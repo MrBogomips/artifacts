@@ -1,0 +1,37 @@
+---
+// The one action the page closes on.
+import { ARROW } from "@mrbogomips/components/line";
+import Command from "@mrbogomips/components/line/Command.astro";
+import { HOME, INSTALL } from "./text";
+import { type Lang, urlOf } from "../../data/artifacts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].start;
+const commands = [INSTALL, [t.prompt]];
+---
+
+<section class="start on-wall" id="start" aria-labelledby="h-start">
+  <div class="wrap start__in">
+    <header class="start__say">
+      <h2 class="h" id="h-start">{t.title}</h2>
+      <p class="lead">{t.text}</p>
+    </header>
+    <ol class="start__steps">
+      {t.steps.map(({ title, note }, i) => (
+        <li>
+          <h3 id={`step-${i + 1}`}>{title}</h3>
+          {commands[i]!.map((command) => <Command lang={lang} command={command} />)}
+          {note && <p>{note}</p>}
+        </li>
+      ))}
+    </ol>
+    <div class="start__more">
+      <p>{t.needs}</p>
+      <p class="start__act"><a class="btn btn--chalk" href={urlOf(lang, "first-artifact/")}>{t.first}<Fragment set:html={ARROW} /></a><a class="btn btn--chalkline" href={urlOf(lang, "install/")}>{t.install}</a></p>
+    </div>
+  </div>
+</section>

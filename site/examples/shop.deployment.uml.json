@@ -1,0 +1,67 @@
+{
+ "title": "Shop in production",
+ "description": "What runs where, and over which protocol it talks.",
+ "nodes": [
+  {
+   "id": "b",
+   "name": "Customer browser",
+   "kind": "device"
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud region"
+  },
+  {
+   "id": "web",
+   "name": "Web server",
+   "parent": "cloud"
+  },
+  {
+   "id": "k",
+   "name": "Container cluster",
+   "kind": "environment",
+   "parent": "cloud"
+  },
+  {
+   "id": "db",
+   "name": "Database server",
+   "parent": "cloud"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": "site",
+   "name": "storefront.zip",
+   "node": "web"
+  },
+  {
+   "id": "img",
+   "name": "order-service:2.4",
+   "node": "k"
+  },
+  {
+   "id": "sch",
+   "name": "shop.sql",
+   "node": "db"
+  }
+ ],
+ "paths": [
+  {
+   "from": "b",
+   "to": "web",
+   "protocol": "HTTPS"
+  },
+  {
+   "from": "web",
+   "to": "k",
+   "protocol": "gRPC"
+  },
+  {
+   "from": "k",
+   "to": "db",
+   "protocol": "TLS",
+   "fromMultiplicity": "1..*",
+   "toMultiplicity": "1"
+  }
+ ]
+}

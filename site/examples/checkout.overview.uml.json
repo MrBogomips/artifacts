@@ -1,0 +1,101 @@
+{
+ "title": "Checkout, scenario by scenario",
+ "description": "How the scenarios of a checkout follow one another.",
+ "nodes": [
+  {
+   "id": "s",
+   "kind": "initial"
+  },
+  {
+   "id": "cart",
+   "kind": "ref",
+   "name": "Review basket"
+  },
+  {
+   "id": "pay",
+   "kind": "interaction",
+   "name": "Pay",
+   "participants": [
+    {
+     "id": "shop",
+     "name": "Shop"
+    },
+    {
+     "id": "payments",
+     "name": "Payments"
+    }
+   ],
+   "messages": [
+    {
+     "from": "shop",
+     "to": "payments",
+     "label": "charge(64.90)"
+    },
+    {
+     "from": "payments",
+     "to": "shop",
+     "label": "answer",
+     "kind": "reply"
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "kind": "decision"
+  },
+  {
+   "id": "retry",
+   "kind": "ref",
+   "name": "Choose another method"
+  },
+  {
+   "id": "ship",
+   "kind": "ref",
+   "name": "Ship the order"
+  },
+  {
+   "id": "b",
+   "kind": "merge"
+  },
+  {
+   "id": "e",
+   "kind": "final"
+  }
+ ],
+ "flows": [
+  {
+   "from": "s",
+   "to": "cart"
+  },
+  {
+   "from": "cart",
+   "to": "b"
+  },
+  {
+   "from": "b",
+   "to": "pay"
+  },
+  {
+   "from": "pay",
+   "to": "d"
+  },
+  {
+   "from": "d",
+   "to": "ship",
+   "guard": "approved"
+  },
+  {
+   "from": "d",
+   "to": "retry",
+   "guard": "declined"
+  },
+  {
+   "from": "retry",
+   "to": "b"
+  },
+  {
+   "from": "ship",
+   "to": "e"
+  }
+ ]
+}

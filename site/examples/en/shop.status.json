@@ -1,0 +1,109 @@
+{
+ "meta": {
+  "title": "Gift cards: status report",
+  "project": "Shop",
+  "lang": "en",
+  "period": {
+   "from": "2027-01-11",
+   "to": "2027-01-22"
+  }
+ },
+ "overall": {
+  "health": "amber",
+  "trend": "same",
+  "reason": "The provider may certify a week late."
+ },
+ "summary": [
+  "Cards can be bought and sent on the test shop.",
+  "Redeeming at checkout is half done.",
+  "One decision is needed this week."
+ ],
+ "dimensions": [
+  {
+   "id": "schedule",
+   "name": "Schedule",
+   "health": "amber",
+   "trend": "down",
+   "reason": "Certification may take a week more."
+  },
+  {
+   "id": "scope",
+   "name": "Scope",
+   "health": "green",
+   "trend": "same",
+   "reason": "No change."
+  },
+  {
+   "id": "budget",
+   "name": "Budget",
+   "health": "green",
+   "trend": "same",
+   "reason": "Spend is on plan."
+  },
+  {
+   "id": "risks",
+   "name": "Risks",
+   "health": "amber",
+   "trend": "up",
+   "reason": "Two high risks, both with a response."
+  }
+ ],
+ "decisionsNeeded": [
+  {
+   "id": "D1",
+   "text": "Go live without split payments",
+   "owner": "Dana",
+   "by": "2027-01-27",
+   "impact": "Keeps 11 February"
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "A card reaches the inbox in a minute",
+   "evidence": "Test of 20 January"
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "Gift cards live",
+   "plan": "2027-02-09",
+   "forecast": "2027-02-11",
+   "deadline": "2027-02-17"
+  }
+ ],
+ "budget": {
+  "unit": "EUR",
+  "total": 40000,
+  "planned": 18000,
+  "spent": 17500,
+  "forecast": 39500
+ },
+ "risks": [
+  {
+   "id": "R1",
+   "title": "Provider certification late",
+   "level": "high",
+   "response": "Plan submitted early"
+  }
+ ],
+ "next": [
+  {
+   "id": "N1",
+   "text": "Finish redeeming at checkout"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Issue tracker",
+   "date": "2027-01-22",
+   "read": true
+  },
+  {
+   "name": "Cost ledger",
+   "date": "2027-01-21",
+   "read": true
+  }
+ ]
+}

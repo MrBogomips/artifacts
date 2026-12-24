@@ -1,0 +1,60 @@
+/*
+ * The home of artifacts: what every section shares, and the opening. The type, the colours of the room, the line and the
+ * controls come from the packages; here is only the composition.
+ */
+html:not(.js) .home .js-only { display: none; }
+
+.home { overflow-x: clip; }
+.home > section { padding-block: clamp(3.5rem, 8vw, 7.5rem); }
+.home .fig { height: auto; overflow: visible; }
+.home [id] { scroll-margin-top: calc(var(--hdr) + var(--s-4)); }
+.home .h { font-size: var(--fs-display-2); font-weight: 400; letter-spacing: -0.035em; line-height: 1.03; text-wrap: balance; }
+.home .lead { font-size: var(--fs-lead); line-height: 1.45; text-wrap: pretty; color: var(--ink-2); }
+.home .on-wall .lead, .home .on-wall.start .lead, .home .on-wall.race .lead { color: var(--chalk-2); }
+.head { display: grid; gap: var(--s-5); margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+@media (min-width: 900px) { .head { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); column-gap: var(--s-7); align-items: end; } }
+.footnote { max-width: 44rem; margin-top: var(--s-6); padding-left: var(--s-4); border-left: 2px solid var(--line); font-size: var(--fs-small); color: var(--ink-2); }
+
+.chip { min-height: 2.5rem; padding: .35rem 1.05rem; border: 1px solid var(--rule-2); border-radius: var(--r-press); font-size: var(--fs-small); font-weight: 500; line-height: 1.25; text-align: left; transition: background var(--t-press), color var(--t-press), border-color var(--t-press); }
+.chip:hover { background: var(--tint); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.on-wall .chip { border-color: var(--chalk-3); }
+.on-wall .chip:hover { background: var(--wall-2); }
+.on-wall .chip[aria-pressed="true"] { background: var(--chalk); border-color: var(--chalk); color: var(--wall-2); }
+
+/* ---------- the opening ---------- */
+.home > .open { position: relative; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.75rem, 3vw, 2.5rem); background: var(--wall); color: var(--chalk); overflow: hidden; view-transition-name: room; }
+.open__in { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
+.open__title { font: 400 clamp(2rem, 9.4vw, 5.25rem)/1 var(--font-display); letter-spacing: -0.045em; }
+.open__title span { display: block; white-space: nowrap; }
+.open__say { display: grid; gap: var(--s-5); }
+.open__lead { max-width: 38rem; font-size: var(--fs-lead); line-height: 1.45; text-wrap: pretty; }
+.open__do { display: grid; gap: var(--s-4); align-content: end; }
+.open__act { display: flex; flex-wrap: wrap; gap: .75rem; }
+.open__meta { font-size: var(--fs-small); color: var(--chalk-2); }
+@media (min-width: 1000px) { .open__say { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-8); align-items: end; } }
+
+.scene--tall { max-width: 460px; margin-inline: auto; }
+.scene--wide { display: none; }
+@media (min-width: 900px) { .scene--wide { display: block; } .scene--tall { display: none; } }
+.scene .fig__t { font-size: 17px; }
+.scene--tall .fig__t { font-size: 13.5px; }
+.scene .bx { stroke-width: 4; }
+.scene--tall .bx { stroke-width: 3; }
+.scene .hair { fill: none; stroke: var(--chalk-3); stroke-width: 1.5; }
+.scene .hair--box { stroke: var(--chalk); stroke-width: 3; }
+.scene .row { fill: none; stroke: var(--chalk-3); stroke-width: 7; stroke-linecap: round; }
+.scene--tall .row { stroke-width: 5; }
+.scene .row--key { stroke: var(--pale); }
+.scene .life { fill: none; stroke: var(--pale); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 10; }
+.scene .cell { fill: none; stroke: var(--chalk-3); stroke-width: 1.5; }
+.scene .cell--mid { fill: color-mix(in oklch, var(--pale) 12%, transparent); }
+.scene .cell--high { fill: color-mix(in oklch, var(--pale) 30%, transparent); }
+.around { opacity: 0; transition: opacity 240ms linear; }
+.around.is-on { opacity: 1; transition: opacity 420ms linear 760ms; }
+.scene .dot { transition: opacity 160ms linear; }
+.scene .dot.is-away { opacity: 0; }
+
+.open__pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.open__pick > span { margin-right: .5rem; font-size: var(--fs-small); color: var(--chalk-2); }
+@media (max-width: 599px) { .open__pick > span { flex: 1 1 100%; } }

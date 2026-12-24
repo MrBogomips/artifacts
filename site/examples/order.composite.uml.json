@@ -1,0 +1,94 @@
+{
+ "title": "Inside the order service",
+ "description": "The parts that answer a request, and how they are wired.",
+ "classifier": {
+  "name": "OrderService",
+  "ports": [
+   {
+    "id": "api",
+    "name": "api",
+    "provides": [
+     "orders"
+    ]
+   },
+   {
+    "id": "pay",
+    "name": "pay",
+    "requires": [
+     "payments"
+    ]
+   }
+  ]
+ },
+ "interfaces": [
+  {
+   "id": "orders",
+   "name": "Orders"
+  },
+  {
+   "id": "payments",
+   "name": "Payments"
+  },
+  {
+   "id": "store",
+   "name": "OrderStore"
+  }
+ ],
+ "parts": [
+  {
+   "id": "handler",
+   "name": "handler",
+   "type": "OrderHandler",
+   "ports": [
+    {
+     "id": "in",
+     "name": "in",
+     "provides": [
+      "orders"
+     ]
+    }
+   ],
+   "requires": [
+    "store"
+   ]
+  },
+  {
+   "id": "cashier",
+   "name": "cashier",
+   "type": "Cashier",
+   "requires": [
+    "payments"
+   ]
+  },
+  {
+   "id": "repo",
+   "name": "repo",
+   "type": "SqlOrders",
+   "provides": [
+    "store"
+   ]
+  }
+ ],
+ "connectors": [
+  {
+   "kind": "delegation",
+   "from": "self.api",
+   "to": "handler.in"
+  },
+  {
+   "kind": "assembly",
+   "from": "handler",
+   "to": "repo",
+   "interface": "store"
+  },
+  {
+   "from": "handler",
+   "to": "cashier"
+  },
+  {
+   "kind": "delegation",
+   "from": "cashier",
+   "to": "self.pay"
+  }
+ ]
+}
