@@ -15,3 +15,11 @@ Decision: adopt (validated, not measured) (2026-12-23). The person approved the 
 - Rendered with: default theme, on an AskStage board
 
 Decision: adopt (validated, not measured) (2026-12-23). The person approved the change with no comments.
+
+## 2026-12-24: validation of dragging risks
+
+- Plugin version: 1.5.0
+- Sample: `evals/risk-board/sample/shop.risks.json`
+- Rendered with: default theme, on an AskStage board
+
+Decision: adopt (validated, not measured) (2026-12-24). The person approved the change with no comments.
