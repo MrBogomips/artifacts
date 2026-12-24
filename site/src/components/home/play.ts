@@ -47,7 +47,7 @@ function initScene(): void {
     const total = line.getTotalLength();
     const first = drawing.now.line[0]![0];
     const last = drawing.now.line[drawing.now.line.length - 1]![0];
-    travel(one("[data-dot]", drawing.svg)!, line, (-first - 40) / total, (total - (last - drawing.stage.width) + 40) / total, TRAVEL_MS);
+    travel(one("[data-dot]", drawing.svg)!, line, -first - 40, total - (last - drawing.stage.width) + 40, TRAVEL_MS);
   };
 
   const show = (notation: Notation): void => {
@@ -162,7 +162,11 @@ function initCorrect(): void {
   const bar = one("[data-bar]", host)!;
   const row = bar.parentElement!;
   const edit = one("[data-edit]", host)!;
-  const code = edit.firstElementChild!;
+  const idle = one("[data-edit-idle]", host)!;
+  const showEdit = (isEdited: boolean): void => {
+    edit.hidden = !isEdited;
+    idle.hidden = isEdited;
+  };
   // The row shows the 122 days from 1 March to 30 June 2027; the bar lasts nine weeks and moves by whole weeks.
   const [SHOWN, LASTS, FIRST] = [122, 63, 2];
   const zero = Date.UTC(2027, 2, 1);
@@ -180,12 +184,13 @@ function initCorrect(): void {
     told = week;
     const dot = one("[data-fix-dot]", host)!;
     edit.classList.remove("is-new");
-    code.textContent = week === FIRST ? edit.dataset.idle! : `{ "edits": { "item:R-05": {\n  "start": "${day(week * 7)}",\n  "end": "${day(week * 7 + LASTS - 1)}"\n} } }`;
+    showEdit(week !== FIRST);
+    if (week !== FIRST) edit.firstElementChild!.textContent = `{ "edits": { "item:R-05": {\n  "start": "${day(week * 7)}",\n  "end": "${day(week * 7 + LASTS - 1)}"\n} } }`;
     requestAnimationFrame(() => edit.classList.add("is-new"));
     animate(700, (share) => dot.setAttribute("cx", String(24 + share * 130)), () => dot.setAttribute("cx", "24"));
   };
 
-  code.textContent = edit.dataset.idle!;
+  showEdit(false);
   bar.addEventListener("pointerdown", (down) => {
     const start = week;
     bar.setPointerCapture(down.pointerId);

@@ -6,12 +6,14 @@ import { artifactOf, type Lang, shotOf } from "../data/artifacts";
 interface Props {
   id: string;
   lang: Lang;
+  /** The first picture of its page is asked for before the others. */
+  first?: boolean;
 }
 
-const { id, lang } = Astro.props;
+const { id, lang, first = false } = Astro.props;
 const artifact = artifactOf(id);
 const alt = artifact.alt[lang];
-const shared = { formats: ["avif", "webp"], fallbackFormat: "jpg", alt, loading: "lazy" } as const;
+const shared = { formats: ["avif", "webp"], fallbackFormat: "jpg", alt, loading: "lazy", fetchpriority: first ? "high" : undefined } as const;
 ---
 
 <div class="shot">

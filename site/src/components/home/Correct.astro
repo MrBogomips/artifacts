@@ -30,10 +30,11 @@ const t = HOME[lang].correct;
         ))}
         <p class="fix__hint js-only" id="fix-hint" data-parity-panel>{t.hint}</p>
       </div>
-      <svg class="fig fix__way" viewBox="0 0 120 200" style="--fw:7" aria-hidden="true"><path class="ln" d="M-20 100 H140" /><circle class="st" cx="24" cy="100" r="9" /><circle class="dot" data-fix-dot cx="24" cy="100" r="10" /></svg>
+      <svg class="fig fix__way" viewBox="0 0 120 200" style="--fw:7" aria-hidden="true"><path class="ln" d="M0 100 H120" /><circle class="st" cx="24" cy="100" r="9" /><circle class="dot" data-fix-dot cx="24" cy="100" r="10" /></svg>
       <div class="fix__back">
         <h3 id="h-back">{t.back}</h3>
-        <pre class="fix__json" translate="no" data-edit data-idle={t.idle} data-parity-panel><code class="language-json">{`{ "edits": { "item:R-05": {\n  "start": "2027-03-29",\n  "end": "2027-05-30"\n} } }`}</code></pre>
+        <p class="fix__idle js-only" data-edit-idle data-parity-panel>{t.idle}</p>
+        <pre class="fix__json" translate="no" data-edit data-parity-panel><code class="language-json">{`{ "edits": { "item:R-05": {\n  "start": "2027-03-29",\n  "end": "2027-05-30"\n} } }`}</code></pre>
       </div>
     </div>
     <ul class="ways">

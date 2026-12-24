@@ -26,20 +26,20 @@ Due file, uno accanto all’altro:
 | `erd/shop.erd.json` | Il modello: entità, colonne e relazioni. Solo dati, poche decine di righe, facili da rivedere in un diff. |
 | `erd/shop.erd.html` | La pagina: da aprire nel browser, condividere, pubblicare. |
 
-<Shot lang="it" id="erd" />
+<Shot first lang="it" id="erd" />
 
 L’agente scrive il modello. La pagina è compito del plugin, che controlla il modello, dispone il disegno e applica il tema. Per questo due diagrammi fatti a settimane di distanza sono coerenti, e una modifica costa poco.
 
 ```mermaid
 %% ink1: M
-%% hot: M>C
+%% hot: C>P
 flowchart LR
   accTitle: Dalla richiesta alla pagina
   accDescr: L’agente trasforma la richiesta in un modello. Il plugin controlla il modello: se è corretto scrive la pagina, altrimenti restituisce i problemi all’agente.
   R[Richiesta] --> M[Modello]
   M --> C{Controllo}
   C -->|corretto| P[Pagina]
-  C -.->|problemi| M
+  C -.->|problemi| F[Di nuovo all’agente]
 ```
 
 Se nel modello c’è un errore, per esempio una relazione con una tabella inesistente, non viene scritta nessuna pagina. L’agente riceve l’elenco dei problemi e corregge i dati.

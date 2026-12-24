@@ -10,7 +10,7 @@
 .model__l { display: block; width: max-content; min-width: 100%; padding: 0 var(--s-4); border-left: 4px solid transparent; font-size: clamp(.72rem, 3.1vw, .92rem); line-height: 1.75; white-space: pre; }
 .model__l[data-of] { display: none; }
 .model__l[data-of].is-on { display: block; background: var(--tint); border-left-color: var(--line); animation: arrive var(--t-travel) var(--ease-travel); }
-@keyframes arrive { from { background: var(--signal); } }
+@keyframes arrive { from { border-left-color: var(--signal); } }
 .change__draw .erd { max-width: 40rem; }
 .part { opacity: 0; transition: opacity var(--t-state) linear; }
 .part.is-on { opacity: 1; }
@@ -54,13 +54,13 @@
 .nine__list { display: grid; gap: var(--s-6) var(--s-5); margin: 0; padding: 0; list-style: none; }
 @media (min-width: 700px) { .nine__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .nine__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.card { display: grid; gap: .15rem; text-decoration: none; }
+.piece { display: grid; gap: .15rem; text-decoration: none; }
 .piece__pic { display: block; margin-bottom: .6rem; border: 1px solid var(--rule-2); overflow: hidden; }
 .piece__pic > span { display: block; }
 .piece__pic img { width: 100%; height: auto; transition: transform var(--t-travel) var(--ease-travel); }
-.card:hover .piece__pic img { transform: scale(1.04); }
+.piece:hover .piece__pic img { transform: scale(1.04); }
 .piece__name { font-weight: 600; }
-.card:hover .piece__name { text-decoration: underline; text-underline-offset: .2em; }
+.piece:hover .piece__name { text-decoration: underline; text-underline-offset: .2em; }
 .piece__what { font-size: var(--fs-small); line-height: 1.4; color: var(--ink-2); }
 .piece__pic > .piece__light { display: none; }
 [data-theme="light"] .piece__light { display: block; }
@@ -86,7 +86,8 @@ html:not(.js) .fix__bar { --at: .2295; }
 .fix__bar.is-held { cursor: grabbing; }
 .fix__hint { margin-top: .5rem; font-size: var(--fs-small); color: var(--ink-2); }
 .home .fix__way { display: none; }
-.fix__json { min-height: 8rem; margin: 0; padding: var(--s-4); background: var(--wall-2); color: var(--chalk); font-size: .9rem; line-height: 1.6; white-space: pre-wrap; }
+.fix__idle { min-height: 8.6rem; padding: var(--s-4); border: 2px dotted var(--rule-2); font-size: var(--fs-small); color: var(--ink-2); }
+.fix__json { min-height: 8.6rem; margin: 0; padding: var(--s-4); background: var(--wall-2); color: var(--chalk); font-size: .9rem; line-height: 1.6; white-space: pre-wrap; }
 .fix__json.is-new { animation: told var(--t-travel) var(--ease-travel); }
 @keyframes told { from { box-shadow: inset 6px 0 0 var(--signal); } to { box-shadow: inset 0 0 0 var(--signal); } }
 @media (min-width: 1000px) {
@@ -108,7 +109,7 @@ html:not(.js) .fix__bar { --at: .2295; }
 .start__in > * { min-width: 0; }
 .start__say { display: grid; gap: var(--s-4); }
 .start__steps { display: grid; gap: var(--s-6); margin: 0; padding: 0; list-style: none; }
-.start__steps li { position: relative; display: grid; gap: var(--s-3); padding-left: 3rem; min-width: 0; }
+.start__steps li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding-left: 3rem; min-width: 0; }
 .start__steps li::before { content: ""; position: absolute; left: 0; top: .2rem; width: 1.35rem; height: 1.35rem; border: 4px solid var(--chalk); border-radius: 50%; }
 .start__steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(.675rem - 2px); top: 1.55rem; bottom: calc(-1 * var(--s-6) - .2rem); width: 4px; background: var(--chalk); }
 .start__steps h3 { font: 400 var(--fs-h2)/1.2 var(--font-display); }
@@ -121,3 +122,6 @@ html:not(.js) .fix__bar { --at: .2295; }
   .nine__list { grid-auto-flow: column; grid-auto-columns: min(19rem, 80%); margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) var(--s-3); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--gutter); }
   .nine__list li { scroll-snap-align: start; }
 }
+/* A long request reads whole: it goes to the next line instead of sliding under its button. */
+.start__steps .cmd { width: 100%; max-width: none; }
+.start__steps .cmd code { flex: 1; white-space: normal; overflow-wrap: break-word; line-height: 1.5; }

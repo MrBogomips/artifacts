@@ -27,7 +27,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
   en: {
     opening: {
       headline: ["Diagrams and plans", "that match, every time"],
-      lead: "A database schema today, a Gantt in March. Both speak one visual language, so whoever has read one can read them all. Ask in plain words and get a page to open, review and correct.",
+      lead: "A database schema today, a Gantt in March. They share one visual language, so nobody has to learn how to read the next one. Ask in plain words and get a page to open, review and correct.",
       install: "Install artifacts", see: "See all nineteen", meta: `Claude Code plugin · version ${VERSION} · MIT licence`,
       pick: "Draw the same shop as", describe: "Customer, order, payment and parcel joined by one line. The same four things become an ERD, a sequence, a sprint board, a roadmap and a risk matrix, always drawn the same way.",
       notations: { erd: "ERD", sequence: "Sequence", board: "Sprint board", roadmap: "Roadmap", risks: "Risk matrix" },
@@ -69,7 +69,7 @@ export const HOME: Readonly<Record<Lang, Words>> = {
   it: {
     opening: {
       headline: ["Diagrammi e piani", "coerenti, ogni volta"],
-      lead: "Oggi uno schema del database, a marzo un Gantt. Il linguaggio visivo è lo stesso: chi ne ha letto uno sa leggerli tutti. Basta chiedere a parole per avere una pagina da aprire, rivedere e correggere.",
+      lead: "Oggi uno schema del database, a marzo un Gantt. Il linguaggio visivo è lo stesso, e nessuno deve imparare ogni volta a leggerlo. Basta chiedere a parole per avere una pagina da aprire, rivedere e correggere.",
       install: "Installa artifacts", see: "Tutti e diciannove", meta: `Plugin per Claude Code · versione ${VERSION} · licenza MIT`,
       pick: "Lo stesso negozio come", describe: "Cliente, ordine, pagamento e pacco uniti da una linea. Le stesse quattro cose diventano un ERD, una sequenza, una sprint board, una roadmap e una matrice dei rischi, disegnate sempre allo stesso modo.",
       notations: { erd: "ERD", sequence: "Sequenza", board: "Sprint board", roadmap: "Roadmap", risks: "Matrice dei rischi" },

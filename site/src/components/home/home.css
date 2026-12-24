@@ -25,7 +25,7 @@ html:not(.js) .home .js-only { display: none; }
 /* ---------- the opening ---------- */
 .home > .open { position: relative; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.75rem, 3vw, 2.5rem); background: var(--wall); color: var(--chalk); overflow: hidden; view-transition-name: room; }
 .open__in { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
-.open__title { font: 400 clamp(2rem, 9.4vw, 5.25rem)/1 var(--font-display); letter-spacing: -0.045em; }
+.open__title { font: 400 clamp(1.6rem, 9vw, 5.25rem)/1 var(--font-display); letter-spacing: -0.045em; }
 .open__title span { display: block; white-space: nowrap; }
 .open__say { display: grid; gap: var(--s-5); }
 .open__lead { max-width: 38rem; font-size: var(--fs-lead); line-height: 1.45; text-wrap: pretty; }
@@ -43,6 +43,7 @@ html:not(.js) .home .js-only { display: none; }
 .scene--tall .bx { stroke-width: 3; }
 .scene .hair { fill: none; stroke: var(--chalk-3); stroke-width: 1.5; }
 .scene .hair--box { stroke: var(--chalk); stroke-width: 3; }
+.scene .crow { fill: none; stroke: var(--chalk); stroke-width: 3.5; stroke-linecap: round; }
 .scene .row { fill: none; stroke: var(--chalk-3); stroke-width: 7; stroke-linecap: round; }
 .scene--tall .row { stroke-width: 5; }
 .scene .row--key { stroke: var(--pale); }

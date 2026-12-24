@@ -46,7 +46,7 @@ const W = 190;
     <div class="change__pair">
       <div class="change__model">
         <h3 id="h-model">{t.model}</h3>
-        <div class="model" translate="no">{MODEL.map(([text, change]) => <code class:list={["model__l", change && "is-on"]} data-of={change} data-parity-panel={change ? "" : undefined}>{text}</code>)}</div>
+        <div class="model" translate="no" tabindex="0" role="region" aria-labelledby="h-model">{MODEL.map(([text, change]) => <code class:list={["model__l", change && "is-on"]} data-of={change} data-parity-panel={change ? "" : undefined}>{text}</code>)}</div>
       </div>
       <div class="change__draw">
         <h3 id="h-drawing">{t.drawing}</h3>

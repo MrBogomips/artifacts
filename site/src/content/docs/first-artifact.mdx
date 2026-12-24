@@ -26,20 +26,20 @@ Two files, side by side:
 | `erd/shop.erd.json` | The model: entities, columns and relationships. Data only, a few dozen lines, easy to review in a diff. |
 | `erd/shop.erd.html` | The page: open it in a browser, share it, publish it. |
 
-<Shot lang="en" id="erd" />
+<Shot first lang="en" id="erd" />
 
 The agent writes the model. The page is the plugin's work: it checks the model, lays the drawing out and applies the theme. That split is why two diagrams made weeks apart match, and why a change costs little.
 
 ```mermaid
 %% ink1: M
-%% hot: M>C
+%% hot: C>P
 flowchart LR
   accTitle: From a request to a page
   accDescr: The agent turns the request into a model. The plugin checks the model: when it is sound it writes the page, otherwise it returns the problems to the agent.
   R[Request] --> M[Model]
   M --> C{Check}
   C -->|sound| P[Page]
-  C -.->|problems| M
+  C -.->|problems| F[Back to the agent]
 ```
 
 When the model has a mistake, such as a relationship to a table that does not exist, no page is written. The agent gets the list of problems and corrects the data.

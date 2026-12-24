@@ -63,6 +63,16 @@ export const TALL: Stage = {
   },
 };
 
+/** Where the line leaves a table and enters the next, and the way it goes: one row there, many here. */
+type Join = readonly [out: Spot, into: Spot, way: Spot];
+const WIDE_JOINS: readonly Join[] = [[[260, 194], [380, 108], [1, 0]], [[600, 108], [720, 284], [1, 0]], [[940, 284], [1060, 194], [1, 0]]];
+const TALL_JOINS: readonly Join[] = [[[148, 79], [212, 79], [1, 0]], [[283, 138], [283, 206], [0, 1]], [[212, 265], [148, 265], [-1, 0]]];
+const crow = ([[ox, oy], [ix, iy], [dx, dy]]: Join): string => {
+  const bar = (far: number): string => `M${ox + dx * far - dy * 11} ${oy + dy * far - dx * 11} l${dy * 22} ${dx * 22}`;
+  const toe = (side: number): string => `M${ix - dx * 22} ${iy - dy * 22} L${ix + dy * 12 * side} ${iy + dx * 12 * side}`;
+  return `<path class="crow" d="${bar(12)} ${bar(20)} ${toe(1)} ${toe(-1)}"/>`;
+};
+
 const round = (n: number): number => Math.round(n * 10) / 10;
 const between = (a: number, b: number, share: number): number => a + (b - a) * share;
 
@@ -108,15 +118,15 @@ export function around(stage: Stage, notation: Notation, words: Readonly<Record<
           return `<path class="row${n === 0 ? " row--key" : ""}" d="M${x + 16} ${at} h${wide ? 26 : 16}"/><path class="row" d="M${x + (wide ? 56 : 42)} ${at} h${(w - (wide ? 84 : 62)) * [0.8, 1, 0.6][(n + i) % 3]!}"/>`;
         }).join("");
         return hair(`M${x} ${head} h${w}`, "hair--box") + rows;
-      }).join("");
+      }).join("") + (wide ? WIDE_JOINS : TALL_JOINS).map(crow).join("");
     case "sequence":
       return boxes.map(([x, y, w, h]) => `<path class="life" d="M${x + w / 2} ${y + h} V${height}"/>`).join("");
     case "board": {
       const columns = wide ? 4 : 2;
       const step = wide ? 336 : 184;
-      const w = wide ? 304 : 172;
+      const w = wide ? 292 : 172;
       return Array.from({ length: columns }, (_, i) => {
-        const x = (wide ? 16 : 2) + i * step;
+        const x = (wide ? 22 : 2) + i * step;
         const load = [0.9, 0.7, 0.8, 0.4][i]!;
         return `<rect class="cell" x="${x}" y="2" width="${w}" height="${height - 4}"/>${word(x + 14, wide ? 34 : 28, `${words.sprint} ${i + 1}`)}<path class="row" d="M${x + 14} ${wide ? 54 : 42} h${w - 28}"/><path class="row row--key" d="M${x + 14} ${wide ? 54 : 42} h${(w - 28) * load}"/>`;
       }).join("");
