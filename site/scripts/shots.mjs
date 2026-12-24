@@ -13,7 +13,7 @@ import { DETAILS, POSES } from "./details.mjs";
 const SITE = dirname(dirname(fileURLToPath(import.meta.url)));
 const EXAMPLES = join(SITE, "examples");
 const SHOTS = join(SITE, "src/assets/shots");
-const ASSEMBLER = join(SITE, "../shared/scripts/artifact_page.py");
+const ASSEMBLER = join(SITE, "../plugins/artifacts/shared/scripts/artifact_page.py");
 const VIEW = { width: 1200, height: 750 };
 const AT_ONCE = 4;
 

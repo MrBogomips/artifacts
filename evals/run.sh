@@ -77,10 +77,21 @@ if [ "$EFFORT" != "unpinned" ]; then
     KPI_EFFORT="$EFFORT"
 fi
 
+# the eval tool reads the cases from a folder below the plugin, and the plugin ships none: it is given a
+# copy of the plugin with this testbed's cases
+STAGE=$(mktemp -d "${TMPDIR:-/tmp}/artifacts-eval.XXXXXX") || exit 2
+trap 'rm -rf "$STAGE"' EXIT
+cp -R "$ROOT/plugins/artifacts" "$STAGE/plugin" && mkdir -p "$STAGE/plugin/evals/$SKILL" \
+    || { echo "run.sh: cannot copy the plugin to $STAGE" >&2; exit 2; }
+for case_dir in "$HERE/$SKILL"/*/; do
+    [ -f "$case_dir/prompt.md" ] || continue
+    cp -R "${case_dir%/}" "$STAGE/plugin/evals/$SKILL/" || exit 2
+done
+
 cd "$ROOT" || exit 2
 echo "run.sh: evaluating \"$SKILL\" as $RUN_ID (model $MODEL, effort $KPI_EFFORT, $RUNS runs per arm, -j $JOBS)" >&2
 
-claude plugin eval . --tag "$SKILL" --model "$MODEL" --runs "$RUNS" -j "$JOBS" \
+claude plugin eval "$STAGE/plugin" --tag "$SKILL" --model "$MODEL" --runs "$RUNS" -j "$JOBS" \
     --keep-temp --no-publish --trust-plugin --threshold 0 \
     --output-dir "$RUN_DIR" --json "$RUN_DIR/aggregate.json" \
     --allow-tools Bash Write Edit >"$RUN_DIR/eval.log" 2>&1

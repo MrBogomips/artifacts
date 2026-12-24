@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 
 const root = new URL("../../", import.meta.url);
-const file = "skills/status-report/assets/status-report-data.js";
+const file = "plugins/artifacts/skills/status-report/assets/status-report-data.js";
 const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL(file, root), "utf8"), ctx, { filename: file });

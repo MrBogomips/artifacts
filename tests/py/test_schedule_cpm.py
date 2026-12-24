@@ -7,7 +7,8 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "skills", "schedule", "scripts"))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
+sys.path.insert(0, os.path.join(PLUGIN, "skills", "schedule", "scripts"))
 
 import schedule_cpm as cpm  # noqa: E402
 import schedule_model as sm  # noqa: E402

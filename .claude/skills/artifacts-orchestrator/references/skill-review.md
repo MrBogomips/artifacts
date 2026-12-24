@@ -1,6 +1,6 @@
 # Phase 3a: skill review
 
-For every skill whose `SKILL.md` the change adds or changes (`skills/*`, `.claude/skills/*`, never `openspec-*`), after the visual review or, with nothing to render, after the build, and before any evaluation. Requirements: the `skill-review` capability.
+For every skill whose `SKILL.md` the change adds or changes (`plugins/artifacts/skills/*`, `.claude/skills/*`, never `openspec-*`), after the visual review or, with nothing to render, after the build, and before any evaluation. Requirements: the `skill-review` capability.
 
 1. One `Agent` call per change, `general-purpose`, `model: opus`, `effort: medium`. Give paths only, not the builder's hand-off or your conclusions:
 

@@ -16,11 +16,11 @@ import sys
 import tempfile
 import threading
 
-from board import HOST, LAUNCH_FLAGS, ROOT, Handler, Run, Server, build, state
+from board import HOST, LAUNCH_FLAGS, PLUGIN, ROOT, Handler, Run, Server, build, state
 from risk_board_edit import EMPTY, STEPS, Edits
 from risk_board_drag import DRAG_STEPS, Drags
 
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 import read_back  # noqa: E402
 
 KIND = "risk-board"
@@ -187,7 +187,7 @@ class RiskRun(Edits, Drags, Run):
             with open(source, "w", encoding="utf-8") as fh:
                 json.dump(value, fh)
             try:
-                new, _ = read_back.read_back(ROOT, source, SAMPLE, None)   # reads only; main() writes
+                new, _ = read_back.read_back(PLUGIN, source, SAMPLE, None)   # reads only; main() writes
                 self.check(any(r["id"] == "R-004" and r.get("owner") == "Bo" for r in new["risks"]), "read_back lost the owner")
             except read_back.ReadBackError as exc:
                 self.check(False, "read_back refuses the answer: %s" % exc)

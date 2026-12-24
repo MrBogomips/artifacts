@@ -9,7 +9,7 @@ For every type with an adopted entry in `evals/<type>/RESULTS.md` it renders, fr
   - the Performance section of `skills/<skill>/README.md`, between the markers
     `<!-- performance:start -->` and `<!-- performance:end -->`: the per-case figures for a skill that is
     its one type, else one table with a row per type;
-  - the skills table of the root `README.md`, between `<!-- skills:start -->` and `<!-- skills:end -->`,
+  - the skills table of the plugin's `README.md`, between `<!-- skills:start -->` and `<!-- skills:end -->`,
     one row per adopted type sorted by name. A row's capability summary is `summary` in
     `skills/<skill>/assets/<type>.json`.
 
@@ -33,6 +33,7 @@ import re
 import sys
 from decimal import ROUND_HALF_UP, Decimal
 
+PLUGIN = os.path.join("plugins", "artifacts")   # what an installation receives; the skills and their READMEs
 DIFFICULTY = ("easy", "medium", "complex")
 PERF_MARKERS = ("<!-- performance:start -->", "<!-- performance:end -->")
 SKILLS_MARKERS = ("<!-- skills:start -->", "<!-- skills:end -->")
@@ -157,7 +158,7 @@ def load_summary(path):
 def types_of(root):
     """{artifact type: skill folder name}: every skills/<skill>/assets/<type>.json beside a <type>.js."""
     found = {}
-    skills = os.path.join(root, "skills")
+    skills = os.path.join(root, PLUGIN, "skills")
     for skill in sorted(os.listdir(skills)) if os.path.isdir(skills) else []:
         assets = os.path.join(skills, skill, "assets")
         for name in sorted(os.listdir(assets)) if os.path.isdir(assets) else []:
@@ -169,7 +170,7 @@ def types_of(root):
 
 def type_summary(root, skill, art_type):
     """The one-line `summary` of a type's metadata."""
-    path = os.path.join(root, "skills", skill, "assets", art_type + ".json")
+    path = os.path.join(root, PLUGIN, "skills", skill, "assets", art_type + ".json")
     try:
         value = json.loads(read_text(path)).get("summary")
     except (ValueError, AttributeError) as exc:
@@ -404,9 +405,9 @@ def plan(root, only):
     for skill, items in sorted(by_skill.items()):
         if wanted and skill != wanted:
             continue
-        readme = os.path.join(root, "skills", skill, "README.md")
+        readme = os.path.join(root, PLUGIN, "skills", skill, "README.md")
         out[readme] = replace_block(readme, read_text(readme), PERF_MARKERS, render_section(skill, items, types))
-    readme = os.path.join(root, "README.md")
+    readme = os.path.join(root, PLUGIN, "README.md")
     rows = [table_row(root, t, found[t], types) for t in sorted(found)]
     out[readme] = replace_block(readme, read_text(readme), SKILLS_MARKERS, render_skills(rows, types))
     return out
@@ -418,7 +419,7 @@ def relative(root, path):
 
 def main(argv):
     p = argparse.ArgumentParser(prog="kpi.py doc", description=__doc__.split("\n")[0])
-    p.add_argument("skill", nargs="?", help="a skill or type: only that skill's README (the root table is always checked)")
+    p.add_argument("skill", nargs="?", help="a skill or type: only that skill's README (the skills table is always checked)")
     p.add_argument("--check", action="store_true", help="write nothing; fail naming each file that is out of date")
     p.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    help="repository root (default: the one holding this script)")

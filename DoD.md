@@ -8,7 +8,7 @@
 - [ ] A change that affects appearance has a visual review with the verdict `pass`, or the person accepted the open items and each one is tracked in an issue
 - [ ] Every `SKILL.md` the change adds or changes had its skill review
 - [ ] A new artifact type has its decision in `evals/<type>/RESULTS.md`: `adopt (validated, not measured)` once the person accepted its sample page, or `adopt` after an evaluation the person asked for. The Performance sections and the README skills table are current: `python3 evals/kpi.py doc --check`
-- [ ] The version in `.claude-plugin/plugin.json` is bumped for a shipped change
+- [ ] The version in `plugins/artifacts/.claude-plugin/plugin.json` is bumped for a shipped change
 - [ ] `AGENTS.md` is updated when the state, layout, commands or harness change, with a line in `.claude/HISTORY.md`; `CLAUDE.md` stays a symbolic link to it
 - [ ] No AI attribution, no personal paths, names or e-mail addresses in commits, pull requests, issues or files
 - [ ] Topic branch `feature/<id>` or `fix/<id>`, pull request into `main` merged

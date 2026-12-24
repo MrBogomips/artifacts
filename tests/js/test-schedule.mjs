@@ -9,7 +9,7 @@ const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const ctx = vm.createContext({ window: {}, console });
-for (const f of ["schedule-cpm.js", "schedule-data.js"]) vm.runInContext(read("skills/schedule/assets/" + f), ctx, { filename: f });
+for (const f of ["schedule-cpm.js", "schedule-data.js"]) vm.runInContext(read("plugins/artifacts/skills/schedule/assets/" + f), ctx, { filename: f });
 const SCH = ctx.window.SCH;
 const DIR = "tests/fixtures/schedule/parity/";
 

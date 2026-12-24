@@ -5,26 +5,27 @@ set -u
 . "$(dirname "$0")/lib.sh"
 need jq
 
-PLUGIN="${1:-$ROOT/.claude-plugin/plugin.json}"
-MARKET="$(dirname "$PLUGIN")/marketplace.json"
-P="${PLUGIN#"$ROOT"/}"
+MANIFEST="${1:-$PLUGIN/.claude-plugin/plugin.json}"
+P="${MANIFEST#"$ROOT"/}"
 
-[ -f "$PLUGIN" ] || { fail "$P" "missing"; finish validate-manifests; }
-jq -e . "$PLUGIN" >/dev/null 2>&1 || { fail "$P" "not valid JSON"; finish validate-manifests; }
-[ ! -e "$MARKET" ] || fail "${MARKET#"$ROOT"/}" "the plugin is listed in the mrbogomips marketplace only"
+[ -f "$MANIFEST" ] || { fail "$P" "missing"; finish validate-manifests; }
+jq -e . "$MANIFEST" >/dev/null 2>&1 || { fail "$P" "not valid JSON"; finish validate-manifests; }
+for market in "$(dirname "$MANIFEST")/marketplace.json" "$PLUGIN/.claude-plugin/marketplace.json"; do
+    [ ! -e "$market" ] || fail "${market#"$ROOT"/}" "the plugin is listed in the mrbogomips marketplace only"
+done
 
 for field in name version description license; do
-    v=$(jq -r --arg f "$field" '.[$f] // "" | if type=="string" then . else "" end' "$PLUGIN")
+    v=$(jq -r --arg f "$field" '.[$f] // "" | if type=="string" then . else "" end' "$MANIFEST")
     [ -n "$v" ] || fail "$P" "missing or empty \"$field\""
 done
-jq -e '(.author | type == "object") and ((.author.name // "") != "")' "$PLUGIN" >/dev/null 2>&1 \
+jq -e '(.author | type == "object") and ((.author.name // "") != "")' "$MANIFEST" >/dev/null 2>&1 \
     || fail "$P" "missing author with a name"
 
-pver=$(jq -r '.version // ""' "$PLUGIN")
+pver=$(jq -r '.version // ""' "$MANIFEST")
 printf '%s' "$pver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
     || fail "$P" "version \"$pver\" is not MAJOR.MINOR.PATCH"
 
-for skill in "$(dirname "$PLUGIN")"/../skills/*/SKILL.md; do
+for skill in "$(dirname "$MANIFEST")"/../skills/*/SKILL.md; do
     [ -f "$skill" ] || continue
     n=$(sed -n 's/^description: *//p' "$skill" | head -1 | sed 's/^"//; s/"$//' | tr -d '\n' | wc -m | tr -d ' ')
     { [ "$n" -gt 0 ] && [ "$n" -le 1024 ]; } || fail "skills/$(basename "$(dirname "$skill")")/SKILL.md" "description of $n characters, 1 to 1024 allowed"

@@ -5,12 +5,12 @@ For each new type that is not evaluated. The person looks at sample pages and de
 1. **Pages.** The sample model in `evals/<type>/sample/` covers every notation feature the proposal adds. Produce both pages into `_agents_workspace/<change-id>/sample/` (never committed); an invalid or missing model goes back to the builder.
 
    ```
-   python3 shared/scripts/artifact_page.py <model> --theme default --out _agents_workspace/<change-id>/sample/<name>.default.html
-   python3 shared/scripts/artifact_page.py <model> --theme alt --out _agents_workspace/<change-id>/sample/<name>.alt.html
+   python3 plugins/artifacts/shared/scripts/artifact_page.py <model> --theme default --out _agents_workspace/<change-id>/sample/<name>.default.html
+   python3 plugins/artifacts/shared/scripts/artifact_page.py <model> --theme alt --out _agents_workspace/<change-id>/sample/<name>.alt.html
    ```
 
 2. **Show.** Open both (or give the paths), with one line per notation feature saying where it shows, what the review checked and what is not verified. Ask: accept, or what to fix. Never recommend or infer the answer.
-3. **Accept.** Append to `evals/<type>/RESULTS.md` (heading `# Evaluation results: <type>` for a new file; version from `.claude-plugin/plugin.json`; the `Anchor` line and `; derived from <anchor>` only when the proposal names an anchor):
+3. **Accept.** Append to `evals/<type>/RESULTS.md` (heading `# Evaluation results: <type>` for a new file; version from `plugins/artifacts/.claude-plugin/plugin.json`; the `Anchor` line and `; derived from <anchor>` only when the proposal names an anchor):
 
    ```markdown
    ## <date>: validation

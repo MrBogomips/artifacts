@@ -15,15 +15,16 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 SAMPLE = os.path.join(ROOT, "evals", "status-report", "sample", "online-shop.status.json")
 PARITY = sorted(glob.glob(os.path.join(ROOT, "tests", "fixtures", "status-report", "parity", "*.json")))
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 
 import artifact_page  # noqa: E402
 import read_back  # noqa: E402
 
 spec = importlib.util.spec_from_file_location(
-    "status_report_model", os.path.join(ROOT, "skills", "status-report", "scripts", "status_report_model.py"))
+    "status_report_model", os.path.join(PLUGIN, "skills", "status-report", "scripts", "status_report_model.py"))
 V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 
@@ -85,7 +86,7 @@ class Page(unittest.TestCase):
         with open(answer, "w", encoding="utf-8") as fh:
             json.dump({"decision": "approve", "edits": {}}, fh)
         with self.assertRaises(read_back.ReadBackError):
-            read_back.read_back(ROOT, answer, model, None)
+            read_back.read_back(PLUGIN, answer, model, None)
 
 
 if __name__ == "__main__":

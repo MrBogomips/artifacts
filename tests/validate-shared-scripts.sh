@@ -7,7 +7,7 @@ set -u
 . "$(dirname "$0")/lib.sh"
 need python3
 
-BASE="${1:-$ROOT}"
+BASE="${1:-$PLUGIN}"
 
 out=$(python3 -I - "$BASE" <<'PY'
 import glob, json, os, sys

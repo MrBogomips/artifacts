@@ -14,9 +14,10 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 SAMPLE = os.path.join(ROOT, "evals", "agile-board", "sample", "booking.board.json")
 ERD = os.path.join(ROOT, "tests", "fixtures", "erd", "valid", "small.erd.json")
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 
 import artifact_page  # noqa: E402
 import read_back  # noqa: E402
@@ -79,7 +80,7 @@ class ReadBack(unittest.TestCase):
         return path
 
     def run_back(self, source):
-        return read_back.read_back(ROOT, source, self.model, None)
+        return read_back.read_back(PLUGIN, source, self.model, None)
 
     def test_answer_is_applied_as_differences(self):
         new, report = self.run_back(self.answer({
@@ -130,7 +131,7 @@ class ReadBack(unittest.TestCase):
         path = os.path.join(self.dir, "a.erd.json")
         shutil.copy(ERD, path)
         with self.assertRaises(read_back.ReadBackError):
-            read_back.read_back(ROOT, self.answer({"edits": {}}), path, None)
+            read_back.read_back(PLUGIN, self.answer({"edits": {}}), path, None)
 
 
 if __name__ == "__main__":
@@ -145,8 +146,8 @@ def run_cli(module_file, args, stdin=None, env=None):
     return done.returncode, done.stdout, done.stderr
 
 
-ASM = os.path.join(ROOT, "shared", "scripts", "artifact_page.py")
-RB = os.path.join(ROOT, "shared", "scripts", "read_back.py")
+ASM = os.path.join(PLUGIN, "shared", "scripts", "artifact_page.py")
+RB = os.path.join(PLUGIN, "shared", "scripts", "read_back.py")
 
 
 class Writes(unittest.TestCase):
@@ -234,7 +235,7 @@ class NotFinite(unittest.TestCase):
 
     def test_the_validator_command_refuses_them(self):
         model = self.write("x.board.json", json.dumps(BASE).replace('"estimate": 5', '"estimate": NaN', 1))
-        code, _, err = run_cli(os.path.join(ROOT, "skills", "agile-board", "scripts", "agile_board_model.py"), [model])
+        code, _, err = run_cli(os.path.join(PLUGIN, "skills", "agile-board", "scripts", "agile_board_model.py"), [model])
         self.assertEqual(code, 1, err)
         self.assertNotIn("Traceback", err)
 
@@ -266,7 +267,7 @@ class AnswerShapes(unittest.TestCase):
         path = os.path.join(self.dir, "answer.json")
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(answer, fh)
-        return read_back.read_back(ROOT, path, self.model, None)
+        return read_back.read_back(PLUGIN, path, self.model, None)
 
     def test_a_wrapped_answer_is_unwrapped(self):
         inner = {"decision": "changes", "comments": [], "edits": {"item:1.1": {"assignee": "gr"}}}

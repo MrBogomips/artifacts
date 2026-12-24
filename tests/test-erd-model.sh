@@ -20,7 +20,7 @@ expect nullable-text 'entity "order", column "paid_at": nullable must be true or
 example_is_valid skills/erd/references/model.md
 
 # the default kind is documented as referenced
-python3 -I - "$ROOT/skills/erd/scripts" <<'PY' || fail "skills/erd/scripts/erd_model.py" "DEFAULT_KIND is not referenced"
+python3 -I - "$PLUGIN/skills/erd/scripts" <<'PY' || fail "skills/erd/scripts/erd_model.py" "DEFAULT_KIND is not referenced"
 import sys
 sys.path.insert(0, sys.argv[1])
 import erd_model

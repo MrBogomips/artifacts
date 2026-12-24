@@ -36,7 +36,7 @@ La fine del nome del file indica il tipo.
 Il comando richiede `python3` e una copia del [repository](https://github.com/MrBogomips/artifacts), e si esegue dalla sua radice:
 
 ```sh
-python3 shared/scripts/artifact_page.py order.erd.json --theme default
+python3 plugins/artifacts/shared/scripts/artifact_page.py order.erd.json --theme default
 ```
 
 | Opzione | Effetto |
@@ -57,7 +57,7 @@ Stampa il percorso della pagina e il tema, poi una riga `warning:` per ogni punt
 ## <a id="read-back" />Riportare le modifiche
 
 ```sh
-python3 shared/scripts/read_back.py shop.roadmap.html shop.roadmap.json
+python3 plugins/artifacts/shared/scripts/read_back.py shop.roadmap.html shop.roadmap.json
 ```
 
 La fonte è una pagina salvata dopo le modifiche, la risposta di una board di AskStage o il testo delle modifiche copiate dalla pagina (un file, o `-` per lo standard input). Il risultato viene controllato prima di scrivere il modello.
@@ -65,5 +65,5 @@ La fonte è una pagina salvata dopo le modifiche, la risposta di una board di As
 ## <a id="convert" />Da una sequenza a un diagramma di comunicazione
 
 ```sh
-python3 skills/uml/scripts/from_sequence.py checkout.sequence.uml.json
+python3 plugins/artifacts/skills/uml/scripts/from_sequence.py checkout.sequence.uml.json
 ```

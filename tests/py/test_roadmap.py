@@ -7,7 +7,8 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills/roadmap/scripts"))
+PLUGIN = ROOT / "plugins/artifacts"
+sys.path.insert(0, str(PLUGIN / "skills/roadmap/scripts"))
 import roadmap_model  # noqa: E402
 
 SAMPLE = ROOT / "evals/roadmap/sample/online-shop.roadmap.json"
@@ -15,7 +16,7 @@ PARITY = sorted((ROOT / "tests/fixtures/roadmap/parity").glob("*.json"))
 
 
 def run(script, *args):
-    return subprocess.run([sys.executable, str(ROOT / "shared/scripts" / script), *args], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(PLUGIN / "shared/scripts" / script), *args], capture_output=True, text=True)
 
 
 class Findings(unittest.TestCase):

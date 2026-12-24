@@ -10,12 +10,13 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 SAMPLE = os.path.join(ROOT, "evals", "agile-board", "sample", "booking.board.json")
-VALIDATOR = os.path.join(ROOT, "skills", "agile-board", "scripts", "agile_board_model.py")
+VALIDATOR = os.path.join(PLUGIN, "skills", "agile-board", "scripts", "agile_board_model.py")
 
 
 def load_validator():
-    sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+    sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
     spec = importlib.util.spec_from_file_location("agile_board_model", VALIDATOR)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -54,7 +55,7 @@ class ValidModels(unittest.TestCase):
 
     def test_reference_example_is_valid(self):
         import re
-        with open(os.path.join(ROOT, "skills", "agile-board", "references", "model.md"), encoding="utf-8") as fh:
+        with open(os.path.join(PLUGIN, "skills", "agile-board", "references", "model.md"), encoding="utf-8") as fh:
             example = json.loads(re.search(r"```json\n(.*?)```", fh.read(), re.S).group(1))
         self.assertEqual(V.validate(example), [])
 

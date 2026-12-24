@@ -2,7 +2,7 @@
 import type { Notation } from "./scene";
 import type { Group, Lang } from "../../data/artifacts";
 
-export const VERSION = "1.5.0";
+export const VERSION = "1.5.1";
 export const INSTALL = ["/plugin marketplace add MrBogomips/claude-plugins", "/plugin install artifacts@mrbogomips"] as const;
 
 /** Seconds and tokens for the test cases of each measured type, without the plugin and with it. */

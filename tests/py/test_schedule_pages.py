@@ -10,8 +10,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "plugins", "artifacts")
 SAMPLE = os.path.join(ROOT, "evals", "schedule", "sample", "online-shop.schedule.json")
-sys.path.insert(0, os.path.join(ROOT, "shared", "scripts"))
+sys.path.insert(0, os.path.join(PLUGIN, "shared", "scripts"))
 
 import artifact_page  # noqa: E402
 import read_back  # noqa: E402
